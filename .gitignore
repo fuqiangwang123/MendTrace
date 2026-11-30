@@ -16,6 +16,7 @@ venv/
 .coverage
 htmlcov/
 .local/
+/incoming_specs/
 .mendtrace/
 .mendtrace_history
 .corecoder/
