@@ -20,7 +20,7 @@
 
 完整备份包含20,701文件/259,640,068字节，SHA256副本比对、bundle及独立恢复通过。项目级user.useConfigOnly已启用；gh便携版2.106.0已核验并登录正确账号，origin指向已核验新仓库。提交和CI实际结果后续更新，不将既有旧历史作为新基线提交。
 
-旧远端CI的构建、lint、Ubuntu/macOS通过，四个Windows矩阵因CLI路径假设失败。本轮改用sysconfig scripts路径，保留原帮助一致性断言。新仓库CI已实际触发，根提交对应运行46441860661；截至本记录编写时排队中，未提前声称通过。后续文档提交的CI也需核验。真实模型、Docker、外部MCP、效果评测和Mermaid渲染未验证。
+旧远端CI的构建、lint、Ubuntu/macOS通过，四个Windows矩阵因CLI路径假设失败。本轮改用sysconfig scripts路径，保留原帮助一致性断言。新仓库根提交运行46441860661中四个Windows矩阵已通过；Ubuntu单测516 passed、1 deselected，但后续Ruff因示例脚本可执行位缺失报EXE001。已定位到新Git初始化时examples/plan_hooks_demo.py为100644，修正为100755，保留shebang和脚本内容，不降低检查。修复提交的完整CI须继续实际核验，不能将旧失败运行说成成功。真实模型、Docker、外部MCP、效果评测和Mermaid渲染未验证。
 
 ## 业务范围与下一步
 
