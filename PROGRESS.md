@@ -1,33 +1,60 @@
 # MendTrace 工程进度
 
-更新：2026-11-30（Asia/Shanghai）。版本：0.1.0源码快照，未发布PyPI或Release。当前策略：独立Git开发基线（方案B），根提交7f62565f3f8e1c7f9339a5899777923978dc8ff4已成功推送至origin/main，GitHub作者及提交者均关联fuqiangwang123。旧上游版本为CoreCoder0.23.0 / 8844c683af626ceef03ad31e6d34a9c234fc540b；旧MendTrace初始化e8c4837及完整历史均在仓库外私有备份，不导入新仓库。
+更新：2026-11-30（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
+当前阶段：正式开发前置准备；F001–F012仍未开始。权威状态见
+[任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
-## 当前任务
+## 已核验基线与授权
 
-用户批准完整备份后建立独立开发基线，保留全部G0工程成果与许可，旧远端由用户自行处理。用户已提供新空仓库 https://github.com/fuqiangwang123/MendTrace ，核验为账号fuqiangwang123所有、公开、空仓库且具有ADMIN权限。gh浏览器登录及账号核验完成，项目级提交姓名wfq与用户确认邮箱已配置，不修改全局身份，不在报告中显示私人邮箱。
+- 独立根7f62565f3f8e1c7f9339a5899777923978dc8ff4已发布；后续发布记录1b77f839，
+  可执行位修复c5d11272d52db149e0d57300d5fbb33ad33c9fd6已在本地/远端main一致核验。
+- 当前从该干净基线建立develop；最初.gitignore/PROGRESS修改已由1b77f839保留，不覆盖或丢弃。
+  原上游CoreCoder0.23.0/8844c683af626ceef03ad31e6d34a9c234fc540b、MIT及准确来源保留；
+  旧Git链与完整备份仅本地，不重新导入、不重写历史。
+- 正式远端为https://github.com/fuqiangwang123/MendTrace.git，Public已由用户明确确认；
+  Private不再是push条件。项目Git身份已核验，不记录私人邮箱/Token。
+- 用户已授权合格子任务真实commit及普通push develop；禁止强推、改远端历史、自动merge main、
+  改可见性。开发备份不等于产品自动push目标仓库。
 
-独立根提交包含118个经逐项审查和扫描的文件，作者关联及关键远端文件哈希已核验。最初推送因OAuth缺workflow scope被拒绝；授权换取令牌曾网络超时，后仅为当前进程使用现有本机代理并完成设备授权，实际权限已包含workflow。凭据由系统keyring管理，报告不记录邮箱或Token，不改系统代理或全局Git身份。
+## 本次准备成果
 
-用户明确要求incoming_specs/不上传，已添加根目录忽略规则，该目录从未纳入提交。本进度与忽略规则作为独立文档提交同步，真实CI状态以对应提交的Actions记录及本地交接报告为准。
+- 17份原始输入本地归档/hash；incoming_specs仍忽略，不上传。
+- 十二份原26节规格保留，增量补充需求；逐条映射见
+  [requirement_mapping](docs/development/requirement_mapping.md)。
+- 唯一queue展开74个子任务，保留12功能/38直接依赖；实现授权全部false。
+  F003基础与后置真实恢复门槛分开，避免依赖环和提前宣称恢复完成。
+- AGENTS/PLANS/公共workflow/相关开发Skills已按最新授权统一；新增continuous-development，
+  仅调度/恢复入口，不实现产品Skills Runtime。ADR0008记录冲突处理与授权。
+- 现有CI增加develop/PR、并发取消和文档轻量门禁；产品代码、原测试未改。
+- 自动化只保存草案/锁协议/checkpoint与学习模板，未创建或启用定时任务，未实现锁服务。
+  没有设置开发周期、每日投入、期限，没有额外付费API/额度购买或系统设置变更。
 
-## 当前实现
+## 验证与限制
 
-保留Agent/LLM/Context/Tools、Plan/Permission、Hooks/MCP、Session/Checkpoint、流式、usage、重试等上游内核。G0新增为命名迁移、独立环境、工程文档、12规格/依赖、ADR、5个项目开发Skills、VS Code、测试与CI。与上游工作明确区分，未声明全部原创。
+计划调查阶段普通权限完整离线515 passed、1 skipped、1 deselected（73.25秒）；
+Ruff/compileall/pip check与39文档/77链接/12规格/38依赖通过。
+受限沙箱128 failed/387 passed记录保留，失败涉及本地通信、Bash和硬链接；
+普通权限同断言复核通过，测试服务异常提示保留，不伪造完全无诊断。
 
-## 验证与已知问题
+本次准备变更：完整离线515 passed、1 skipped、1 deselected（74.08秒）；
+Ruff/compileall/pip check及工程检查通过，6个Skills官方quick_validate通过；
+17个CI分流/隐私路径/队列环/未知依赖/重复ID/假完成负向场景通过。
+41份文档、94链接、12规格、38功能依赖、74子任务图检查通过。
+53个产品/原测试Python文件和17个原始输入hash未变。
+构建先因当前环境无Hatchling而失败，保留记录；随后仅在临时隔离环境使用既定Hatchling1.27.0，
+sdist/wheel、Twine及私有目录排除检查通过，项目运行依赖未改。
+公开候选121文件Gitleaks无命中；不能据无命中保证绝对无秘密。
+基线CI46442673211后续真实查询completed/success；准备提交的SHA、push及CI另在收尾记录，
+不把main基线成功冒称本次develop成功。
+Actions用量API返回404并提示user scope不足，记UNVERIFIED；不扩scope或购买额度。
+模型本地配置gpt-6.1-sol/high与缓存选项已检查，实际聊天/自动强度切换仍UNVERIFIED；
+无automation_update入口，不伪造已配置或已切换。
 
-本轮完整离线验证515 passed、1 skipped、1 deselected（74.03秒），Ruff、compileall、pip check、文档及依赖DAG校验、离线Demo通过；证据位于.local/verification/run-jkvrgwkt/。Windows跳过resource，真实模型live未选择。独立wheel与发行包检查证据、备份核验及当前发布门槛见.local/handoff/independent_baseline_report.md。
+## 当前实现和下一步
 
-完整备份包含20,701文件/259,640,068字节，SHA256副本比对、bundle及独立恢复通过。项目级user.useConfigOnly已启用；gh便携版2.106.0已核验并登录正确账号，origin指向已核验新仓库。提交和CI实际结果后续更新，不将既有旧历史作为新基线提交。
+已有Agent/LLM/Context/Tools、Plan/审批、Hooks/MCP、Session/Checkpoint、流式/重试等内核继续复用；
+SQLite任务真源、Docker执行、独立Verifier、领域评测、产品Skills/RepoMap/Memory尚未实现。
+真实模型、Docker、外部MCP和新增效果未验证，Mock通过不等于真实修复率。
 
-旧远端CI的构建、lint、Ubuntu/macOS通过，四个Windows矩阵因CLI路径假设失败。本轮改用sysconfig scripts路径，保留原帮助一致性断言。新仓库根提交运行46441860661中四个Windows矩阵通过；Ubuntu单测516 passed、1 deselected，但后续Ruff因示例脚本可执行位缺失报EXE001。定位到新Git初始化时examples/plan_hooks_demo.py为100644后修正为100755，保留shebang和脚本内容，不降低检查。
-
-修复提交c5d11272d52db149e0d57300d5fbb33ad33c9fd6的完整CI运行46442673211已真实结束并成功：14/14任务通过，0失败，覆盖Windows/Ubuntu/macOS × Python3.10—3.13、lint及发行包安装校验。旧两轮被新提交取代的CI已取消，失败日志保留，不冒称旧运行通过。本记录仅同步已完成验收事实，不改变已验证代码；后续提交状态以GitHub Actions为准。
-
-真实模型、Docker、外部MCP、效果评测和Mermaid渲染未验证。
-
-## 业务范围与下一步
-
-F001—F012全部未实现，顺序和依赖仍以PLANS与规格索引为准。不自动进入业务开发，不创建CONTRIBUTORS.md。
-
-初始化代码、身份、公开发布、安全检查及完整CI已验收，incoming_specs忽略规则已同步。下一步仅在用户另行授权后开展F001，不自动进入业务开发。任何旧历史恢复只从已核验备份进行，不覆盖远端。
+准备验收后停止。首项可申请的是F001.1/High人工监督试运行，须后续明确授权；
+模拟中断/恢复、互斥及Git收尾由用户验收后才讨论创建唯一写入型定时任务。

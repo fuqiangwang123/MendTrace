@@ -27,7 +27,7 @@
 
 ## 条件扩展与不建议项
 
-X001（旧F13）协作治理/单多对照、X002（旧F14）远端只读Issue、X003（旧F15）候选测试、X004（旧F16）薄FastAPI/SSE、X005（旧F17）向量/混合检索均非默认验收；启动条件见总方案。排除默认完整WebSocket/工作台、Redis/PG、常驻Swarm/邮箱/多终端、自动commit/push/merge/deploy、不透明自动Skills和自动永久Memory，原因是没有相应业务必要性、会扩大可信边界并削弱主线。
+X001（旧F13）协作治理/单多对照、X002（旧F14）远端只读Issue、X003（旧F15）候选测试、X004（旧F16）薄FastAPI/SSE、X005（旧F17）向量/混合检索均非默认验收；启动条件见总方案。排除默认完整WebSocket/工作台、Redis/PG、常驻Swarm/邮箱/多终端、产品自动commit/push/merge/deploy、不透明自动Skills和自动永久Memory，原因是没有相应业务必要性、会扩大可信边界并削弱主线。
 
 ## 最终场景、架构与项目互补
 

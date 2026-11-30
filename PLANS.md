@@ -1,6 +1,6 @@
 # MendTrace 完整开发方案（阶段七）
 
-状态：阶段七业务方案已确认，G0 本地工程初始化已验证。F001—F012 全部尚未实现。当前实现、发布和测试以 PROGRESS.md 为准；本文件记录目标设计，不授予后续业务实现或 Git 发布权限。
+状态：阶段七业务方案已确认，G0 本地工程初始化已验证。F001—F012 全部尚未实现。当前实现、发布和测试以 PROGRESS.md 为准；本文件记录目标设计，不授予后续业务实现权限；Codex开发Git备份按ADR0008持续授权。
 
 ## 1. 定位、场景与当前事实
 
@@ -55,7 +55,7 @@ MendTrace 基于 CoreCoder 的通用 Coding Agent 内核，面向固定版本 Py
 | X004 | F16 | 薄 FastAPI/SSE、轨迹查看 | CLI 完整，有远程提交/查看需求 |
 | X005 | F17 | 向量/混合代码检索 | grep/AST 明确不足且有对照收益 |
 
-排除默认范围：完整 Web 工作台、WebSocket、Redis、默认 PostgreSQL、常驻 Swarm、文件邮箱、多终端、自动 commit/push/merge/deploy、不透明自动 Skills 执行、自动永久 Memory。没有相应业务需求，不为技术名词增加基础设施。X 项没有实现授权和默认验收承诺。
+排除默认范围：完整 Web 工作台、WebSocket、Redis、默认 PostgreSQL、常驻 Swarm、文件邮箱、多终端、MendTrace产品自动 commit/push/merge/deploy、不透明自动 Skills 执行、自动永久 Memory。没有相应业务需求，不为技术名词增加基础设施。X 项没有实现授权和默认验收承诺。
 
 ## 3. 架构与共享工程契约
 
@@ -119,4 +119,22 @@ F006 与 F007 可独立开发；P1 解析/AST/Memory 存储可先纯单测，但
 
 当前 chat 沿用宿主执行模式，目标强制策略、容器、恢复与独立验证均未实现。Docker 引擎/镜像/挂载/资源未实测；真实模型预算和任务数据准入待后续单独确认。环境不足不授权自动安装系统组件、宿主回退或付费调用。
 
-公共文档、规格、来源和许可可随仓库分发；历史完整交接/学习/运行证据仅本地保存。G0 不实现任何业务功能，不自动 commit/merge/push。G0 验收后首个可申请开发的功能为 F001。
+公共文档、规格、来源和许可可随仓库分发；历史完整交接/学习/运行证据仅本地保存。G0不实现任何业务功能；开发工程的合格准备/子任务可按ADR0008自动commit及普通push develop，不自动merge main。G0 验收后首个可申请开发的功能为 F001。
+
+## 7. 正式开发准备补充（2026-11-30）
+
+用户确认保留阶段七并增量整合。正式任务仍F001–F012，9P0/3P1，38直接依赖不变；
+新包PACK编号仅追溯，不另起队列。SQLite真源、Docker独立验证、同步Loop及确认Memory不降标。
+[逐条映射](docs/development/requirement_mapping.md)覆盖重复/缺口/冲突及验收；
+[任务索引](docs/development/task_index.md)是执行状态唯一真源；[workflow](docs/development/workflow.md)是公共规则。
+现有规格第2节已补新需求，原26节/原验收保留。
+
+准备阶段保存当前软件基线，不创建领域评测器/数据集；F009仍保留4+4题及独立故障集。
+F003基础后续可消费，真实恢复.6待F007/F008联调，不据基础存储单测宣称整体完成。
+当前F001–F012全部PENDING且execution_authorized=false；准备确认不是业务开发授权。
+首个可另行申请试运行是F001.1/High；人工监督恢复验收后才能讨论唯一写入型定时任务启用。
+
+开发分支develop；正式Public远端fuqiangwang123/MendTrace已经用户确认，不再要求Private。
+测试/审查/安全通过后真实commit并普通push develop，禁止force/历史重写/自动merge main/改可见性。
+GPT-6.1 Sol固定，真实强度与建议强度分开；客户端自动调度未验不假装已配置。
+本次不开发产品、不创建定时任务、不更改全局环境、不设周期和期限；规则差异由ADR0008记录。

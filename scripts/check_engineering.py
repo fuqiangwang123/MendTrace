@@ -1,6 +1,7 @@
 """Validate public documentation links, specification identity and dependency DAG."""
 import json
 import re
+import subprocess
 from pathlib import Path
 
 
@@ -68,8 +69,67 @@ def main():
         problems.append("target architecture must retain the six confirmed diagrams")
     for path in (root / ".vscode").glob("*.json"):
         json.loads(path.read_text(encoding="utf-8"))
+
+    # The queue expands the confirmed feature graph; it must not create a
+    # parallel numbering system or cycles around F003's deferred integration.
+    queue_text = (root / "docs/development/task_index.md").read_text(encoding="utf-8")
+    queue_match = re.search(r"<!-- development-queue -->\s*```json\s*(.*?)```", queue_text, re.DOTALL)
+    tasks = []
+    if not queue_match:
+        problems.append("missing canonical development queue")
+    else:
+        tasks = json.loads(queue_match.group(1))["tasks"]
+        by_id = {task["id"]: task for task in tasks}
+        if len(by_id) != len(tasks):
+            problems.append("duplicate development task ID")
+        states = {"PENDING", "IN_PROGRESS", "BLOCKED", "REVIEW_REQUIRED", "COMPLETED"}
+        seen, active = set(), set()
+
+        def visit_task(task_id):
+            if task_id in active:
+                problems.append(f"development queue cycle at {task_id}")
+                return
+            if task_id in seen:
+                return
+            if task_id not in by_id:
+                problems.append(f"unknown task dependency {task_id}")
+                return
+            active.add(task_id)
+            for dependency in by_id[task_id]["depends_on"]:
+                visit_task(dependency)
+            active.remove(task_id)
+            seen.add(task_id)
+
+        for task in tasks:
+            visit_task(task["id"])
+            if task["feature"] not in expected or not task["id"].startswith(task["feature"] + "."):
+                problems.append(f"noncanonical feature/task ID {task['id']}")
+            if task["status"] not in states or task["requested_effort"] not in {"Low", "Medium", "High", "Extra High"}:
+                problems.append(f"invalid task state/effort {task['id']}")
+            if not isinstance(task["execution_authorized"], bool):
+                problems.append(f"invalid execution authorization {task['id']}")
+            specification = (root / task["spec"]).resolve()
+            if not specification.is_relative_to(root / "docs/specs") or not specification.is_file():
+                problems.append(f"invalid task specification {task['id']}")
+            if task["status"] == "COMPLETED" and (not task["evidence"] or not task["commit_sha"]):
+                problems.append(f"completed task lacks real evidence/commit {task['id']}")
+
+    # A filename guard complements local Gitleaks; this is not a content scan.
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split("\0")
+    private_parts = {".local", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache",
+                     "incoming_specs", ".mendtrace", ".corecoder", "node_modules", ".tmp"}
+    for name in filter(None, tracked):
+        parts = Path(name).parts
+        filename = Path(name).name.lower()
+        if (private_parts.intersection(part.casefold() for part in parts)
+                or parts[0].casefold() in {"profile", "learning", "backups", "dist", "build"}
+                or filename == ".env" or (filename.startswith(".env.") and name != ".env.example")
+                or filename in {"id_rsa", "id_ed25519", "credentials.json"}
+                or filename.endswith((".pyc", ".log", ".db", ".sqlite", ".sqlite3", ".pem", ".key"))):
+            problems.append(f"private-state entry tracked: {name}")
     print(json.dumps({"documents": len(documents), "local_links": link_count, "specifications": len(specs),
-                      "dependency_edges": edges, "problems": problems}, ensure_ascii=False, indent=2))
+                      "dependency_edges": edges, "development_subtasks": len(tasks),
+                      "problems": problems}, ensure_ascii=False, indent=2))
     return int(bool(problems))
 
 

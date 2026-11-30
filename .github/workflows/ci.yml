@@ -2,15 +2,57 @@ name: CI
 
 on:
   push:
-    branches: [main, chore/bootstrap]
+    branches: [main, develop, chore/bootstrap]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      runtime: ${{ steps.changes.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Validate engineering records and tracked public boundaries
+        run: python scripts/check_engineering.py
+      - name: Select applicable checks
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: python
+        run: |
+          import os
+          import subprocess
+          base = os.environ.get("BASE_SHA", "")
+          if base and set(base) != {"0"}:
+              command = ["git", "diff", "--name-only", "--no-renames", base, "HEAD"]
+          else:
+              command = ["git", "ls-files"]
+          paths = subprocess.check_output(command, text=True).splitlines()
+          prefixes = ("mendtrace/", "tests/", "scripts/", "examples/", "requirements/", ".github/", ".agents/")
+          rules = {"AGENTS.md", "PLANS.md", "CONTRIBUTING.md", "pyproject.toml", ".gitignore",
+                   "docs/development/workflow.md", "docs/development/task_index.md",
+                   "docs/development/feature_dependencies.md"}
+          runtime = any(path.startswith(prefixes) or path in rules for path in paths)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"runtime={str(runtime).lower()}\n")
+          print(f"Changed paths: {len(paths)}; full regression required: {runtime}")
+
   test:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -31,12 +73,12 @@ jobs:
           python -m pip install -e ".[dev]"
 
       - name: Run tests
+        # Includes pip check, unit/integration/regression tests, Ruff and compileall.
         run: python scripts/verify.py
 
-      - name: Compile
-        run: python -m compileall -q mendtrace tests
-
   package:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -58,6 +100,8 @@ jobs:
           python -I tests/check_installed_wheel.py dist/*.whl
 
   lint:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

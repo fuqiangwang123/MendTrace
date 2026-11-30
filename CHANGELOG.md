@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Import approved supplemental requirements into the existing F001–F012 design, with one 74-subtask queue and explicit implementation gates.
+- Document the authorized Public GitHub develop backup workflow, model/effort policy, recovery protocol and inactive automation draft.
+- Add a continuous-development Skill and extend CI to develop/PRs with applicable-check selection and public-file/queue validation.
+- Product runtime and existing test behavior are unchanged; no new repair feature or scheduled task is enabled.
+
 ## 0.1.0 — G0 working tree (not released)
 
 - Derive MendTrace from the pinned CoreCoder 0.23.0 baseline with MIT attribution; the previous Git history is privately archived for the independent snapshot baseline.

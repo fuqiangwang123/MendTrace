@@ -10,6 +10,13 @@ F005。用可追溯事件和有界工件保存任务证据，导出JSON/Markdown
 
 记录动作何时开始、是否获批、如何结束、结果在哪里；大输出流式落盘，区别预览截断和捕获不完整；失败也可导出。
 
+
+### 已批准的增量要求（2026-11-30）
+
+补充PACK-F02：事件版本、task/run/session/action/tool关联、耗时、可选父ID；run/model/tool/denied/cancelled/checkpoint事件映射现有语义。SQLite真源，JSONL仅导出；查询按ID/序列定位，损坏末行/超长payload/磁盘失败须明确，不吞主错误；必要审计失败阻止新副作用。不记录私密推理。
+
+公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+
 ## 3. 实际工程问题
 
 终端滚屏不能支持复核；无界capture_output会耗内存；只截展示会丢证据或产生“日志看起来成功”的误判。

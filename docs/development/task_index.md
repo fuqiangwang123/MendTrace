@@ -1,20 +1,1784 @@
-# 功能开发索引
+# 唯一正式开发任务队列
 
-G0 为工程初始化，不是业务功能。G0 验收后仅 F001 满足前置条件；其余必须等待相关依赖验收。每份规格第20—24节给出单元、集成、回归、手动与验收要求。
+日期：2026-11-30。此文件中的queue JSON是开发任务状态唯一真源；PROGRESS是摘要，PLANS管范围，
+feature_dependencies的stage7 JSON管38条功能依赖。不要再建平行任务清单或产品数据库来调度Codex。
 
-| 功能 | 状态 | 规格 | 优先级及前置 |
-|---|---|---|---|
-| F001 结构化工具结果与参数校验 | 未开始 | [F001-structured-tool-results.md](../specs/F001-structured-tool-results.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F02。前置依赖：工程初始化 G0。 |
-| F002 任务契约、Git基线与独立Worktree | 未开始 | [F002-task-git-workspace.md](../specs/F002-task-git-workspace.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F01。前置依赖：F001。 |
-| F003 SQLite任务状态、取消与有限恢复 | 未开始 | [F003-task-state-recovery.md](../specs/F003-task-state-recovery.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F05。前置依赖：F001、F002。 |
-| F004 统一工具分发、路径策略与审批 | 未开始 | [F004-tool-policy-approval.md](../specs/F004-tool-policy-approval.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F03。前置依赖：F001、F002、F003。 |
-| F005 持久事件、审计、工件与报告 | 未开始 | [F005-events-artifacts-reports.md](../specs/F005-events-artifacts-reports.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F06。前置依赖：F001、F003、F004。 |
-| F006 上下文预算、任务事实与模型恢复 | 未开始 | [F006-context-budget-model.md](../specs/F006-context-budget-model.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F07。前置依赖：F001、F003、F005。 |
-| F007 Docker执行后端与资源生命周期 | 未开始 | [F007-docker-execution.md](../specs/F007-docker-execution.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F04。前置依赖：F001、F002、F003、F004、F005。 |
-| F008 受控修复编排与独立验证 | 未开始 | [F008-repair-independent-verification.md](../specs/F008-repair-independent-verification.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F08。前置依赖：F002、F003、F004、F005、F006、F007。 |
-| F009 冻结任务集、评测与失败分析 | 未开始 | [F009-evaluation-failure-analysis.md](../specs/F009-evaluation-failure-analysis.md) | 状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F09。前置依赖：F005、F006、F008。 |
-| F010 精简原生Skills与渐进披露 | 未开始 | [F010-native-skills.md](../specs/F010-native-skills.md) | 状态：阶段七已确认设计，未实现。优先级：P1。旧编号：F10。前置依赖：F004、F005、F006。 |
-| F011 Python AST、符号检索与RepoMap | 未开始 | [F011-python-repomap.md](../specs/F011-python-repomap.md) | 状态：阶段七已确认设计，未实现。优先级：P1。旧编号：F11。前置依赖：F002、F004、F005、F006。 |
-| F012 人工确认的长期Memory | 未开始 | [F012-confirmed-memory.md](../specs/F012-confirmed-memory.md) | 状态：阶段七已确认设计，未实现。优先级：P1。旧编号：F12。前置依赖：F003、F004、F005、F006、F008。 |
+G0工程已初始化；本轮仅正式开发准备，F001–F012仍未实现、未授权开始。
+下方execution_authorized=false不是拒绝设计，而是保留用户要求的后续单功能试运行授权门槛。
+PACK-F01–F12仅为需求来源，完整映射见[需求映射](requirement_mapping.md)。
 
-完整有向依赖见 [feature_dependencies](feature_dependencies.md)，不要将历史 F01—F17 编号当作当前开发顺序。
+## 顺序、后置联调与统一验收
+
+推荐F001→F002→F003基础→F004→F005→F006→F007→F008→F003恢复联调→F009→F010→F011→F012。
+F006/F007可技术独立，开发仍串行。F003.6是原规格约定的后置真实恢复门槛，不能阻塞F003基础消费者：
+F004等只依赖F003.5基础验收；F003整体在.6前不得宣称真实恢复完成。
+F009.1增加恢复集成门槛；这是原后置验收的子任务展开，不改变38条功能边。
+无增强评测先验收，P1收益比较后做。各功能最后子任务同时承担学习、文档、审查和Git交付。
+
+状态PENDING/IN_PROGRESS/BLOCKED/REVIEW_REQUIRED/COMPLETED。
+COMPLETED要求对应验收、真实测试、审查通过，以及用户要求的人工验收已经完成；
+需等待push/CI的任务保持REVIEW_REQUIRED并记录相应状态，不放行下游。
+commit_sha只记录已存在提交，不在同一提交中伪造自引用；后续独立记录或本地收尾记录保存。
+人工门槛为首个试运行、真实隔离、独立Verifier、评测分母冻结及最终Memory交付；其他已授权子任务可按测试/审查/CI验收，不逐项重复询问。
+没有授权或实际强度不满足时不选任务。工程准备不计入业务功能完成数。
+
+| 功能 | 直接依赖 | 优先级 | 现有证据/缺口 | 核心验收 |
+|---|---|---|---|---|
+| F001 结构化工具结果与参数校验 | G0 | P0 | tools/base.py、agent.py、llm.py；test_core.py、test_tools.py、test_litellm.py；完整目标未实现 | 无效参数执行0次；状态由真实结果决定；JSON往返与旧文本接口通过 |
+| F002 任务契约、Git基线与托管Worktree | F001 | P0 | cli.py、tools/edit.py、checkpoints.py；test_tools.py、test_checkpoints.py；完整目标未实现 | 固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝 |
+| F003 SQLite状态、取消与有限恢复 | F001、F002 | P0 | session.py、checkpoints.py、agent.py；test_session.py、test_session_catalog_cli.py、test_checkpoints.py；完整目标未实现 | 非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置 |
+| F004 统一分发、路径策略与审批 | F001、F002、F003 | P0 | permissions.py、agent.py、hooks.py、mcp.py；test_permissions.py、test_plan_mode.py、test_safety_matrix.py、test_mcp.py；完整目标未实现 | deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口 |
+| F005 事件、审计、工件与报告 | F001、F003、F004 | P0 | cli.py、tools/bash.py、tools/edit.py；test_repl.py、test_tools.py、test_hooks.py；完整目标未实现 | 动作/事件关联；输出有界；hash和完整性可验证；跨分块秘密不泄露 |
+| F006 上下文预算、任务事实与模型恢复 | F001、F003、F005 | P0 | llm.py、context.py、config.py、agent.py；test_core.py、test_context_rolling_summary.py、test_litellm.py；完整目标未实现 | 摘要/重试无旁路；事实不丢；unknown不补0；耗尽后不再调用 |
+| F007 Docker执行后端与资源生命周期 | F001、F002、F003、F004、F005 | P0 | shell.py、tools/bash.py、tools/read.py、tools/write.py；test_shell.py、test_tools.py；完整目标未实现 | 真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退 |
+| F008 修复编排与独立验证 | F002、F003、F004、F005、F006、F007 | P0 | agent.py、demo.py、tools/edit.py、tools/bash.py；test_core.py、test_demo.py、test_plan_mode.py；完整目标未实现 | 只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过 |
+| F009 冻结任务集、评测与失败分析 | F005、F006、F008 | P0 | demo.py；evals/README.md为约定而非实现；test_demo.py；无领域评测runner测试；完整目标未实现 | 8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知 |
+| F010 精简原生Skills与渐进披露 | F004、F005、F006 | P1 | prompt.py、mcp.py；.agents是开发Skills，不是产品实现；test_mcp_prompts.py只验证MCP Prompt；完整目标未实现 | 未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝 |
+| F011 Python AST、符号检索与RepoMap | F002、F004、F005、F006 | P1 | tools/grep.py、tools/glob_tool.py、tools/read.py；test_tools.py；完整目标未实现 | 真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本 |
+| F012 人工确认的长期Memory | F003、F004、F005、F006、F008 | P1 | session.py、context.py仅会话历史/摘要；test_session.py、test_context_rolling_summary.py；完整目标未实现 | 未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权 |
+
+## 子任务状态（权威）
+
+<!-- development-queue -->
+```json
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "id": "F001.1",
+      "feature": "F001",
+      "scope": "结构化契约与JSON往返",
+      "depends_on": [],
+      "priority": "P0",
+      "spec": "docs/specs/F001-structured-tool-results.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": true,
+      "status": "PENDING",
+      "acceptance": "无效参数执行0次；状态由真实结果决定；JSON往返与旧文本接口通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F001.2",
+      "feature": "F001",
+      "scope": "Schema注册与参数验证",
+      "depends_on": [
+        "F001.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F001-structured-tool-results.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "无效参数执行0次；状态由真实结果决定；JSON往返与旧文本接口通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F001.3",
+      "feature": "F001",
+      "scope": "内置操作复用与文本兼容",
+      "depends_on": [
+        "F001.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F001-structured-tool-results.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "无效参数执行0次；状态由真实结果决定；JSON往返与旧文本接口通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F001.4",
+      "feature": "F001",
+      "scope": "坏JSON保留解析错误",
+      "depends_on": [
+        "F001.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F001-structured-tool-results.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "无效参数执行0次；状态由真实结果决定；JSON往返与旧文本接口通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F001.5",
+      "feature": "F001",
+      "scope": "Agent单/多调用关联接入",
+      "depends_on": [
+        "F001.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F001-structured-tool-results.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "无效参数执行0次；状态由真实结果决定；JSON往返与旧文本接口通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F002.1",
+      "feature": "F002",
+      "scope": "TaskSpec契约",
+      "depends_on": [
+        "F001.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F002-task-git-workspace.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F002.2",
+      "feature": "F002",
+      "scope": "只读Git/dirty检查",
+      "depends_on": [
+        "F002.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F002-task-git-workspace.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F002.3",
+      "feature": "F002",
+      "scope": "托管缓存与独立Worktree",
+      "depends_on": [
+        "F002.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F002-task-git-workspace.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F002.4",
+      "feature": "F002",
+      "scope": "完整diff及允许新增文件导出",
+      "depends_on": [
+        "F002.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F002-task-git-workspace.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F002.5",
+      "feature": "F002",
+      "scope": "归属、保全与安全清理",
+      "depends_on": [
+        "F002.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F002-task-git-workspace.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F003.1",
+      "feature": "F003",
+      "scope": "数据库迁移/外键",
+      "depends_on": [
+        "F001.5",
+        "F002.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F003-task-state-recovery.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F003.2",
+      "feature": "F003",
+      "scope": "状态机与CAS",
+      "depends_on": [
+        "F003.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F003-task-state-recovery.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F003.3",
+      "feature": "F003",
+      "scope": "动作intent/result",
+      "depends_on": [
+        "F003.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F003-task-state-recovery.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F003.4",
+      "feature": "F003",
+      "scope": "租约、心跳与持久取消",
+      "depends_on": [
+        "F003.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F003-task-state-recovery.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F003.5",
+      "feature": "F003",
+      "scope": "恢复Inspector协议",
+      "depends_on": [
+        "F003.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F003-task-state-recovery.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F003.6",
+      "feature": "F003",
+      "scope": "F007/F008真实执行恢复联调",
+      "depends_on": [
+        "F003.5",
+        "F007.7",
+        "F008.8"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F003-task-state-recovery.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F004.1",
+      "feature": "F004",
+      "scope": "路径与Operation规范化",
+      "depends_on": [
+        "F001.5",
+        "F002.5",
+        "F003.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F004-tool-policy-approval.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F004.2",
+      "feature": "F004",
+      "scope": "强制决策优先级",
+      "depends_on": [
+        "F004.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F004-tool-policy-approval.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F004.3",
+      "feature": "F004",
+      "scope": "审批范围/hash绑定与失效",
+      "depends_on": [
+        "F004.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F004-tool-policy-approval.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F004.4",
+      "feature": "F004",
+      "scope": "Agent统一分发入口",
+      "depends_on": [
+        "F004.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F004-tool-policy-approval.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F004.5",
+      "feature": "F004",
+      "scope": "受信任Hook/MCP装配",
+      "depends_on": [
+        "F004.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F004-tool-policy-approval.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F004.6",
+      "feature": "F004",
+      "scope": "拒绝无副作用负向集成",
+      "depends_on": [
+        "F004.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F004-tool-policy-approval.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F005.1",
+      "feature": "F005",
+      "scope": "版本化事件与序列",
+      "depends_on": [
+        "F001.5",
+        "F003.5",
+        "F004.6"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F005-events-artifacts-reports.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "动作/事件关联；输出有界；hash和完整性可验证；跨分块秘密不泄露",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F005.2",
+      "feature": "F005",
+      "scope": "工件原子落位/hash",
+      "depends_on": [
+        "F005.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F005-events-artifacts-reports.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "动作/事件关联；输出有界；hash和完整性可验证；跨分块秘密不泄露",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F005.3",
+      "feature": "F005",
+      "scope": "有界流捕获与脱敏",
+      "depends_on": [
+        "F005.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F005-events-artifacts-reports.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "动作/事件关联；输出有界；hash和完整性可验证；跨分块秘密不泄露",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F005.4",
+      "feature": "F005",
+      "scope": "状态与事件事务一致性",
+      "depends_on": [
+        "F005.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F005-events-artifacts-reports.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "动作/事件关联；输出有界；hash和完整性可验证；跨分块秘密不泄露",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F005.5",
+      "feature": "F005",
+      "scope": "JSON/JSONL/Markdown报告导出",
+      "depends_on": [
+        "F005.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F005-events-artifacts-reports.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "动作/事件关联；输出有界；hash和完整性可验证；跨分块秘密不泄露",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F005.6",
+      "feature": "F005",
+      "scope": "磁盘满、损坏与超量负向测试",
+      "depends_on": [
+        "F005.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F005-events-artifacts-reports.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "动作/事件关联；输出有界；hash和完整性可验证；跨分块秘密不泄露",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F006.1",
+      "feature": "F006",
+      "scope": "模型能力与预算limits",
+      "depends_on": [
+        "F001.5",
+        "F003.5",
+        "F005.6"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F006-context-budget-model.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "摘要/重试无旁路；事实不丢；unknown不补0；耗尽后不再调用",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F006.2",
+      "feature": "F006",
+      "scope": "每次尝试reserve/record",
+      "depends_on": [
+        "F006.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F006-context-budget-model.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "摘要/重试无旁路；事实不丢；unknown不补0；耗尽后不再调用",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F006.3",
+      "feature": "F006",
+      "scope": "摘要同预算入口",
+      "depends_on": [
+        "F006.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F006-context-budget-model.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "摘要/重试无旁路；事实不丢；unknown不补0；耗尽后不再调用",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F006.4",
+      "feature": "F006",
+      "scope": "权威事实重建与上下文裁剪",
+      "depends_on": [
+        "F006.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F006-context-budget-model.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "摘要/重试无旁路；事实不丢；unknown不补0；耗尽后不再调用",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F006.5",
+      "feature": "F006",
+      "scope": "有界重试/fallback/流式错误",
+      "depends_on": [
+        "F006.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F006-context-budget-model.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "摘要/重试无旁路；事实不丢；unknown不补0；耗尽后不再调用",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F006.6",
+      "feature": "F006",
+      "scope": "预算耗尽与故障评测",
+      "depends_on": [
+        "F006.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F006-context-budget-model.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "摘要/重试无旁路；事实不丢；unknown不补0；耗尽后不再调用",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F007.1",
+      "feature": "F007",
+      "scope": "只读doctor与环境准入",
+      "depends_on": [
+        "F001.5",
+        "F002.5",
+        "F003.5",
+        "F004.6",
+        "F005.6"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F007-docker-execution.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F007.2",
+      "feature": "F007",
+      "scope": "可信镜像及摘要",
+      "depends_on": [
+        "F007.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F007-docker-execution.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F007.3",
+      "feature": "F007",
+      "scope": "挂载/PathMapper",
+      "depends_on": [
+        "F007.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F007-docker-execution.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F007.4",
+      "feature": "F007",
+      "scope": "可信Worker与登记argv",
+      "depends_on": [
+        "F007.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F007-docker-execution.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F007.5",
+      "feature": "F007",
+      "scope": "输出捕获、超时与取消",
+      "depends_on": [
+        "F007.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F007-docker-execution.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F007.6",
+      "feature": "F007",
+      "scope": "资源inspect与恢复接入",
+      "depends_on": [
+        "F007.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F007-docker-execution.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F007.7",
+      "feature": "F007",
+      "scope": "真实隔离/资源限制负向验收",
+      "depends_on": [
+        "F007.6"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F007-docker-execution.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": true,
+      "status": "PENDING",
+      "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F008.1",
+      "feature": "F008",
+      "scope": "Profile与verdict矩阵",
+      "depends_on": [
+        "F002.5",
+        "F003.5",
+        "F004.6",
+        "F005.6",
+        "F006.6",
+        "F007.7"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F008-repair-independent-verification.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F008.2",
+      "feature": "F008",
+      "scope": "固定基线复现",
+      "depends_on": [
+        "F008.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F008-repair-independent-verification.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F008.3",
+      "feature": "F008",
+      "scope": "验证资产冻结",
+      "depends_on": [
+        "F008.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F008-repair-independent-verification.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F008.4",
+      "feature": "F008",
+      "scope": "允许patch重建",
+      "depends_on": [
+        "F008.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F008-repair-independent-verification.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F008.5",
+      "feature": "F008",
+      "scope": "可信runner/JUnit",
+      "depends_on": [
+        "F008.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F008-repair-independent-verification.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F008.6",
+      "feature": "F008",
+      "scope": "Controller有界反馈",
+      "depends_on": [
+        "F008.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F008-repair-independent-verification.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F008.7",
+      "feature": "F008",
+      "scope": "取消/崩溃执行集成",
+      "depends_on": [
+        "F008.6"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F008-repair-independent-verification.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F008.8",
+      "feature": "F008",
+      "scope": "篡改、零收集及假成功负向验证",
+      "depends_on": [
+        "F008.7"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F008-repair-independent-verification.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": true,
+      "status": "PENDING",
+      "acceptance": "只有Verifier可verified；基线失败真实复现；新环境验证；篡改/零收集不通过",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F009.1",
+      "feature": "F009",
+      "scope": "评测协议与指标",
+      "depends_on": [
+        "F005.6",
+        "F006.6",
+        "F008.8",
+        "F003.6"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F009-evaluation-failure-analysis.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F009.2",
+      "feature": "F009",
+      "scope": "4开发+4评估合成题及标准patch",
+      "depends_on": [
+        "F009.1"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F009-evaluation-failure-analysis.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F009.3",
+      "feature": "F009",
+      "scope": "准入与分母冻结",
+      "depends_on": [
+        "F009.2"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F009-evaluation-failure-analysis.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": true,
+      "status": "PENDING",
+      "acceptance": "8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F009.4",
+      "feature": "F009",
+      "scope": "独立评测runner",
+      "depends_on": [
+        "F009.3"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F009-evaluation-failure-analysis.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F009.5",
+      "feature": "F009",
+      "scope": "逐题重算/失败归因",
+      "depends_on": [
+        "F009.4"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F009-evaluation-failure-analysis.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F009.6",
+      "feature": "F009",
+      "scope": "P1单变量消融入口",
+      "depends_on": [
+        "F009.5"
+      ],
+      "priority": "P0",
+      "spec": "docs/specs/F009-evaluation-failure-analysis.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F010.1",
+      "feature": "F010",
+      "scope": "元数据与安全YAML解析",
+      "depends_on": [
+        "F004.6",
+        "F005.6",
+        "F006.6"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F010-native-skills.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F010.2",
+      "feature": "F010",
+      "scope": "可信用户/项目来源",
+      "depends_on": [
+        "F010.1"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F010-native-skills.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F010.3",
+      "feature": "F010",
+      "scope": "名称冲突消歧",
+      "depends_on": [
+        "F010.2"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F010-native-skills.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F010.4",
+      "feature": "F010",
+      "scope": "显式CLI加载正文",
+      "depends_on": [
+        "F010.3"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F010-native-skills.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F010.5",
+      "feature": "F010",
+      "scope": "共享预算与来源hash记录",
+      "depends_on": [
+        "F010.4"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F010-native-skills.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F010.6",
+      "feature": "F010",
+      "scope": "无/有Skill固定任务对照",
+      "depends_on": [
+        "F010.5"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F010-native-skills.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F011.1",
+      "feature": "F011",
+      "scope": "Python解析夹具",
+      "depends_on": [
+        "F002.5",
+        "F004.6",
+        "F005.6",
+        "F006.6"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F011-python-repomap.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F011.2",
+      "feature": "F011",
+      "scope": "定义/import符号模型",
+      "depends_on": [
+        "F011.1"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F011-python-repomap.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F011.3",
+      "feature": "F011",
+      "scope": "内容hash缓存与删除",
+      "depends_on": [
+        "F011.2"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F011-python-repomap.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F011.4",
+      "feature": "F011",
+      "scope": "符号查询与确定性排序",
+      "depends_on": [
+        "F011.3"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F011-python-repomap.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F011.5",
+      "feature": "F011",
+      "scope": "预算内RepoMap",
+      "depends_on": [
+        "F011.4"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F011-python-repomap.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F011.6",
+      "feature": "F011",
+      "scope": "grep基线对照",
+      "depends_on": [
+        "F011.5"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F011-python-repomap.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F012.1",
+      "feature": "F012",
+      "scope": "Memory表与修订",
+      "depends_on": [
+        "F003.5",
+        "F004.6",
+        "F005.6",
+        "F006.6",
+        "F008.8"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F012-confirmed-memory.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F012.2",
+      "feature": "F012",
+      "scope": "提案/人工确认",
+      "depends_on": [
+        "F012.1"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F012-confirmed-memory.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F012.3",
+      "feature": "F012",
+      "scope": "仓库/版本/TTL过滤",
+      "depends_on": [
+        "F012.2"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F012-confirmed-memory.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F012.4",
+      "feature": "F012",
+      "scope": "显式关键词检索",
+      "depends_on": [
+        "F012.3"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F012-confirmed-memory.md",
+      "requested_effort": "Medium",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F012.5",
+      "feature": "F012",
+      "scope": "更新/禁用/删除正文及索引",
+      "depends_on": [
+        "F012.4"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F012-confirmed-memory.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F012.6",
+      "feature": "F012",
+      "scope": "来源与上下文集成",
+      "depends_on": [
+        "F012.5"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F012-confirmed-memory.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": false,
+      "status": "PENDING",
+      "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    },
+    {
+      "id": "F012.7",
+      "feature": "F012",
+      "scope": "无Memory固定任务对照",
+      "depends_on": [
+        "F012.6"
+      ],
+      "priority": "P1",
+      "spec": "docs/specs/F012-confirmed-memory.md",
+      "requested_effort": "High",
+      "actual_effort": "UNVERIFIED",
+      "design_approved": true,
+      "execution_authorized": false,
+      "human_review_required": true,
+      "status": "PENDING",
+      "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
+      "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
+      "evidence": [],
+      "checkpoint": null,
+      "commit_sha": null,
+      "backup_status": "NOT_COMMITTED",
+      "ci_status": "NOT_RUN"
+    }
+  ]
+}
+```
+
+## 后续试运行
+
+仅在用户另行授权后执行F001.1，High；先验证契约设计/JSON往返，不开始整个F001或新包PACK-F01。
+模拟中断限临时夹具；不得耗尽真实额度或强杀无关进程。试运行验收后才讨论定时任务启用。
