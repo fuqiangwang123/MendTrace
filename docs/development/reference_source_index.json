@@ -1,0 +1,2753 @@
+{
+  "date": "2026-11-29",
+  "method": "GitHub connector fetch_file with fixed commit; key functions and call paths statically reviewed; not executed",
+  "count": 37,
+  "sources": [
+    {
+      "id": "OH_FRONT",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/skills/_frontmatter.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/skills/_frontmatter.py",
+      "blob_sha": "753789a829561af7203a443e81383b9613a13fe5",
+      "lines": 98,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 13,
+          "declaration": "def parse_bool_frontmatter(value: Any, *, default: bool) -> bool:"
+        },
+        {
+          "line": 27,
+          "declaration": "def optional_frontmatter_str(value: Any) -> str | None:"
+        },
+        {
+          "line": 34,
+          "declaration": "def parse_skill_metadata("
+        },
+        {
+          "line": 85,
+          "declaration": "def parse_skill_frontmatter("
+        }
+      ]
+    },
+    {
+      "id": "OH_SKILL",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/tools/skill_tool.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/tools/skill_tool.py",
+      "blob_sha": "2d9c4dd9b9cc29e0503b75b3db0084e9c426276e",
+      "lines": 44,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 11,
+          "declaration": "class SkillToolInput(BaseModel):"
+        },
+        {
+          "line": 17,
+          "declaration": "class SkillTool(BaseTool):"
+        },
+        {
+          "line": 24,
+          "declaration": "def is_read_only(self, arguments: SkillToolInput) -> bool:"
+        },
+        {
+          "line": 28,
+          "declaration": "async def execute(self, arguments: SkillToolInput, context: ToolExecutionContext) -> ToolResult:"
+        }
+      ]
+    },
+    {
+      "id": "OH_MEMORY",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/memory/manager.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/memory/manager.py",
+      "blob_sha": "2c6447455291055dfee5d1f743cde1f2d52e49c8",
+      "lines": 186,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 30,
+          "declaration": "def _memory_lock_path(cwd: str | Path) -> Path:"
+        },
+        {
+          "line": 34,
+          "declaration": "def list_memory_files(cwd: str | Path) -> list[Path]:"
+        },
+        {
+          "line": 39,
+          "declaration": "def add_memory_entry("
+        },
+        {
+          "line": 125,
+          "declaration": "def remove_memory_entry(cwd: str | Path, name: str) -> bool:"
+        },
+        {
+          "line": 164,
+          "declaration": "def _next_memory_path(memory_dir: Path, slug: str) -> Path:"
+        },
+        {
+          "line": 176,
+          "declaration": "def _effective_signature(path: Path, existing_signature: str) -> str:"
+        }
+      ]
+    },
+    {
+      "id": "OH_SEARCH",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/memory/search.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/memory/search.py",
+      "blob_sha": "4e4e4d2cafe561dceaea8fb3052490704701ab67",
+      "lines": 72,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 15,
+          "declaration": "def find_relevant_memories("
+        },
+        {
+          "line": 53,
+          "declaration": "def _tokenize(text: str) -> set[str]:"
+        },
+        {
+          "line": 62,
+          "declaration": "def _recency_boost(header: MemoryHeader) -> float:"
+        }
+      ]
+    },
+    {
+      "id": "OH_WORKTREE",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/swarm/worktree.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/swarm/worktree.py",
+      "blob_sha": "f8ec7794f4cfe1ef2329a80b4dfd603355141fef",
+      "lines": 316,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 21,
+          "declaration": "def validate_worktree_slug(slug: str) -> str:"
+        },
+        {
+          "line": 63,
+          "declaration": "class WorktreeInfo:"
+        },
+        {
+          "line": 78,
+          "declaration": "def _flatten_slug(slug: str) -> str:"
+        },
+        {
+          "line": 83,
+          "declaration": "def _worktree_branch(slug: str) -> str:"
+        },
+        {
+          "line": 87,
+          "declaration": "async def _run_git(*args: str, cwd: Path) -> tuple[int, str, str]:"
+        },
+        {
+          "line": 105,
+          "declaration": "async def _symlink_common_dirs(repo_path: Path, worktree_path: Path) -> None:"
+        },
+        {
+          "line": 120,
+          "declaration": "async def _remove_symlinks(worktree_path: Path) -> None:"
+        },
+        {
+          "line": 135,
+          "declaration": "class WorktreeManager:"
+        },
+        {
+          "line": 143,
+          "declaration": "def __init__(self, base_dir: Path | None = None) -> None:"
+        },
+        {
+          "line": 150,
+          "declaration": "async def create_worktree("
+        },
+        {
+          "line": 213,
+          "declaration": "async def remove_worktree(self, slug: str) -> bool:"
+        },
+        {
+          "line": 253,
+          "declaration": "async def list_worktrees(self) -> list[WorktreeInfo]:"
+        },
+        {
+          "line": 295,
+          "declaration": "async def cleanup_stale(self, active_agent_ids: set[str] | None = None) -> list[str]:"
+        }
+      ]
+    },
+    {
+      "id": "OH_DOCKER",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/sandbox/docker_backend.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/sandbox/docker_backend.py",
+      "blob_sha": "956cc62a654447c796621850eb610809061def6b",
+      "lines": 233,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 19,
+          "declaration": "def get_docker_availability(settings: Settings) -> SandboxAvailability:"
+        },
+        {
+          "line": 62,
+          "declaration": "class DockerSandboxSession:"
+        },
+        {
+          "line": 71,
+          "declaration": "def __post_init__(self) -> None:"
+        },
+        {
+          "line": 75,
+          "declaration": "def container_name(self) -> str:"
+        },
+        {
+          "line": 79,
+          "declaration": "def is_running(self) -> bool:"
+        },
+        {
+          "line": 82,
+          "declaration": "def _build_run_argv(self) -> list[str]:"
+        },
+        {
+          "line": 130,
+          "declaration": "async def start(self) -> None:"
+        },
+        {
+          "line": 160,
+          "declaration": "async def stop(self) -> None:"
+        },
+        {
+          "line": 182,
+          "declaration": "def stop_sync(self) -> None:"
+        },
+        {
+          "line": 198,
+          "declaration": "async def exec_command("
+        }
+      ]
+    },
+    {
+      "id": "OH_PERMISSION",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/permissions/checker.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/permissions/checker.py",
+      "blob_sha": "fac0f1feff075ffe50e5292d3e8a9bbc2d9d6bb0",
+      "lines": 201,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 41,
+          "declaration": "class PermissionDecision:"
+        },
+        {
+          "line": 50,
+          "declaration": "class PathRule:"
+        },
+        {
+          "line": 57,
+          "declaration": "class PermissionChecker:"
+        },
+        {
+          "line": 60,
+          "declaration": "def __init__(self, settings: PermissionSettings) -> None:"
+        },
+        {
+          "line": 75,
+          "declaration": "def evaluate("
+        },
+        {
+          "line": 159,
+          "declaration": "def _policy_match_paths(file_path: str) -> tuple[str, ...]:"
+        },
+        {
+          "line": 172,
+          "declaration": "def _bash_permission_hint(command: str | None) -> str:"
+        }
+      ]
+    },
+    {
+      "id": "OH_EVENTS",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/engine/stream_events.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/engine/stream_events.py",
+      "blob_sha": "ea31b2d40eaf2c15c25416dcbd635fd52a68e7c8",
+      "lines": 91,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 13,
+          "declaration": "class AssistantTextDelta:"
+        },
+        {
+          "line": 20,
+          "declaration": "class AssistantTurnComplete:"
+        },
+        {
+          "line": 28,
+          "declaration": "class ToolExecutionStarted:"
+        },
+        {
+          "line": 36,
+          "declaration": "class ToolExecutionCompleted:"
+        },
+        {
+          "line": 46,
+          "declaration": "class ErrorEvent:"
+        },
+        {
+          "line": 54,
+          "declaration": "class StatusEvent:"
+        },
+        {
+          "line": 61,
+          "declaration": "class CompactProgressEvent:"
+        }
+      ]
+    },
+    {
+      "id": "MINI_AGENT",
+      "repository": "SWE-agent/mini-swe-agent",
+      "ref": "04d809ceab9df28f9adaed044884180159172930",
+      "path": "src/minisweagent/agents/default.py",
+      "url": "https://github.com/SWE-agent/mini-swe-agent/blob/04d809ceab9df28f9adaed044884180159172930/src/minisweagent/agents/default.py",
+      "blob_sha": "ca310e37d7c61888c576f73f5e1790ac769407b1",
+      "lines": 191,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 19,
+          "declaration": "class AgentConfig(BaseModel):"
+        },
+        {
+          "line": 38,
+          "declaration": "class DefaultAgent:"
+        },
+        {
+          "line": 39,
+          "declaration": "def __init__(self, model: Model, env: Environment, *, config_class: type = AgentConfig, **kwargs):"
+        },
+        {
+          "line": 52,
+          "declaration": "def get_template_vars(self, **kwargs) -> dict:"
+        },
+        {
+          "line": 66,
+          "declaration": "def _render_template(self, template: str) -> str:"
+        },
+        {
+          "line": 69,
+          "declaration": "def add_messages(self, *messages: dict) -> list[dict]:"
+        },
+        {
+          "line": 74,
+          "declaration": "def handle_uncaught_exception(self, e: Exception) -> list[dict]:"
+        },
+        {
+          "line": 88,
+          "declaration": "def run(self, task: str = \"\", **kwargs) -> dict:"
+        },
+        {
+          "line": 126,
+          "declaration": "def step(self) -> list[dict]:"
+        },
+        {
+          "line": 130,
+          "declaration": "def query(self) -> dict:"
+        },
+        {
+          "line": 154,
+          "declaration": "def execute_actions(self, message: dict) -> list[dict]:"
+        },
+        {
+          "line": 159,
+          "declaration": "def serialize(self, *extra_dicts) -> dict:"
+        },
+        {
+          "line": 182,
+          "declaration": "def save(self, path: Path | None, *extra_dicts) -> dict:"
+        }
+      ]
+    },
+    {
+      "id": "TRAE_TOOLS",
+      "repository": "bytedance/trae-agent",
+      "ref": "e839e559ac61bdd0e057c375dd1dee391fee797d",
+      "path": "trae_agent/tools/base.py",
+      "url": "https://github.com/bytedance/trae-agent/blob/e839e559ac61bdd0e057c375dd1dee391fee797d/trae_agent/tools/base.py",
+      "blob_sha": "8cd7d0b249648c94960fc6a1a92fccbe4ecdeac7",
+      "lines": 245,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 16,
+          "declaration": "class ToolError(Exception):"
+        },
+        {
+          "line": 19,
+          "declaration": "def __init__(self, message: str):"
+        },
+        {
+          "line": 25,
+          "declaration": "class ToolExecResult:"
+        },
+        {
+          "line": 34,
+          "declaration": "class ToolResult:"
+        },
+        {
+          "line": 49,
+          "declaration": "class ToolCall:"
+        },
+        {
+          "line": 58,
+          "declaration": "def __str__(self) -> str:"
+        },
+        {
+          "line": 63,
+          "declaration": "class ToolParameter:"
+        },
+        {
+          "line": 74,
+          "declaration": "class Tool(ABC):"
+        },
+        {
+          "line": 77,
+          "declaration": "def __init__(self, model_provider: str | None = None):"
+        },
+        {
+          "line": 81,
+          "declaration": "def model_provider(self) -> str | None:"
+        },
+        {
+          "line": 85,
+          "declaration": "def name(self) -> str:"
+        },
+        {
+          "line": 89,
+          "declaration": "def description(self) -> str:"
+        },
+        {
+          "line": 93,
+          "declaration": "def parameters(self) -> list[ToolParameter]:"
+        },
+        {
+          "line": 96,
+          "declaration": "def get_model_provider(self) -> str | None:"
+        },
+        {
+          "line": 101,
+          "declaration": "def get_name(self) -> str:"
+        },
+        {
+          "line": 106,
+          "declaration": "def get_description(self) -> str:"
+        },
+        {
+          "line": 111,
+          "declaration": "def get_parameters(self) -> list[ToolParameter]:"
+        },
+        {
+          "line": 116,
+          "declaration": "async def execute(self, arguments: ToolCallArguments) -> ToolExecResult:"
+        },
+        {
+          "line": 120,
+          "declaration": "def json_definition(self) -> dict[str, object]:"
+        },
+        {
+          "line": 127,
+          "declaration": "def get_input_schema(self) -> dict[str, object]:"
+        },
+        {
+          "line": 177,
+          "declaration": "async def close(self):"
+        },
+        {
+          "line": 182,
+          "declaration": "class ToolExecutor:"
+        },
+        {
+          "line": 185,
+          "declaration": "def __init__(self, tools: list[Tool]):"
+        },
+        {
+          "line": 189,
+          "declaration": "async def close_tools(self):"
+        },
+        {
+          "line": 195,
+          "declaration": "def _normalize_name(self, name: str) -> str:"
+        },
+        {
+          "line": 200,
+          "declaration": "def tools(self) -> dict[str, Tool]:"
+        },
+        {
+          "line": 205,
+          "declaration": "async def execute_tool_call(self, tool_call: ToolCall) -> ToolResult:"
+        },
+        {
+          "line": 238,
+          "declaration": "async def parallel_tool_call(self, tool_calls: list[ToolCall]) -> list[ToolResult]:"
+        },
+        {
+          "line": 242,
+          "declaration": "async def sequential_tool_call(self, tool_calls: list[ToolCall]) -> list[ToolResult]:"
+        }
+      ]
+    },
+    {
+      "id": "TRAE_TRACE",
+      "repository": "bytedance/trae-agent",
+      "ref": "e839e559ac61bdd0e057c375dd1dee391fee797d",
+      "path": "trae_agent/utils/trajectory_recorder.py",
+      "url": "https://github.com/bytedance/trae-agent/blob/e839e559ac61bdd0e057c375dd1dee391fee797d/trae_agent/utils/trajectory_recorder.py",
+      "blob_sha": "e24909e89ea6daeac109a752fff8b274c81a2391",
+      "lines": 266,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 20,
+          "declaration": "class TrajectoryRecorder:"
+        },
+        {
+          "line": 23,
+          "declaration": "def __init__(self, trajectory_path: str | None = None):"
+        },
+        {
+          "line": 54,
+          "declaration": "def start_recording(self, task: str, provider: str, model: str, max_steps: int) -> None:"
+        },
+        {
+          "line": 77,
+          "declaration": "def record_llm_interaction("
+        },
+        {
+          "line": 130,
+          "declaration": "def record_agent_step("
+        },
+        {
+          "line": 191,
+          "declaration": "def update_lakeview(self, step_number: int, lakeview_summary: str):"
+        },
+        {
+          "line": 198,
+          "declaration": "def finalize_recording(self, success: bool, final_result: str | None = None) -> None:"
+        },
+        {
+          "line": 220,
+          "declaration": "def save_trajectory(self) -> None:"
+        },
+        {
+          "line": 232,
+          "declaration": "def _serialize_message(self, message: LLMMessage) -> dict[str, Any]:"
+        },
+        {
+          "line": 244,
+          "declaration": "def _serialize_tool_call(self, tool_call: ToolCall) -> dict[str, Any]:"
+        },
+        {
+          "line": 253,
+          "declaration": "def _serialize_tool_result(self, tool_result: ToolResult) -> dict[str, Any]:"
+        },
+        {
+          "line": 263,
+          "declaration": "def get_trajectory_path(self) -> str:"
+        }
+      ]
+    },
+    {
+      "id": "AIDER_MAP",
+      "repository": "Aider-AI/aider",
+      "ref": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c",
+      "path": "aider/repomap.py",
+      "url": "https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/repomap.py",
+      "blob_sha": "541bba6ef4a5385b8cf032201ec6e3f3e32a6ea6",
+      "lines": 868,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 42,
+          "declaration": "class RepoMap:"
+        },
+        {
+          "line": 47,
+          "declaration": "def __init__("
+        },
+        {
+          "line": 89,
+          "declaration": "def token_count(self, text):"
+        },
+        {
+          "line": 103,
+          "declaration": "def get_repo_map("
+        },
+        {
+          "line": 169,
+          "declaration": "def get_rel_fname(self, fname):"
+        },
+        {
+          "line": 177,
+          "declaration": "def tags_cache_error(self, original_error=None):"
+        },
+        {
+          "line": 217,
+          "declaration": "def load_tags_cache(self):"
+        },
+        {
+          "line": 224,
+          "declaration": "def save_tags_cache(self):"
+        },
+        {
+          "line": 227,
+          "declaration": "def get_mtime(self, fname):"
+        },
+        {
+          "line": 233,
+          "declaration": "def get_tags(self, fname, rel_fname):"
+        },
+        {
+          "line": 266,
+          "declaration": "def _run_captures(self, query: Query, node):"
+        },
+        {
+          "line": 279,
+          "declaration": "def get_tags_raw(self, fname, rel_fname):"
+        },
+        {
+          "line": 365,
+          "declaration": "def get_ranked_tags("
+        },
+        {
+          "line": 576,
+          "declaration": "def get_ranked_tags_map("
+        },
+        {
+          "line": 629,
+          "declaration": "def get_ranked_tags_map_uncached("
+        },
+        {
+          "line": 710,
+          "declaration": "def render_tree(self, abs_fname, rel_fname, lois):"
+        },
+        {
+          "line": 748,
+          "declaration": "def to_tree(self, tags, chat_rel_fnames):"
+        },
+        {
+          "line": 787,
+          "declaration": "def find_src_files(directory):"
+        },
+        {
+          "line": 798,
+          "declaration": "def get_random_color():"
+        },
+        {
+          "line": 805,
+          "declaration": "def get_scm_fname(lang):"
+        },
+        {
+          "line": 832,
+          "declaration": "def get_supported_languages_md():"
+        }
+      ]
+    },
+    {
+      "id": "AIDER_GIT",
+      "repository": "Aider-AI/aider",
+      "ref": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c",
+      "path": "aider/repo.py",
+      "url": "https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/repo.py",
+      "blob_sha": "92b5e3bf5b81ec1bcee62feaf64c9c09fc607f54",
+      "lines": 623,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 40,
+          "declaration": "def set_git_env(var_name, value, original_value):"
+        },
+        {
+          "line": 52,
+          "declaration": "class GitRepo:"
+        },
+        {
+          "line": 62,
+          "declaration": "def __init__("
+        },
+        {
+          "line": 131,
+          "declaration": "def commit(self, fnames=None, context=None, message=None, aider_edits=False, coder=None):"
+        },
+        {
+          "line": 320,
+          "declaration": "def get_rel_repo_dir(self):"
+        },
+        {
+          "line": 326,
+          "declaration": "def get_commit_message(self, diffs, context, user_language=None):"
+        },
+        {
+          "line": 375,
+          "declaration": "def get_diffs(self, fnames=None):"
+        },
+        {
+          "line": 419,
+          "declaration": "def diff_commits(self, pretty, from_commit, to_commit):"
+        },
+        {
+          "line": 433,
+          "declaration": "def get_tracked_files(self):"
+        },
+        {
+          "line": 490,
+          "declaration": "def normalize_path(self, path):"
+        },
+        {
+          "line": 500,
+          "declaration": "def refresh_aider_ignore(self):"
+        },
+        {
+          "line": 523,
+          "declaration": "def git_ignored_file(self, path):"
+        },
+        {
+          "line": 532,
+          "declaration": "def ignored_file(self, fname):"
+        },
+        {
+          "line": 542,
+          "declaration": "def ignored_file_raw(self, fname):"
+        },
+        {
+          "line": 567,
+          "declaration": "def path_in_repo(self, path):"
+        },
+        {
+          "line": 577,
+          "declaration": "def abs_root_path(self, path):"
+        },
+        {
+          "line": 581,
+          "declaration": "def get_dirty_files(self):"
+        },
+        {
+          "line": 598,
+          "declaration": "def is_dirty(self, path=None):"
+        },
+        {
+          "line": 604,
+          "declaration": "def get_head_commit(self):"
+        },
+        {
+          "line": 610,
+          "declaration": "def get_head_commit_sha(self, short=False):"
+        },
+        {
+          "line": 618,
+          "declaration": "def get_head_commit_message(self, default=None):"
+        }
+      ]
+    },
+    {
+      "id": "OH_SCHEMA",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/memory/schema.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/memory/schema.py",
+      "blob_sha": "e576adbf3c6b9525d548347ddd7ff606bbb4a069",
+      "lines": 444,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 53,
+          "declaration": "class EntrypointView:"
+        },
+        {
+          "line": 61,
+          "declaration": "def utc_now() -> datetime:"
+        },
+        {
+          "line": 67,
+          "declaration": "def format_datetime(value: datetime) -> str:"
+        },
+        {
+          "line": 73,
+          "declaration": "def parse_datetime(value: object) -> datetime | None:"
+        },
+        {
+          "line": 94,
+          "declaration": "def normalize_memory_content(text: str) -> str:"
+        },
+        {
+          "line": 103,
+          "declaration": "def compute_memory_signature(content: str, memory_type: str, category: str) -> str:"
+        },
+        {
+          "line": 111,
+          "declaration": "def parse_memory_type(raw: Any, *, default: MemoryType | None = None) -> MemoryType | None:"
+        },
+        {
+          "line": 123,
+          "declaration": "def parse_memory_scope(raw: Any, *, default: MemoryScope | None = None) -> MemoryScope | None:"
+        },
+        {
+          "line": 137,
+          "declaration": "def truncate_entrypoint_content("
+        },
+        {
+          "line": 172,
+          "declaration": "def memory_age_days(mtime: float, *, now: float | None = None) -> int:"
+        },
+        {
+          "line": 181,
+          "declaration": "def memory_age_label(mtime: float, *, now: float | None = None) -> str:"
+        },
+        {
+          "line": 192,
+          "declaration": "def memory_freshness_text(mtime: float, *, now: float | None = None) -> str:"
+        },
+        {
+          "line": 204,
+          "declaration": "def path_is_relative_to(path: str | Path, root: str | Path) -> bool:"
+        },
+        {
+          "line": 226,
+          "declaration": "def generate_memory_id(now: datetime | None = None) -> str:"
+        },
+        {
+          "line": 234,
+          "declaration": "def split_memory_file(content: str) -> tuple[dict[str, Any], str, int, bool]:"
+        },
+        {
+          "line": 254,
+          "declaration": "def render_memory_file(metadata: dict[str, Any], body: str) -> str:"
+        },
+        {
+          "line": 264,
+          "declaration": "def render_frontmatter(metadata: dict[str, Any]) -> str:"
+        },
+        {
+          "line": 277,
+          "declaration": "def is_disabled_metadata(metadata: dict[str, Any]) -> bool:"
+        },
+        {
+          "line": 283,
+          "declaration": "def is_memory_expired(metadata: dict[str, Any], *, now: datetime | None = None) -> bool:"
+        },
+        {
+          "line": 295,
+          "declaration": "def coerce_int(value: object, *, default: int = 0) -> int:"
+        },
+        {
+          "line": 304,
+          "declaration": "def coerce_optional_int(value: object) -> int | None:"
+        },
+        {
+          "line": 310,
+          "declaration": "def coerce_bool(value: object, *, default: bool = False) -> bool:"
+        },
+        {
+          "line": 316,
+          "declaration": "def coerce_str_list(value: object) -> tuple[str, ...]:"
+        },
+        {
+          "line": 326,
+          "declaration": "def memory_metadata_from_path("
+        },
+        {
+          "line": 370,
+          "declaration": "def first_content_line(body: str, *, limit: int = 200) -> str:"
+        },
+        {
+          "line": 380,
+          "declaration": "def _load_frontmatter(raw_frontmatter: str) -> dict[str, Any]:"
+        },
+        {
+          "line": 390,
+          "declaration": "def _format_yaml_value(value: Any) -> str:"
+        },
+        {
+          "line": 402,
+          "declaration": "def _mtime_timestamp(path: Path) -> str:"
+        },
+        {
+          "line": 410,
+          "declaration": "def _generate_unique_memory_id("
+        },
+        {
+          "line": 421,
+          "declaration": "def _as_bool(value: object, *, default: bool) -> bool:"
+        },
+        {
+          "line": 435,
+          "declaration": "def _as_optional_int(value: object) -> int | None:"
+        }
+      ]
+    },
+    {
+      "id": "OH_SCAN",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/memory/scan.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/memory/scan.py",
+      "blob_sha": "a4e686ff53803eba08be7d354a99aa08adaba961",
+      "lines": 118,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 20,
+          "declaration": "def scan_memory_files("
+        },
+        {
+          "line": 51,
+          "declaration": "def _parse_memory_file(path: Path, content: str) -> MemoryHeader:"
+        },
+        {
+          "line": 112,
+          "declaration": "def _metadata_from_header(header: MemoryHeader) -> dict[str, object]:"
+        }
+      ]
+    },
+    {
+      "id": "OH_SESSION",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/services/session_memory/__init__.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/services/session_memory/__init__.py",
+      "blob_sha": "e85a1638c5a02c207a40415177aabce0e12d68f0",
+      "lines": 140,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 17,
+          "declaration": "def get_session_memory_dir(cwd: str | Path) -> Path:"
+        },
+        {
+          "line": 27,
+          "declaration": "def get_session_memory_path(cwd: str | Path, session_id: str | None = None) -> Path:"
+        },
+        {
+          "line": 34,
+          "declaration": "def prepare_session_memory_metadata("
+        },
+        {
+          "line": 48,
+          "declaration": "def get_session_memory_content(path: str | Path | None) -> str:"
+        },
+        {
+          "line": 62,
+          "declaration": "def update_session_memory_file("
+        },
+        {
+          "line": 77,
+          "declaration": "def build_session_memory_document("
+        },
+        {
+          "line": 111,
+          "declaration": "def session_memory_to_compact_text(content: str) -> str:"
+        },
+        {
+          "line": 122,
+          "declaration": "def _recent_message_lines(messages: list[ConversationMessage]) -> list[str]:"
+        },
+        {
+          "line": 131,
+          "declaration": "def _summarize_message(message: ConversationMessage) -> str:"
+        }
+      ]
+    },
+    {
+      "id": "OH_COMPACT",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/services/compact/__init__.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/services/compact/__init__.py",
+      "blob_sha": "fbfaf8b14567f3608eeb9641b93daa4f240ba21c",
+      "lines": 1726,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 89,
+          "declaration": "class CompactAttachment:"
+        },
+        {
+          "line": 99,
+          "declaration": "class CompactionResult:"
+        },
+        {
+          "line": 116,
+          "declaration": "def estimate_message_tokens(messages: list[ConversationMessage]) -> int:"
+        },
+        {
+          "line": 134,
+          "declaration": "def estimate_conversation_tokens(messages: list[ConversationMessage]) -> int:"
+        },
+        {
+          "line": 139,
+          "declaration": "def _vision_token_budget_per_image() -> int:"
+        },
+        {
+          "line": 149,
+          "declaration": "def _replace_images_with_compaction_placeholders("
+        },
+        {
+          "line": 175,
+          "declaration": "def _sanitize_metadata(value: Any) -> Any:"
+        },
+        {
+          "line": 187,
+          "declaration": "def _record_compact_checkpoint("
+        },
+        {
+          "line": 215,
+          "declaration": "async def _emit_progress("
+        },
+        {
+          "line": 249,
+          "declaration": "def _is_prompt_too_long_error(exc: Exception) -> bool:"
+        },
+        {
+          "line": 273,
+          "declaration": "def _group_messages_by_prompt_round("
+        },
+        {
+          "line": 293,
+          "declaration": "def _collapse_text(text: str) -> str:"
+        },
+        {
+          "line": 302,
+          "declaration": "def try_context_collapse("
+        },
+        {
+          "line": 346,
+          "declaration": "def truncate_head_for_ptl_retry("
+        },
+        {
+          "line": 364,
+          "declaration": "def _extract_attachment_paths(messages: list[ConversationMessage]) -> list[str]:"
+        },
+        {
+          "line": 392,
+          "declaration": "def _extract_discovered_tools(messages: list[ConversationMessage]) -> list[str]:"
+        },
+        {
+          "line": 405,
+          "declaration": "def _create_attachment(kind: str, title: str, lines: list[str], *, metadata: dict[str, Any] | None = None) -> CompactAttachment | None:"
+        },
+        {
+          "line": 417,
+          "declaration": "def render_compact_attachment(attachment: CompactAttachment) -> ConversationMessage:"
+        },
+        {
+          "line": 424,
+          "declaration": "def create_compact_boundary_message(metadata: dict[str, Any]) -> ConversationMessage:"
+        },
+        {
+          "line": 458,
+          "declaration": "def build_post_compact_messages(result: CompactionResult) -> list[ConversationMessage]:"
+        },
+        {
+          "line": 471,
+          "declaration": "def _boundary_crosses_tool_pair(previous: ConversationMessage, current: ConversationMessage) -> bool:"
+        },
+        {
+          "line": 483,
+          "declaration": "def _split_preserving_tool_pairs("
+        },
+        {
+          "line": 506,
+          "declaration": "def _sanitize_compaction_segments(result: CompactionResult) -> None:"
+        },
+        {
+          "line": 518,
+          "declaration": "def _create_recent_attachments_attachment_if_needed("
+        },
+        {
+          "line": 531,
+          "declaration": "def create_recent_files_attachment_if_needed("
+        },
+        {
+          "line": 566,
+          "declaration": "def create_task_focus_attachment_if_needed("
+        },
+        {
+          "line": 619,
+          "declaration": "def create_recent_verified_work_attachment_if_needed("
+        },
+        {
+          "line": 635,
+          "declaration": "def create_plan_attachment_if_needed(metadata: dict[str, Any]) -> CompactAttachment | None:"
+        },
+        {
+          "line": 654,
+          "declaration": "def create_invoked_skills_attachment_if_needed("
+        },
+        {
+          "line": 670,
+          "declaration": "def create_async_agent_attachment_if_needed("
+        },
+        {
+          "line": 686,
+          "declaration": "def create_work_log_attachment_if_needed("
+        },
+        {
+          "line": 702,
+          "declaration": "def _create_hook_attachments(hook_note: str | None) -> list[CompactAttachment]:"
+        },
+        {
+          "line": 714,
+          "declaration": "def _build_compact_attachments("
+        },
+        {
+          "line": 736,
+          "declaration": "def _finalize_compaction_result(result: CompactionResult) -> CompactionResult:"
+        },
+        {
+          "line": 745,
+          "declaration": "def _metadata_has_checkpoint(metadata: dict[str, Any] | None, checkpoint: str) -> bool:"
+        },
+        {
+          "line": 754,
+          "declaration": "def _build_passthrough_compaction_result("
+        },
+        {
+          "line": 785,
+          "declaration": "def _collect_compactable_tool_ids(messages: list[ConversationMessage]) -> list[str]:"
+        },
+        {
+          "line": 808,
+          "declaration": "def microcompact_messages("
+        },
+        {
+          "line": 859,
+          "declaration": "def _summarize_message_for_memory(message: ConversationMessage) -> str:"
+        },
+        {
+          "line": 872,
+          "declaration": "def _build_session_memory_message(messages: list[ConversationMessage]) -> ConversationMessage | None:"
+        },
+        {
+          "line": 893,
+          "declaration": "def _build_file_session_memory_message(metadata: dict[str, Any] | None) -> ConversationMessage | None:"
+        },
+        {
+          "line": 915,
+          "declaration": "def try_session_memory_compaction("
+        },
+        {
+          "line": 1001,
+          "declaration": "def get_compact_prompt(custom_instructions: str | None = None) -> str:"
+        },
+        {
+          "line": 1010,
+          "declaration": "def format_compact_summary(raw_summary: str) -> str:"
+        },
+        {
+          "line": 1020,
+          "declaration": "def build_compact_summary_message("
+        },
+        {
+          "line": 1052,
+          "declaration": "class AutoCompactState:"
+        },
+        {
+          "line": 1065,
+          "declaration": "def get_context_window(model: str, *, context_window_tokens: int | None = None) -> int:"
+        },
+        {
+          "line": 1080,
+          "declaration": "def get_autocompact_threshold("
+        },
+        {
+          "line": 1095,
+          "declaration": "def should_autocompact("
+        },
+        {
+          "line": 1119,
+          "declaration": "async def compact_conversation("
+        },
+        {
+          "line": 1258,
+          "declaration": "async def _collect_summary(summary_request_messages: list[ConversationMessage]) -> str:"
+        },
+        {
+          "line": 1482,
+          "declaration": "async def auto_compact_if_needed("
+        },
+        {
+          "line": 1667,
+          "declaration": "def summarize_messages("
+        },
+        {
+          "line": 1683,
+          "declaration": "def compact_messages("
+        }
+      ]
+    },
+    {
+      "id": "OH_COST",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/engine/cost_tracker.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/engine/cost_tracker.py",
+      "blob_sha": "c95b8a7417ffc285bf0237cbf5a131d05500898c",
+      "lines": 25,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 8,
+          "declaration": "class CostTracker:"
+        },
+        {
+          "line": 11,
+          "declaration": "def __init__(self) -> None:"
+        },
+        {
+          "line": 14,
+          "declaration": "def add(self, usage: UsageSnapshot) -> None:"
+        },
+        {
+          "line": 22,
+          "declaration": "def total(self) -> UsageSnapshot:"
+        }
+      ]
+    },
+    {
+      "id": "OH_TASKS",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/tasks/manager.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/tasks/manager.py",
+      "blob_sha": "1c8754dcfdeb850d0c691291b47355f8b69fb189",
+      "lines": 476,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 23,
+          "declaration": "def _encode_task_worker_payload(data: str) -> bytes:"
+        },
+        {
+          "line": 49,
+          "declaration": "class BackgroundTaskManager:"
+        },
+        {
+          "line": 52,
+          "declaration": "def __init__(self) -> None:"
+        },
+        {
+          "line": 61,
+          "declaration": "async def create_shell_task("
+        },
+        {
+          "line": 114,
+          "declaration": "async def create_agent_task("
+        },
+        {
+          "line": 160,
+          "declaration": "def get_task(self, task_id: str) -> TaskRecord | None:"
+        },
+        {
+          "line": 164,
+          "declaration": "def list_tasks(self, *, status: TaskStatus | None = None) -> list[TaskRecord]:"
+        },
+        {
+          "line": 171,
+          "declaration": "def update_task("
+        },
+        {
+          "line": 193,
+          "declaration": "async def stop_task(self, task_id: str) -> TaskRecord:"
+        },
+        {
+          "line": 215,
+          "declaration": "async def write_to_task(self, task_id: str, data: str) -> None:"
+        },
+        {
+          "line": 231,
+          "declaration": "def read_task_output(self, task_id: str, *, max_bytes: int = 12000) -> str:"
+        },
+        {
+          "line": 239,
+          "declaration": "def register_completion_listener(self, listener: CompletionListener) -> Callable[[], None]:"
+        },
+        {
+          "line": 249,
+          "declaration": "async def _watch_process("
+        },
+        {
+          "line": 273,
+          "declaration": "async def _copy_output(self, task_id: str, process: asyncio.subprocess.Process) -> None:"
+        },
+        {
+          "line": 284,
+          "declaration": "def _require_task(self, task_id: str) -> TaskRecord:"
+        },
+        {
+          "line": 290,
+          "declaration": "async def _start_process(self, task_id: str) -> asyncio.subprocess.Process:"
+        },
+        {
+          "line": 335,
+          "declaration": "async def _ensure_writable_process("
+        },
+        {
+          "line": 346,
+          "declaration": "async def _restart_agent_task(self, task: TaskRecord) -> asyncio.subprocess.Process:"
+        },
+        {
+          "line": 365,
+          "declaration": "async def _notify_completion_listeners(self, task: TaskRecord) -> None:"
+        },
+        {
+          "line": 375,
+          "declaration": "def close(self) -> None:"
+        },
+        {
+          "line": 395,
+          "declaration": "async def aclose(self) -> None:"
+        },
+        {
+          "line": 426,
+          "declaration": "def get_task_manager() -> BackgroundTaskManager:"
+        },
+        {
+          "line": 438,
+          "declaration": "def reset_task_manager() -> None:"
+        },
+        {
+          "line": 447,
+          "declaration": "async def shutdown_task_manager() -> None:"
+        },
+        {
+          "line": 456,
+          "declaration": "def _task_id(task_type: TaskType) -> str:"
+        },
+        {
+          "line": 467,
+          "declaration": "async def _close_process_stdin(process: asyncio.subprocess.Process) -> None:"
+        }
+      ]
+    },
+    {
+      "id": "OH_MAILBOX",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/swarm/mailbox.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/swarm/mailbox.py",
+      "blob_sha": "9125720fe2a8295d8b154b01152607628a64fb3b",
+      "lines": 523,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 39,
+          "declaration": "class MailboxMessage:"
+        },
+        {
+          "line": 54,
+          "declaration": "def to_dict(self) -> dict[str, Any]:"
+        },
+        {
+          "line": 66,
+          "declaration": "def from_dict(cls, data: dict[str, Any]) -> \"MailboxMessage\":"
+        },
+        {
+          "line": 83,
+          "declaration": "def get_team_dir(team_name: str) -> Path:"
+        },
+        {
+          "line": 90,
+          "declaration": "def get_agent_mailbox_dir(team_name: str, agent_id: str) -> Path:"
+        },
+        {
+          "line": 102,
+          "declaration": "class TeammateMailbox:"
+        },
+        {
+          "line": 111,
+          "declaration": "def __init__(self, team_name: str, agent_id: str) -> None:"
+        },
+        {
+          "line": 119,
+          "declaration": "def get_mailbox_dir(self) -> Path:"
+        },
+        {
+          "line": 123,
+          "declaration": "def _lock_path(self) -> Path:"
+        },
+        {
+          "line": 126,
+          "declaration": "async def write(self, msg: MailboxMessage) -> None:"
+        },
+        {
+          "line": 153,
+          "declaration": "async def read_all(self, unread_only: bool = True) -> list[MailboxMessage]:"
+        },
+        {
+          "line": 183,
+          "declaration": "async def mark_read(self, message_id: str) -> None:"
+        },
+        {
+          "line": 211,
+          "declaration": "async def clear(self) -> None:"
+        },
+        {
+          "line": 237,
+          "declaration": "def _make_message("
+        },
+        {
+          "line": 253,
+          "declaration": "def create_user_message(sender: str, recipient: str, content: str) -> MailboxMessage:"
+        },
+        {
+          "line": 258,
+          "declaration": "def create_shutdown_request(sender: str, recipient: str) -> MailboxMessage:"
+        },
+        {
+          "line": 263,
+          "declaration": "def create_idle_notification("
+        },
+        {
+          "line": 277,
+          "declaration": "def create_permission_request_message("
+        },
+        {
+          "line": 306,
+          "declaration": "def create_permission_response_message("
+        },
+        {
+          "line": 343,
+          "declaration": "def create_sandbox_permission_request_message("
+        },
+        {
+          "line": 371,
+          "declaration": "def create_sandbox_permission_response_message("
+        },
+        {
+          "line": 403,
+          "declaration": "def is_permission_request(msg: MailboxMessage) -> dict[str, Any] | None:"
+        },
+        {
+          "line": 419,
+          "declaration": "def is_permission_response(msg: MailboxMessage) -> dict[str, Any] | None:"
+        },
+        {
+          "line": 434,
+          "declaration": "def is_sandbox_permission_request(msg: MailboxMessage) -> dict[str, Any] | None:"
+        },
+        {
+          "line": 449,
+          "declaration": "def is_sandbox_permission_response(msg: MailboxMessage) -> dict[str, Any] | None:"
+        },
+        {
+          "line": 469,
+          "declaration": "async def write_to_mailbox("
+        }
+      ]
+    },
+    {
+      "id": "OH_TEAM",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/swarm/team_lifecycle.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/swarm/team_lifecycle.py",
+      "blob_sha": "21bc2ae77e01b8620e81ceea9f5101a15030aa02",
+      "lines": 911,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 34,
+          "declaration": "def sanitize_name(name: str) -> str:"
+        },
+        {
+          "line": 43,
+          "declaration": "def sanitize_agent_name(name: str) -> str:"
+        },
+        {
+          "line": 58,
+          "declaration": "class AllowedPath:"
+        },
+        {
+          "line": 73,
+          "declaration": "def to_dict(self) -> dict[str, Any]:"
+        },
+        {
+          "line": 82,
+          "declaration": "def from_dict(cls, data: dict[str, Any]) -> \"AllowedPath\":"
+        },
+        {
+          "line": 92,
+          "declaration": "class TeamMember:"
+        },
+        {
+          "line": 143,
+          "declaration": "def to_dict(self) -> dict[str, Any]:"
+        },
+        {
+          "line": 166,
+          "declaration": "def from_dict(cls, data: dict[str, Any]) -> \"TeamMember\":"
+        },
+        {
+          "line": 190,
+          "declaration": "class TeamFile:"
+        },
+        {
+          "line": 222,
+          "declaration": "def to_dict(self) -> dict[str, Any]:"
+        },
+        {
+          "line": 237,
+          "declaration": "def from_dict(cls, data: dict[str, Any]) -> \"TeamFile\":"
+        },
+        {
+          "line": 263,
+          "declaration": "def save(self, path: Path) -> None:"
+        },
+        {
+          "line": 271,
+          "declaration": "def load(cls, path: Path) -> \"TeamFile\":"
+        },
+        {
+          "line": 289,
+          "declaration": "def _team_file_path(name: str) -> Path:"
+        },
+        {
+          "line": 294,
+          "declaration": "def get_team_file_path(team_name: str) -> Path:"
+        },
+        {
+          "line": 304,
+          "declaration": "def read_team_file(team_name: str) -> TeamFile | None:"
+        },
+        {
+          "line": 319,
+          "declaration": "def write_team_file(team_name: str, team_file: TeamFile) -> None:"
+        },
+        {
+          "line": 329,
+          "declaration": "async def read_team_file_async(team_name: str) -> TeamFile | None:"
+        },
+        {
+          "line": 335,
+          "declaration": "async def write_team_file_async(team_name: str, team_file: TeamFile) -> None:"
+        },
+        {
+          "line": 346,
+          "declaration": "def remove_teammate_from_team_file("
+        },
+        {
+          "line": 384,
+          "declaration": "def add_hidden_pane_id(team_name: str, pane_id: str) -> bool:"
+        },
+        {
+          "line": 400,
+          "declaration": "def remove_hidden_pane_id(team_name: str, pane_id: str) -> bool:"
+        },
+        {
+          "line": 418,
+          "declaration": "def remove_member_from_team(team_name: str, tmux_pane_id: str) -> bool:"
+        },
+        {
+          "line": 449,
+          "declaration": "def remove_member_by_agent_id(team_name: str, agent_id: str) -> bool:"
+        },
+        {
+          "line": 474,
+          "declaration": "def set_member_mode("
+        },
+        {
+          "line": 516,
+          "declaration": "def sync_teammate_mode("
+        },
+        {
+          "line": 534,
+          "declaration": "def set_multiple_member_modes("
+        },
+        {
+          "line": 567,
+          "declaration": "async def set_member_active("
+        },
+        {
+          "line": 612,
+          "declaration": "def register_team_for_session_cleanup(team_name: str) -> None:"
+        },
+        {
+          "line": 622,
+          "declaration": "def unregister_team_for_session_cleanup(team_name: str) -> None:"
+        },
+        {
+          "line": 627,
+          "declaration": "async def _kill_orphaned_teammate_panes(team_name: str) -> None:"
+        },
+        {
+          "line": 658,
+          "declaration": "async def _kill_one(member: TeamMember) -> None:"
+        },
+        {
+          "line": 671,
+          "declaration": "async def cleanup_session_teams() -> None:"
+        },
+        {
+          "line": 700,
+          "declaration": "async def _destroy_worktree(worktree_path: str) -> None:"
+        },
+        {
+          "line": 746,
+          "declaration": "async def cleanup_team_directories(team_name: str) -> None:"
+        },
+        {
+          "line": 780,
+          "declaration": "class TeamLifecycleManager:"
+        },
+        {
+          "line": 796,
+          "declaration": "def create_team(self, name: str, description: str = \"\") -> TeamFile:"
+        },
+        {
+          "line": 814,
+          "declaration": "def delete_team(self, name: str) -> None:"
+        },
+        {
+          "line": 826,
+          "declaration": "def get_team(self, name: str) -> TeamFile | None:"
+        },
+        {
+          "line": 836,
+          "declaration": "def list_teams(self) -> list[TeamFile]:"
+        },
+        {
+          "line": 857,
+          "declaration": "def add_member(self, team_name: str, member: TeamMember) -> TeamFile:"
+        },
+        {
+          "line": 871,
+          "declaration": "def remove_member(self, team_name: str, agent_id: str) -> TeamFile:"
+        },
+        {
+          "line": 891,
+          "declaration": "def set_member_mode("
+        },
+        {
+          "line": 897,
+          "declaration": "async def set_member_active("
+        },
+        {
+          "line": 907,
+          "declaration": "def _require_team(self, name: str, path: Path) -> TeamFile:"
+        }
+      ]
+    },
+    {
+      "id": "OH_ADAPTER",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/sandbox/adapter.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/sandbox/adapter.py",
+      "blob_sha": "6ea1c3887465ed440e9755c43e15c27b8ea95c6e",
+      "lines": 149,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 17,
+          "declaration": "class SandboxUnavailableError(RuntimeError):"
+        },
+        {
+          "line": 22,
+          "declaration": "class SandboxAvailability:"
+        },
+        {
+          "line": 31,
+          "declaration": "def active(self) -> bool:"
+        },
+        {
+          "line": 36,
+          "declaration": "def build_sandbox_runtime_config(settings: Settings) -> dict[str, Any]:"
+        },
+        {
+          "line": 52,
+          "declaration": "def get_sandbox_availability(settings: Settings | None = None) -> SandboxAvailability:"
+        },
+        {
+          "line": 105,
+          "declaration": "def wrap_command_for_sandbox("
+        },
+        {
+          "line": 134,
+          "declaration": "def _write_runtime_settings(payload: dict[str, Any]) -> Path:"
+        }
+      ]
+    },
+    {
+      "id": "MINI_PROTOCOL",
+      "repository": "SWE-agent/mini-swe-agent",
+      "ref": "04d809ceab9df28f9adaed044884180159172930",
+      "path": "src/minisweagent/__init__.py",
+      "url": "https://github.com/SWE-agent/mini-swe-agent/blob/04d809ceab9df28f9adaed044884180159172930/src/minisweagent/__init__.py",
+      "blob_sha": "8dbc904c36c3ed31b3c7d9697e44dbf0cf6c0e87",
+      "lines": 93,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 43,
+          "declaration": "class Model(Protocol):"
+        },
+        {
+          "line": 48,
+          "declaration": "def query(self, messages: list[dict[str, str]], **kwargs) -> dict: ..."
+        },
+        {
+          "line": 50,
+          "declaration": "def format_message(self, **kwargs) -> dict: ..."
+        },
+        {
+          "line": 52,
+          "declaration": "def format_observation_messages("
+        },
+        {
+          "line": 56,
+          "declaration": "def get_template_vars(self, **kwargs) -> dict[str, Any]: ..."
+        },
+        {
+          "line": 58,
+          "declaration": "def serialize(self) -> dict: ..."
+        },
+        {
+          "line": 61,
+          "declaration": "class Environment(Protocol):"
+        },
+        {
+          "line": 66,
+          "declaration": "def execute(self, action: dict, cwd: str = \"\") -> dict[str, Any]: ..."
+        },
+        {
+          "line": 68,
+          "declaration": "def get_template_vars(self, **kwargs) -> dict[str, Any]: ..."
+        },
+        {
+          "line": 70,
+          "declaration": "def serialize(self) -> dict: ..."
+        },
+        {
+          "line": 73,
+          "declaration": "class Agent(Protocol):"
+        },
+        {
+          "line": 78,
+          "declaration": "def run(self, task: str, **kwargs) -> dict: ..."
+        },
+        {
+          "line": 80,
+          "declaration": "def save(self, path: Path | None, *extra_dicts) -> dict: ..."
+        }
+      ]
+    },
+    {
+      "id": "MINI_EVAL",
+      "repository": "SWE-agent/mini-swe-agent",
+      "ref": "04d809ceab9df28f9adaed044884180159172930",
+      "path": "src/minisweagent/run/benchmarks/swebench.py",
+      "url": "https://github.com/SWE-agent/mini-swe-agent/blob/04d809ceab9df28f9adaed044884180159172930/src/minisweagent/run/benchmarks/swebench.py",
+      "blob_sha": "7ecaff021e389cd7d84891b86449754c1c4f0b63",
+      "lines": 276,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 68,
+          "declaration": "def get_swebench_docker_image_name(instance: dict) -> str:"
+        },
+        {
+          "line": 79,
+          "declaration": "def get_sb_environment(config: dict, instance: dict) -> Environment:"
+        },
+        {
+          "line": 97,
+          "declaration": "def update_preds_file(output_path: Path, instance_id: str, model_name: str, result: str):"
+        },
+        {
+          "line": 111,
+          "declaration": "def remove_from_preds_file(output_path: Path, instance_id: str):"
+        },
+        {
+          "line": 122,
+          "declaration": "def process_instance("
+        },
+        {
+          "line": 180,
+          "declaration": "def filter_instances("
+        },
+        {
+          "line": 202,
+          "declaration": "def main("
+        },
+        {
+          "line": 245,
+          "declaration": "def process_futures(futures: dict[concurrent.futures.Future, str]):"
+        }
+      ]
+    },
+    {
+      "id": "TRAE_EVAL",
+      "repository": "bytedance/trae-agent",
+      "ref": "e839e559ac61bdd0e057c375dd1dee391fee797d",
+      "path": "evaluation/run_evaluation.py",
+      "url": "https://github.com/bytedance/trae-agent/blob/e839e559ac61bdd0e057c375dd1dee391fee797d/evaluation/run_evaluation.py",
+      "blob_sha": "9ce478df9e1a2563054bd58b57c841fb288b23a5",
+      "lines": 475,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 23,
+          "declaration": "class BenchmarkEvaluation:"
+        },
+        {
+          "line": 29,
+          "declaration": "def __init__("
+        },
+        {
+          "line": 94,
+          "declaration": "def _image_name(self, instance_id: str) -> str:"
+        },
+        {
+          "line": 106,
+          "declaration": "def _check_images(self):"
+        },
+        {
+          "line": 125,
+          "declaration": "def pull_images(self):"
+        },
+        {
+          "line": 140,
+          "declaration": "def prepare_trae_agent(self):"
+        },
+        {
+          "line": 213,
+          "declaration": "def prepare_experiment_container(self, instance: dict[str, str]) -> Container:"
+        },
+        {
+          "line": 272,
+          "declaration": "def run_one_instance(self, instance_id: str):"
+        },
+        {
+          "line": 310,
+          "declaration": "def run_all(self):"
+        },
+        {
+          "line": 329,
+          "declaration": "def run_eval(self):"
+        },
+        {
+          "line": 352,
+          "declaration": "def get_all_preds(self, instance_ids: list[str] | None = None):"
+        },
+        {
+          "line": 379,
+          "declaration": "def main():"
+        }
+      ]
+    },
+    {
+      "id": "AIDER_CODER",
+      "repository": "Aider-AI/aider",
+      "ref": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c",
+      "path": "aider/coders/base_coder.py",
+      "url": "https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/coders/base_coder.py",
+      "blob_sha": "56613782b02e756085d930554b8f9deeadeebb28",
+      "lines": 2486,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 56,
+          "declaration": "class UnknownEditFormat(ValueError):"
+        },
+        {
+          "line": 57,
+          "declaration": "def __init__(self, edit_format, valid_formats):"
+        },
+        {
+          "line": 65,
+          "declaration": "class MissingAPIKeyError(ValueError):"
+        },
+        {
+          "line": 69,
+          "declaration": "class FinishReasonLength(Exception):"
+        },
+        {
+          "line": 73,
+          "declaration": "def wrap_fence(name):"
+        },
+        {
+          "line": 88,
+          "declaration": "class Coder:"
+        },
+        {
+          "line": 125,
+          "declaration": "def create("
+        },
+        {
+          "line": 203,
+          "declaration": "def clone(self, **kwargs):"
+        },
+        {
+          "line": 207,
+          "declaration": "def get_announcements(self):"
+        },
+        {
+          "line": 299,
+          "declaration": "def __init__("
+        },
+        {
+          "line": 544,
+          "declaration": "def setup_lint_cmds(self, lint_cmds):"
+        },
+        {
+          "line": 550,
+          "declaration": "def show_announcements(self):"
+        },
+        {
+          "line": 556,
+          "declaration": "def add_rel_fname(self, rel_fname):"
+        },
+        {
+          "line": 560,
+          "declaration": "def drop_rel_fname(self, fname):"
+        },
+        {
+          "line": 566,
+          "declaration": "def abs_root_path(self, path):"
+        },
+        {
+          "line": 579,
+          "declaration": "def show_pretty(self):"
+        },
+        {
+          "line": 589,
+          "declaration": "def _stop_waiting_spinner(self):"
+        },
+        {
+          "line": 598,
+          "declaration": "def get_abs_fnames_content(self):"
+        },
+        {
+          "line": 609,
+          "declaration": "def choose_fence(self):"
+        },
+        {
+          "line": 637,
+          "declaration": "def get_files_content(self, fnames=None):"
+        },
+        {
+          "line": 659,
+          "declaration": "def get_read_only_files_content(self):"
+        },
+        {
+          "line": 672,
+          "declaration": "def get_cur_message_text(self):"
+        },
+        {
+          "line": 678,
+          "declaration": "def get_ident_mentions(self, text):"
+        },
+        {
+          "line": 684,
+          "declaration": "def get_ident_filename_matches(self, idents):"
+        },
+        {
+          "line": 709,
+          "declaration": "def get_repo_map(self, force_refresh=False):"
+        },
+        {
+          "line": 750,
+          "declaration": "def get_repo_messages(self):"
+        },
+        {
+          "line": 763,
+          "declaration": "def get_readonly_files_messages(self):"
+        },
+        {
+          "line": 789,
+          "declaration": "def get_chat_files_messages(self):"
+        },
+        {
+          "line": 817,
+          "declaration": "def get_images_message(self, fnames):"
+        },
+        {
+          "line": 859,
+          "declaration": "def run_stream(self, user_message):"
+        },
+        {
+          "line": 864,
+          "declaration": "def init_before_message(self):"
+        },
+        {
+          "line": 876,
+          "declaration": "def run(self, with_message=None, preproc=True):"
+        },
+        {
+          "line": 894,
+          "declaration": "def copy_context(self):"
+        },
+        {
+          "line": 898,
+          "declaration": "def get_input(self):"
+        },
+        {
+          "line": 912,
+          "declaration": "def preproc_user_input(self, inp):"
+        },
+        {
+          "line": 924,
+          "declaration": "def run_one(self, user_message, preproc):"
+        },
+        {
+          "line": 946,
+          "declaration": "def check_and_open_urls(self, exc, friendly_msg=None):"
+        },
+        {
+          "line": 964,
+          "declaration": "def check_for_urls(self, inp: str) -> List[str]:"
+        },
+        {
+          "line": 986,
+          "declaration": "def keyboard_interrupt(self):"
+        },
+        {
+          "line": 1002,
+          "declaration": "def summarize_start(self):"
+        },
+        {
+          "line": 1014,
+          "declaration": "def summarize_worker(self):"
+        },
+        {
+          "line": 1024,
+          "declaration": "def summarize_end(self):"
+        },
+        {
+          "line": 1036,
+          "declaration": "def move_back_cur_messages(self, message):"
+        },
+        {
+          "line": 1048,
+          "declaration": "def normalize_language(self, lang_code):"
+        },
+        {
+          "line": 1094,
+          "declaration": "def get_user_language(self):"
+        },
+        {
+          "line": 1127,
+          "declaration": "def get_platform_info(self):"
+        },
+        {
+          "line": 1174,
+          "declaration": "def fmt_system_prompt(self, prompt):"
+        },
+        {
+          "line": 1226,
+          "declaration": "def format_chat_chunks(self):"
+        },
+        {
+          "line": 1333,
+          "declaration": "def format_messages(self):"
+        },
+        {
+          "line": 1340,
+          "declaration": "def warm_cache(self, chunks):"
+        },
+        {
+          "line": 1396,
+          "declaration": "def check_tokens(self, messages):"
+        },
+        {
+          "line": 1419,
+          "declaration": "def send_message(self, inp):"
+        },
+        {
+          "line": 1625,
+          "declaration": "def reply_completed(self):"
+        },
+        {
+          "line": 1628,
+          "declaration": "def show_exhausted_error(self):"
+        },
+        {
+          "line": 1681,
+          "declaration": "def lint_edited(self, fnames):"
+        },
+        {
+          "line": 1698,
+          "declaration": "def __del__(self):"
+        },
+        {
+          "line": 1702,
+          "declaration": "def add_assistant_reply_to_cur_messages(self):"
+        },
+        {
+          "line": 1714,
+          "declaration": "def get_file_mentions(self, content, ignore_current=False):"
+        },
+        {
+          "line": 1761,
+          "declaration": "def check_for_file_mentions(self, content):"
+        },
+        {
+          "line": 1783,
+          "declaration": "def send(self, messages, model=None, functions=None):"
+        },
+        {
+          "line": 1836,
+          "declaration": "def show_send_output(self, completion):"
+        },
+        {
+          "line": 1900,
+          "declaration": "def show_send_output_stream(self, completion):"
+        },
+        {
+          "line": 1977,
+          "declaration": "def live_incremental_response(self, final):"
+        },
+        {
+          "line": 1983,
+          "declaration": "def render_incremental_response(self, final):"
+        },
+        {
+          "line": 1986,
+          "declaration": "def remove_reasoning_content(self):"
+        },
+        {
+          "line": 1994,
+          "declaration": "def calculate_and_show_tokens_and_cost(self, messages, completion=None):"
+        },
+        {
+          "line": 2070,
+          "declaration": "def compute_costs_from_tokens("
+        },
+        {
+          "line": 2102,
+          "declaration": "def show_usage_report(self):"
+        },
+        {
+          "line": 2128,
+          "declaration": "def get_multi_response_content_in_progress(self, final=False):"
+        },
+        {
+          "line": 2137,
+          "declaration": "def get_rel_fname(self, fname):"
+        },
+        {
+          "line": 2143,
+          "declaration": "def get_inchat_relative_files(self):"
+        },
+        {
+          "line": 2147,
+          "declaration": "def is_file_safe(self, fname):"
+        },
+        {
+          "line": 2153,
+          "declaration": "def get_all_relative_files(self):"
+        },
+        {
+          "line": 2164,
+          "declaration": "def get_all_abs_files(self):"
+        },
+        {
+          "line": 2169,
+          "declaration": "def get_addable_relative_files(self):"
+        },
+        {
+          "line": 2175,
+          "declaration": "def check_for_dirty_commit(self, path):"
+        },
+        {
+          "line": 2191,
+          "declaration": "def allowed_to_edit(self, path):"
+        },
+        {
+          "line": 2244,
+          "declaration": "def check_added_files(self):"
+        },
+        {
+          "line": 2269,
+          "declaration": "def prepare_to_edit(self, edits):"
+        },
+        {
+          "line": 2296,
+          "declaration": "def apply_updates(self):"
+        },
+        {
+          "line": 2338,
+          "declaration": "def parse_partial_args(self):"
+        },
+        {
+          "line": 2367,
+          "declaration": "def get_context_from_history(self, history):"
+        },
+        {
+          "line": 2375,
+          "declaration": "def auto_commit(self, edited, context=None):"
+        },
+        {
+          "line": 2397,
+          "declaration": "def show_auto_commit_outcome(self, res):"
+        },
+        {
+          "line": 2405,
+          "declaration": "def show_undo_hint(self):"
+        },
+        {
+          "line": 2411,
+          "declaration": "def dirty_commit(self):"
+        },
+        {
+          "line": 2425,
+          "declaration": "def get_edits(self, mode=\"update\"):"
+        },
+        {
+          "line": 2428,
+          "declaration": "def apply_edits(self, edits):"
+        },
+        {
+          "line": 2431,
+          "declaration": "def apply_edits_dry_run(self, edits):"
+        },
+        {
+          "line": 2434,
+          "declaration": "def run_shell_commands(self):"
+        },
+        {
+          "line": 2450,
+          "declaration": "def handle_shell_commands(self, commands_str, group):"
+        }
+      ]
+    },
+    {
+      "id": "OH_LICENSE",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "LICENSE",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/LICENSE",
+      "blob_sha": "06c5e27f80b8f078957cfe35bb0e970acd39beed",
+      "lines": 22,
+      "ok": true,
+      "definitions": []
+    },
+    {
+      "id": "MINI_LICENSE",
+      "repository": "SWE-agent/mini-swe-agent",
+      "ref": "04d809ceab9df28f9adaed044884180159172930",
+      "path": "LICENSE.md",
+      "url": "https://github.com/SWE-agent/mini-swe-agent/blob/04d809ceab9df28f9adaed044884180159172930/LICENSE.md",
+      "blob_sha": "503821c9dbe06f13a48e54088eb6cd203adb407f",
+      "lines": 21,
+      "ok": true,
+      "definitions": []
+    },
+    {
+      "id": "TRAE_LICENSE",
+      "repository": "bytedance/trae-agent",
+      "ref": "e839e559ac61bdd0e057c375dd1dee391fee797d",
+      "path": "LICENSE",
+      "url": "https://github.com/bytedance/trae-agent/blob/e839e559ac61bdd0e057c375dd1dee391fee797d/LICENSE",
+      "blob_sha": "3b8890f7c67d2e5342e96c343b1aa3ae8bf6b78c",
+      "lines": 8,
+      "ok": true,
+      "definitions": []
+    },
+    {
+      "id": "AIDER_LICENSE",
+      "repository": "Aider-AI/aider",
+      "ref": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c",
+      "path": "LICENSE.txt",
+      "url": "https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/LICENSE.txt",
+      "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "lines": 203,
+      "ok": true,
+      "definitions": []
+    },
+    {
+      "id": "OH_LOADER",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/skills/loader.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/skills/loader.py",
+      "blob_sha": "5f2ff5efb1a2ef94e2c62f5c9e69c31fd8d12bfd",
+      "lines": 236,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 30,
+          "declaration": "def get_user_skills_dir() -> Path:"
+        },
+        {
+          "line": 37,
+          "declaration": "def get_user_skill_dirs() -> list[Path]:"
+        },
+        {
+          "line": 42,
+          "declaration": "def load_skill_registry("
+        },
+        {
+          "line": 84,
+          "declaration": "def load_user_skills() -> list[SkillDefinition]:"
+        },
+        {
+          "line": 89,
+          "declaration": "def discover_project_skill_dirs("
+        },
+        {
+          "line": 132,
+          "declaration": "def _valid_project_skill_dirs(project_skill_dirs: Iterable[str]) -> list[Path]:"
+        },
+        {
+          "line": 147,
+          "declaration": "def _find_git_root(start: Path) -> Path | None:"
+        },
+        {
+          "line": 159,
+          "declaration": "def load_skills_from_dirs("
+        },
+        {
+          "line": 215,
+          "declaration": "def _parse_skill_markdown(default_name: str, content: str) -> tuple[str, str]:"
+        },
+        {
+          "line": 220,
+          "declaration": "def _parse_skill_metadata(default_name: str, content: str) -> dict:"
+        }
+      ]
+    },
+    {
+      "id": "OH_REGISTRY",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/skills/registry.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/skills/registry.py",
+      "blob_sha": "4a79330c8f55558703e51febdfed65e4e94877da",
+      "lines": 30,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 8,
+          "declaration": "class SkillRegistry:"
+        },
+        {
+          "line": 11,
+          "declaration": "def __init__(self) -> None:"
+        },
+        {
+          "line": 14,
+          "declaration": "def register(self, skill: SkillDefinition) -> None:"
+        },
+        {
+          "line": 20,
+          "declaration": "def get(self, name: str) -> SkillDefinition | None:"
+        },
+        {
+          "line": 24,
+          "declaration": "def list_skills(self) -> list[SkillDefinition]:"
+        }
+      ]
+    },
+    {
+      "id": "OH_TYPES",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/skills/types.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/skills/types.py",
+      "blob_sha": "61ea0c221d7d5074bcb21d94b6d348b7c11d2f5e",
+      "lines": 25,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 9,
+          "declaration": "class SkillDefinition:"
+        }
+      ]
+    },
+    {
+      "id": "OH_MEMPATH",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/memory/paths.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/memory/paths.py",
+      "blob_sha": "2982c82598c8338dfe20d09f6f877edb15832d20",
+      "lines": 23,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 11,
+          "declaration": "def get_project_memory_dir(cwd: str | Path) -> Path:"
+        },
+        {
+          "line": 20,
+          "declaration": "def get_memory_entrypoint(cwd: str | Path) -> Path:"
+        }
+      ]
+    },
+    {
+      "id": "OH_INPROC",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/swarm/in_process.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/swarm/in_process.py",
+      "blob_sha": "30f2c04df6f59c3e8d593d455af917358c11e9fb",
+      "lines": 694,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 52,
+          "declaration": "class TeammateAbortController:"
+        },
+        {
+          "line": 63,
+          "declaration": "def __init__(self) -> None:"
+        },
+        {
+          "line": 73,
+          "declaration": "def is_cancelled(self) -> bool:"
+        },
+        {
+          "line": 77,
+          "declaration": "def request_cancel(self, reason: str | None = None, *, force: bool = False) -> None:"
+        },
+        {
+          "line": 100,
+          "declaration": "def reason(self) -> str | None:"
+        },
+        {
+          "line": 114,
+          "declaration": "class TeammateContext:"
+        },
+        {
+          "line": 168,
+          "declaration": "def cancel_event(self) -> asyncio.Event:"
+        },
+        {
+          "line": 178,
+          "declaration": "def get_teammate_context() -> TeammateContext | None:"
+        },
+        {
+          "line": 186,
+          "declaration": "def set_teammate_context(ctx: TeammateContext) -> None:"
+        },
+        {
+          "line": 196,
+          "declaration": "async def start_in_process_teammate("
+        },
+        {
+          "line": 295,
+          "declaration": "async def _drain_mailbox("
+        },
+        {
+          "line": 335,
+          "declaration": "async def _run_query_loop("
+        },
+        {
+          "line": 404,
+          "declaration": "class _TeammateEntry:"
+        },
+        {
+          "line": 413,
+          "declaration": "class InProcessBackend:"
+        },
+        {
+          "line": 424,
+          "declaration": "def __init__(self) -> None:"
+        },
+        {
+          "line": 432,
+          "declaration": "def is_available(self) -> bool:"
+        },
+        {
+          "line": 436,
+          "declaration": "async def spawn(self, config: TeammateSpawnConfig) -> SpawnResult:"
+        },
+        {
+          "line": 494,
+          "declaration": "async def send_message(self, agent_id: str, message: TeammateMessage) -> None:"
+        },
+        {
+          "line": 529,
+          "declaration": "async def shutdown("
+        },
+        {
+          "line": 590,
+          "declaration": "async def _cleanup_teammate(self, agent_id: str) -> None:"
+        },
+        {
+          "line": 612,
+          "declaration": "def _on_teammate_error(self, agent_id: str, error: Exception) -> None:"
+        },
+        {
+          "line": 633,
+          "declaration": "def get_teammate_status(self, agent_id: str) -> dict[str, Any] | None:"
+        },
+        {
+          "line": 658,
+          "declaration": "def list_teammates(self) -> list[tuple[str, bool, float]]:"
+        },
+        {
+          "line": 676,
+          "declaration": "def is_active(self, agent_id: str) -> bool:"
+        },
+        {
+          "line": 683,
+          "declaration": "def active_agents(self) -> list[str]:"
+        },
+        {
+          "line": 687,
+          "declaration": "async def shutdown_all(self, *, force: bool = False, timeout: float = 10.0) -> None:"
+        }
+      ]
+    },
+    {
+      "id": "OH_SWARM",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/swarm/registry.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/swarm/registry.py",
+      "blob_sha": "f0a29f602570eba1bab04801402f8840f0602ef3",
+      "lines": 411,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 25,
+          "declaration": "def _detect_tmux() -> bool:"
+        },
+        {
+          "line": 42,
+          "declaration": "def _detect_iterm2() -> bool:"
+        },
+        {
+          "line": 54,
+          "declaration": "def _is_it2_cli_available() -> bool:"
+        },
+        {
+          "line": 61,
+          "declaration": "def _get_tmux_install_instructions() -> str:"
+        },
+        {
+          "line": 97,
+          "declaration": "class BackendRegistry:"
+        },
+        {
+          "line": 112,
+          "declaration": "def __init__(self) -> None:"
+        },
+        {
+          "line": 123,
+          "declaration": "def register_backend(self, executor: TeammateExecutor) -> None:"
+        },
+        {
+          "line": 128,
+          "declaration": "def detect_backend(self) -> BackendType:"
+        },
+        {
+          "line": 185,
+          "declaration": "def detect_pane_backend(self) -> BackendDetectionResult:"
+        },
+        {
+          "line": 270,
+          "declaration": "def get_executor(self, backend: BackendType | None = None) -> TeammateExecutor:"
+        },
+        {
+          "line": 292,
+          "declaration": "def get_preferred_backend(self, config: dict | None = None) -> BackendType:"
+        },
+        {
+          "line": 319,
+          "declaration": "def mark_in_process_fallback(self) -> None:"
+        },
+        {
+          "line": 332,
+          "declaration": "def get_cached_detection_result(self) -> BackendDetectionResult | None:"
+        },
+        {
+          "line": 336,
+          "declaration": "def available_backends(self) -> list[BackendType]:"
+        },
+        {
+          "line": 340,
+          "declaration": "def health_check(self) -> dict[str, Any]:"
+        },
+        {
+          "line": 364,
+          "declaration": "def reset(self) -> None:"
+        },
+        {
+          "line": 379,
+          "declaration": "def _register_defaults(self) -> None:"
+        },
+        {
+          "line": 400,
+          "declaration": "def get_backend_registry() -> BackendRegistry:"
+        },
+        {
+          "line": 408,
+          "declaration": "def mark_in_process_fallback() -> None:"
+        }
+      ]
+    },
+    {
+      "id": "OH_QUERY",
+      "repository": "HKUDS/OpenHarness",
+      "ref": "6007fcc371541e3d37fc617965378b532e194698",
+      "path": "src/openharness/engine/query.py",
+      "url": "https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/engine/query.py",
+      "blob_sha": "07807532a39559ec4405031b209961a96d144b54",
+      "lines": 1079,
+      "ok": true,
+      "definitions": [
+        {
+          "line": 68,
+          "declaration": "def _is_prompt_too_long_error(exc: Exception) -> bool:"
+        },
+        {
+          "line": 92,
+          "declaration": "def _bounded_completion_tokens(max_tokens: int, context_window_tokens: int | None = None) -> int:"
+        },
+        {
+          "line": 105,
+          "declaration": "def _extract_completion_token_limit(exc: Exception) -> int | None:"
+        },
+        {
+          "line": 123,
+          "declaration": "def _is_completion_token_limit_error(exc: Exception) -> bool:"
+        },
+        {
+          "line": 131,
+          "declaration": "class MaxTurnsExceeded(RuntimeError):"
+        },
+        {
+          "line": 134,
+          "declaration": "def __init__(self, max_turns: int) -> None:"
+        },
+        {
+          "line": 140,
+          "declaration": "class QueryContext:"
+        },
+        {
+          "line": 160,
+          "declaration": "def _append_capped_unique(bucket: list[Any], value: Any, *, limit: int) -> None:"
+        },
+        {
+          "line": 168,
+          "declaration": "def _task_focus_state(tool_metadata: dict[str, object] | None) -> dict[str, object]:"
+        },
+        {
+          "line": 199,
+          "declaration": "def _summarize_focus_text(text: str) -> str:"
+        },
+        {
+          "line": 206,
+          "declaration": "def remember_user_goal("
+        },
+        {
+          "line": 220,
+          "declaration": "def _remember_active_artifact("
+        },
+        {
+          "line": 233,
+          "declaration": "def _remember_verified_work("
+        },
+        {
+          "line": 248,
+          "declaration": "def _tool_metadata_bucket("
+        },
+        {
+          "line": 262,
+          "declaration": "def _remember_read_file("
+        },
+        {
+          "line": 289,
+          "declaration": "def _remember_skill_invocation("
+        },
+        {
+          "line": 305,
+          "declaration": "def _remember_async_agent_activity("
+        },
+        {
+          "line": 328,
+          "declaration": "def _parse_spawned_agent_identity("
+        },
+        {
+          "line": 343,
+          "declaration": "def _remember_async_agent_task("
+        },
+        {
+          "line": 377,
+          "declaration": "def _remember_work_log("
+        },
+        {
+          "line": 391,
+          "declaration": "def _update_plan_mode(tool_metadata: dict[str, object] | None, mode: str) -> None:"
+        },
+        {
+          "line": 397,
+          "declaration": "def _record_tool_carryover("
+        },
+        {
+          "line": 520,
+          "declaration": "def _tool_artifact_dir() -> Path:"
+        },
+        {
+          "line": 526,
+          "declaration": "def _safe_tool_artifact_name(tool_name: str) -> str:"
+        },
+        {
+          "line": 531,
+          "declaration": "def _offload_tool_output_if_needed("
+        },
+        {
+          "line": 571,
+          "declaration": "async def _preprocess_images_in_messages("
+        },
+        {
+          "line": 603,
+          "declaration": "async def _describe(msg_idx: int, blk_idx: int, block: ImageBlock) -> tuple[int, int, str]:"
+        },
+        {
+          "line": 641,
+          "declaration": "async def run_query("
+        },
+        {
+          "line": 667,
+          "declaration": "async def _stream_compaction("
+        },
+        {
+          "line": 889,
+          "declaration": "def _tool_result_or_error("
+        },
+        {
+          "line": 907,
+          "declaration": "async def _execute_tool_call("
+        },
+        {
+          "line": 1042,
+          "declaration": "def _resolve_permission_file_path("
+        },
+        {
+          "line": 1066,
+          "declaration": "def _extract_permission_command("
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "No clone or reference-project runtime test",
+    "No API/model calls or benchmarks",
+    "Static implementation does not establish Windows compatibility, security or effects",
+    "No reference implementation bodies copied into CoreCoder"
+  ]
+}

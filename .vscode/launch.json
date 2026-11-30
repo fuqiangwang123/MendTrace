@@ -1,0 +1,45 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "MendTrace: CLI help",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mendtrace",
+      "args": [
+        "--help"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "MendTrace: Offline demo",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mendtrace",
+      "args": [
+        "--demo"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "MENDTRACE_HOME": "${workspaceFolder}/.local/debug/offline/state"
+      }
+    },
+    {
+      "name": "MendTrace: Live chat (API cost)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mendtrace",
+      "args": [
+        "chat"
+      ],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

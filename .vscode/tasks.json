@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MendTrace: offline verification",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "scripts/verify.py"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "MendTrace: Ruff",
+      "type": "process",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "mendtrace",
+        "tests",
+        "examples",
+        "scripts"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+---
+name: feature-development
+description: Develop one explicitly authorized MendTrace feature from its confirmed specification, with implementation, regression verification and teaching; do not start another feature.
+---
+
+# feature-development
+
+读取 AGENTS.md → PROGRESS.md → PLANS.md → 当前 docs/specs/ → 相关源码与测试，检查 Git 状态及已有改动。明确当前功能编号、验收条件和授权；有架构/范围变化先回到设计确认。
+按 docs/development/workflow.md 制定最小实施步骤；确定性逻辑适用 TDD，保留有效上游断言。只实现当前功能，默认离线验证，记录精确命令和失败/跳过原因。完成后检查 Diff、解释输入输出/调用链/取舍/Python/断点/体验，更新 PROGRESS 和必要 ADR。不得自动 commit、merge、push 或进入下一功能。
