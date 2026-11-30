@@ -20,10 +20,14 @@
 
 完整备份包含20,701文件/259,640,068字节，SHA256副本比对、bundle及独立恢复通过。项目级user.useConfigOnly已启用；gh便携版2.106.0已核验并登录正确账号，origin指向已核验新仓库。提交和CI实际结果后续更新，不将既有旧历史作为新基线提交。
 
-旧远端CI的构建、lint、Ubuntu/macOS通过，四个Windows矩阵因CLI路径假设失败。本轮改用sysconfig scripts路径，保留原帮助一致性断言。新仓库根提交运行46441860661中四个Windows矩阵已通过；Ubuntu单测516 passed、1 deselected，但后续Ruff因示例脚本可执行位缺失报EXE001。已定位到新Git初始化时examples/plan_hooks_demo.py为100644，修正为100755，保留shebang和脚本内容，不降低检查。修复提交的完整CI须继续实际核验，不能将旧失败运行说成成功。真实模型、Docker、外部MCP、效果评测和Mermaid渲染未验证。
+旧远端CI的构建、lint、Ubuntu/macOS通过，四个Windows矩阵因CLI路径假设失败。本轮改用sysconfig scripts路径，保留原帮助一致性断言。新仓库根提交运行46441860661中四个Windows矩阵通过；Ubuntu单测516 passed、1 deselected，但后续Ruff因示例脚本可执行位缺失报EXE001。定位到新Git初始化时examples/plan_hooks_demo.py为100644后修正为100755，保留shebang和脚本内容，不降低检查。
+
+修复提交c5d11272d52db149e0d57300d5fbb33ad33c9fd6的完整CI运行46442673211已真实结束并成功：14/14任务通过，0失败，覆盖Windows/Ubuntu/macOS × Python3.10—3.13、lint及发行包安装校验。旧两轮被新提交取代的CI已取消，失败日志保留，不冒称旧运行通过。本记录仅同步已完成验收事实，不改变已验证代码；后续提交状态以GitHub Actions为准。
+
+真实模型、Docker、外部MCP、效果评测和Mermaid渲染未验证。
 
 ## 业务范围与下一步
 
 F001—F012全部未实现，顺序和依赖仍以PLANS与规格索引为准。不自动进入业务开发，不创建CONTRIBUTORS.md。
 
-下一步：同步发布记录及incoming_specs忽略规则，核验CI最终状态并更新本地交接。随后仅在用户另行授权后开展F001，不自动进入业务开发。任何旧历史恢复只从已核验备份进行，不覆盖远端。
+初始化代码、身份、公开发布、安全检查及完整CI已验收，incoming_specs忽略规则已同步。下一步仅在用户另行授权后开展F001，不自动进入业务开发。任何旧历史恢复只从已核验备份进行，不覆盖远端。
