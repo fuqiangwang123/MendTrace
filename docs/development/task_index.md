@@ -232,7 +232,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -240,7 +240,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         "docs/development/F002-task-workspace.md"
       ],
       "checkpoint": ".local/development/checkpoints/finish-f001-f002-20261201.json",
-      "commit_sha": "f32d3f5674aacde299831882830a807db5ce6d11",
+      "commit_sha": "c235e012c8a0b025165e57aaa2ab773120b62c80",
       "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },

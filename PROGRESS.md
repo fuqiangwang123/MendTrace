@@ -212,3 +212,7 @@ Ruff/compileall/pip check/工程检查/demo、构建/Twine/分发隐私、独立
 原12功能/38依赖/74子任务、SQLite真源及后续Docker独立验证要求未变；无付费API，无定时任务平台操作。
 
 F002.2：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。fix(git): reject standalone promisor repository configuration。完整验收仍待功能门禁。
+
+F002最终补充：c235e012c8a0b025165e57aaa2ab773120b62c80拒绝独立promisor配置，相关34 passed。
+最终全量696 passed、2 skipped、1 deselected（205.87秒），验证证据.local/verification/run-xtyzs97w；最新wheel及旧/新CLI通过。
+上一源码184f4e8的CI46635978441成功；最后补丁仍需随最新Push核验CI，不冒用旧CI完成当前源码验收。
