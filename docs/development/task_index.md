@@ -14,7 +14,7 @@ F004等只依赖F003.5基础验收；F003整体在.6前不得宣称真实恢复�
 F009.1增加恢复集成门槛；这是原后置验收的子任务展开，不改变38条功能边。
 无增强评测先验收，P1收益比较后做。各功能最后子任务同时承担学习、文档、审查和Git交付。
 
-状态PENDING/IN_PROGRESS/BLOCKED/REVIEW_REQUIRED/COMPLETED。
+状态PENDING/IN_PROGRESS/BLOCKED/REVIEW_REQUIRED/LOCAL_COMPLETED/COMPLETED。
 COMPLETED要求对应验收、真实测试、Codex代码与测试质量审查通过；不要求常规人工验收；
 需等待push/CI的任务保持REVIEW_REQUIRED并记录相应状态，不放行下游。
 commit_sha只记录已存在提交，不在同一提交中伪造自引用；后续独立记录或本地收尾记录保存。
@@ -35,6 +35,17 @@ commit_sha只记录已存在提交，不在同一提交中伪造自引用；后�
 | F010 精简原生Skills与渐进披露 | F004、F005、F006 | P1 | prompt.py、mcp.py；.agents是开发Skills，不是产品实现；test_mcp_prompts.py只验证MCP Prompt；完整目标未实现 | 未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝 |
 | F011 Python AST、符号检索与RepoMap | F002、F004、F005、F006 | P1 | tools/grep.py、tools/glob_tool.py、tools/read.py；test_tools.py；完整目标未实现 | 真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本 |
 | F012 人工确认的长期Memory | F003、F004、F005、F006、F008 | P1 | session.py、context.py仅会话历史/摘要；test_session.py、test_context_rolling_summary.py；完整目标未实现 | 未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权 |
+
+## 三级验收状态（2026-12-01生效）
+
+74子任务及其depends_on、阶段七38功能依赖原样保留，schema_version仍1；旧checkpoint和历史COMPLETED不改写。
+新增LOCAL_COMPLETED须局部测试/必要集成、自审/安全、修复重测、真实本地Commit和实际SHA/evidence；默认无全量回归/Push。
+同功能依赖可用LOCAL_COMPLETED，跨功能需feature_acceptance中的功能门禁COMPLETED（真实集中验收、Push及CI成功）。
+feature_acceptance仅为原12功能的集中验收门禁，不是新增任务编号或第二队列。所有门禁初始PENDING，不能从已完成少量子任务推断功能已完成。
+F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消费者仍依赖F003.5；F003.6后置恢复及F003整体完成门槛不变。
+子任务完成本地提交前可REVIEW_REQUIRED，提交后将实际SHA写queue/本地checkpoint再LOCAL_COMPLETED；不造自引用。
+完整功能CI未通过不能COMPLETED；全部功能完成后执行workflow第三级最终验收，禁止自动合并main。
+当前固定GPT-6.1 Sol/High；本轮规则同步不更改任何业务任务完成度或平台定时配置。
 
 ## 子任务状态（权威）
 
@@ -1800,7 +1811,101 @@ commit_sha只记录已存在提交，不在同一提交中伪造自引用；后�
     "parallel_writers": 1,
     "manual_pilot_required": false,
     "schedule_configured": true
-  }
+  },
+  "feature_acceptance": {
+    "F001": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F002": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F003": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN",
+      "foundation": {
+        "status": "PENDING",
+        "evidence": [],
+        "commit_sha": null,
+        "backup_status": "NOT_PUSHED",
+        "ci_status": "NOT_RUN"
+      }
+    },
+    "F004": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F005": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F006": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F007": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F008": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F009": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F010": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F011": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    },
+    "F012": {
+      "status": "PENDING",
+      "evidence": [],
+      "commit_sha": null,
+      "backup_status": "NOT_PUSHED",
+      "ci_status": "NOT_RUN"
+    }
+  },
+  "acceptance_policy_version": 2
 }
 ```
 

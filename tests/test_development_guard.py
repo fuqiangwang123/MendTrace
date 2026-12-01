@@ -106,3 +106,39 @@ def test_invalid_checkpoint_shape_cannot_replace_current_state(tmp_path):
         with pytest.raises(TypeError, match="JSON object"):
             save_checkpoint(tmp_path, "run", [])
         assert json.loads(target.read_text())["next_action"] == "review"
+
+
+def test_three_level_selection_advances_locally_then_selects_feature_gate():
+    first = {**task("F001.1", "LOCAL_COMPLETED"), "feature": "F001"}
+    second = {**task("F001.2", dependencies=["F001.1"]), "feature": "F001"}
+    third = {**task("F002.1", dependencies=["F001.2"]), "feature": "F002"}
+    features = {"F001": {"status": "PENDING"}, "F002": {"status": "PENDING"}}
+    tasks = [first, second, third]
+    assert select_task(tasks, features)["id"] == "F001.2"
+    second["status"] = "LOCAL_COMPLETED"
+    selected = select_task(tasks, features)
+    assert selected["id"] == "F001.2" and selected["selection_phase"] == "FEATURE_ACCEPTANCE"
+    features["F001"]["status"] = "COMPLETED"
+    assert select_task(tasks, features)["id"] == "F002.1"
+    assert second["status"] == "LOCAL_COMPLETED"  # Selection never mutates the queue.
+
+
+def test_f003_base_acceptance_is_selected_before_downstream_without_recovery_cycle():
+    tasks = [{**task("F003.5", "LOCAL_COMPLETED"), "feature": "F003"},
+             {**task("F003.6", dependencies=["F008.8"]), "feature": "F003"},
+             {**task("F004.1", dependencies=["F003.5"]), "feature": "F004"},
+             {**task("F008.8", dependencies=["F004.1"]), "feature": "F008"}]
+    features = {"F003": {"status": "PENDING", "foundation": {"status": "PENDING"}}}
+    assert select_task(tasks, features)["selection_phase"] == "FEATURE_FOUNDATION_ACCEPTANCE"
+    features["F003"]["foundation"]["status"] = "COMPLETED"
+    assert select_task(tasks, features)["id"] == "F004.1"
+
+
+def test_existing_checkpoint_shape_and_new_local_status_roundtrip(tmp_path):
+    with RunLock(tmp_path, "compat"):
+        old = {"run_id": "compat", "task_id": "F001.1", "next_action": "review"}
+        path = save_checkpoint(tmp_path, "compat", old)
+        updated = {**old, "status": "LOCAL_COMPLETED", "feature_phase": "PENDING"}
+        save_checkpoint(tmp_path, "compat", updated)
+        assert json.loads(path.read_text()) == updated
+        assert json.loads(path.with_suffix(".previous.json").read_text()) == old

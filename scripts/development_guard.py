@@ -100,7 +100,7 @@ class RunLock:
         self.release()
 
 
-def select_task(tasks: list[dict]) -> dict | None:
+def select_task(tasks: list[dict], feature_acceptance: dict | None = None) -> dict | None:
     """Recover an unfinished run first; otherwise select a ready approved task."""
     by_id = {task["id"]: task for task in tasks}
     if len(by_id) != len(tasks):
@@ -108,12 +108,31 @@ def select_task(tasks: list[dict]) -> dict | None:
     for task in tasks:
         if any(dependency not in by_id for dependency in task["depends_on"]):
             raise ValueError("unknown task dependency")
-    for status in ("IN_PROGRESS", "REVIEW_REQUIRED", "PENDING"):
+    from scripts.check_engineering import dependency_ready
+
+    for status in ("IN_PROGRESS", "REVIEW_REQUIRED"):
         for task in tasks:
             if not task["execution_authorized"] or task["status"] != status:
                 continue
-            if all(by_id[dependency]["status"] == "COMPLETED" for dependency in task["depends_on"]):
+            if all(dependency_ready(task, by_id[dependency], feature_acceptance) for dependency in task["depends_on"]):
                 return task
+    if feature_acceptance is not None:
+        for feature, record in feature_acceptance.items():
+            members = [task for task in tasks if task.get("feature") == feature]
+            base = [task for task in members if task["id"] != "F003.6"]
+            if (feature == "F003" and base and record.get("status") != "COMPLETED"
+                    and record.get("foundation", {}).get("status") not in {"COMPLETED", "BLOCKED"}
+                    and all(task["execution_authorized"] and task["status"] in {"COMPLETED", "LOCAL_COMPLETED"} for task in base)):
+                return {**base[-1], "selection_phase": "FEATURE_FOUNDATION_ACCEPTANCE"}
+            if (members and record.get("status") not in {"COMPLETED", "BLOCKED"}
+                    and all(task["status"] in {"COMPLETED", "LOCAL_COMPLETED"} for task in members)
+                    and all(task["execution_authorized"] for task in members)):
+                return {**members[-1], "selection_phase": "FEATURE_ACCEPTANCE"}
+    for task in tasks:
+        if task["execution_authorized"] and task["status"] == "PENDING" and all(
+            dependency_ready(task, by_id[dependency], feature_acceptance) for dependency in task["depends_on"]
+        ):
+            return task
     return None
 
 

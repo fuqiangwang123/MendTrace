@@ -145,3 +145,15 @@ CLI确认ChatGPT登录；项目配置已写，不改全局设置；只读app-ser
 独立Schema注册/参数校验已实现，保留旧Agent和Tool.execute接口。17个新增用例通过；完整离线回归585 passed、1 skipped、1 deselected，Ruff/compileall/pip check通过。证据.local/verification/run-pkv29dx1。专门自审检查快照、参数默认值、签名和引用禁取、错误脱敏；保留HTTP夹具stderr/resource与live限制。整个F001未完成，当前等待提交备份和CI。中文源码学习见docs/development/F001.2-validation.md。
 
 F001.2实现提交cba899f9fcdf29b8ebaf5cff19ad5cbb8022d026已普通Push；完整CI46582389921实际15/15成功。F001整体未完成；下一项F001.3。
+
+## 三级开发规则同步（2026-12-01）
+
+用户已自行修改保存定时任务，本轮只改项目规则，未操作平台配置，固定GPT-6.1 Sol/High、仅Plus内Codex。
+子任务局部验收/自审/安全/修复重测/进度断点/本地Commit，默认不全量回归或Push；高风险扩大验证。
+完整功能集中需求验收、功能/集成/全量回归、适用评测/SQLite/Docker、全审查和中文学习文档后Commit/Push develop并验CI；CI未过功能不完成。
+全部功能后最终系统/跨平台/性能/安全/Docker/Agent综合评测/打包/文档验收，不自动合并main。
+唯一74子任务和38依赖保留；新增LOCAL_COMPLETED及原12功能验收门禁，旧checkpoint/状态兼容；F003基础与后置恢复门槛保留。
+开始时核验HEAD f0b132d的CI46582914042为success（scope成功/3按回执分流跳过），实现CI46582389921历史15/15成功。
+F001/F002未提交业务代码与测试、批次设计及code_metrics改动已保全，不在本规则提交中，不继续开发、不宣称完成。
+现有业务测试此前有1项Windows默认编码读取失败待后续业务轮次修复，本轮不改该测试或业务实现。
+规则校验/提交/Push及对应CI结果保存在本地.local/rules-sync，实际执行后补记，不预填通过。

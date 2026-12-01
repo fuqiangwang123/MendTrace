@@ -58,6 +58,8 @@ jobs:
               def contract(text):
                   data = json.loads(re.search(r"<!-- development-queue -->\s*```json\s*(.*?)```", text, re.S).group(1))
                   data["tasks"] = [{k: v for k, v in task.items() if k not in mutable} for task in data["tasks"]]
+                  # Acceptance receipts are checked by check_engineering, not a second source change.
+                  data.pop("feature_acceptance", None)
                   return data
               try:
                   previous = subprocess.check_output(["git", "show", f"{base}:{queue_path}"], text=True)

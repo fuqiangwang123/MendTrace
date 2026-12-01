@@ -5,18 +5,54 @@ import subprocess
 from pathlib import Path
 
 
-def completion_errors(task: dict, by_id: dict) -> list[str]:
+def dependency_ready(task: dict, dependency: dict, feature_acceptance=None) -> bool:
+    """Local acceptance releases only same-feature work; cross-feature gates stay remote."""
+    accepted = dependency.get("status") in {"COMPLETED", "LOCAL_COMPLETED"}
+    if not accepted:
+        return False
+    if task.get("feature") == dependency.get("feature"):
+        return True
+    if feature_acceptance is None:
+        return dependency.get("status") == "COMPLETED"  # Legacy queue/checkpoint semantics.
+    if dependency.get("id") == "F003.5":
+        record = feature_acceptance.get("F003", {})
+        return record.get("status") == "COMPLETED" or record.get("foundation", {}).get("status") == "COMPLETED"
+    return feature_acceptance.get(dependency.get("feature"), {}).get("status") == "COMPLETED"
+
+
+def completion_errors(task: dict, by_id: dict, feature_acceptance=None) -> list[str]:
     """Validate recorded release gates; actual CI/remote evidence is checked by the workflow."""
-    if task["status"] != "COMPLETED":
+    if task["status"] not in {"COMPLETED", "LOCAL_COMPLETED"}:
         return []
     errors = []
     if not task["evidence"] or not re.fullmatch(r"[0-9a-f]{40}", task.get("commit_sha") or ""):
         errors.append("completed task lacks evidence/full commit SHA")
-    if task.get("ci_status") != "SUCCESS" or task.get("backup_status") != "PUSH_VERIFIED":
+    if task["status"] == "COMPLETED" and (task.get("ci_status") != "SUCCESS" or task.get("backup_status") != "PUSH_VERIFIED"):
         errors.append("completed task lacks successful CI/verified backup")
-    if any(by_id.get(dependency, {}).get("status") != "COMPLETED" for dependency in task["depends_on"]):
+    if any(not dependency_ready(task, by_id.get(dependency, {}), feature_acceptance) for dependency in task["depends_on"]):
         errors.append("completed task has unfinished dependency")
     return [f"{message} {task['id']}" for message in errors]
+
+
+def feature_completion_errors(feature, record, tasks, graph, feature_acceptance, *, foundation=False):
+    errors = []
+    if record.get("status") not in {"PENDING", "IN_PROGRESS", "BLOCKED", "REVIEW_REQUIRED", "COMPLETED"}:
+        errors.append(f"invalid feature acceptance state {feature}")
+    if record.get("status") != "COMPLETED":
+        return errors
+    members = [task for task in tasks if task["feature"] == feature]
+    if foundation:
+        members = [task for task in members if task["id"] != "F003.6"]
+    if not members or any(task["status"] not in {"COMPLETED", "LOCAL_COMPLETED"} for task in members):
+        errors.append(f"feature has unfinished subtasks {feature}")
+    if (not record.get("evidence") or not re.fullmatch(r"[0-9a-f]{40}", record.get("commit_sha") or "")
+            or record.get("ci_status") != "SUCCESS" or record.get("backup_status") != "PUSH_VERIFIED"):
+        errors.append(f"feature lacks remote acceptance evidence {feature}")
+    if any(not (feature_acceptance.get(dependency, {}).get("status") == "COMPLETED"
+                or (dependency == "F003" and feature_acceptance.get("F003", {}).get("foundation", {}).get("status") == "COMPLETED"))
+           for dependency in graph.get(feature, [])):
+        errors.append(f"feature has unaccepted dependency {feature}")
+    return errors
 
 
 def main():
@@ -92,11 +128,22 @@ def main():
     if not queue_match:
         problems.append("missing canonical development queue")
     else:
-        tasks = json.loads(queue_match.group(1))["tasks"]
+        queue = json.loads(queue_match.group(1))
+        tasks = queue["tasks"]
+        feature_acceptance = queue.get("feature_acceptance")
+        if feature_acceptance is not None:
+            if not isinstance(feature_acceptance, dict) or set(feature_acceptance) != expected:
+                problems.append("feature acceptance must retain exactly F001-F012")
+                feature_acceptance = {}
+            for feature, record in feature_acceptance.items():
+                problems.extend(feature_completion_errors(feature, record, tasks, graph, feature_acceptance))
+                if feature == "F003" and "foundation" in record:
+                    problems.extend(feature_completion_errors(feature, record["foundation"], tasks, graph,
+                                                              feature_acceptance, foundation=True))
         by_id = {task["id"]: task for task in tasks}
         if len(by_id) != len(tasks):
             problems.append("duplicate development task ID")
-        states = {"PENDING", "IN_PROGRESS", "BLOCKED", "REVIEW_REQUIRED", "COMPLETED"}
+        states = {"PENDING", "IN_PROGRESS", "BLOCKED", "REVIEW_REQUIRED", "COMPLETED", "LOCAL_COMPLETED"}
         seen, active = set(), set()
 
         def visit_task(task_id):
@@ -125,7 +172,7 @@ def main():
             specification = (root / task["spec"]).resolve()
             if not specification.is_relative_to(root / "docs/specs") or not specification.is_file():
                 problems.append(f"invalid task specification {task['id']}")
-            problems.extend(completion_errors(task, by_id))
+            problems.extend(completion_errors(task, by_id, feature_acceptance))
 
     # A filename guard complements local Gitleaks; this is not a content scan.
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split("\0")
