@@ -4,13 +4,13 @@ import re
 from pathlib import Path
 from typing import ClassVar
 
-from .base import Tool
+from .base import OperationOutcome, StructuredTool
 
 # skip these dirs to avoid noise
 _SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".tox", "dist", "build"}
 
 
-class GrepTool(Tool):
+class GrepTool(StructuredTool):
     name = "grep"
     description = (
         "Search file contents with regex. "
@@ -35,15 +35,15 @@ class GrepTool(Tool):
         "required": ["pattern"],
     }
 
-    def execute(self, pattern: str, path: str = ".", include: str | None = None) -> str:
+    def _operate(self, pattern: str, path: str = ".", include: str | None = None) -> OperationOutcome:
         try:
             regex = re.compile(pattern)
         except re.error as e:
-            return f"Invalid regex: {e}"
+            return OperationOutcome.failed(f"Invalid regex: {e}")
 
         base = Path(path).expanduser().resolve()
         if not base.exists():
-            return f"Error: {path} not found"
+            return OperationOutcome.failed(f"Error: {path} not found")
 
         if base.is_file():
             files = [base]
@@ -65,15 +65,15 @@ class GrepTool(Tool):
                         matches.append("... (200 match limit reached)")
                         if scan_truncated:
                             matches.append(scan_limit_msg)
-                        return "\n".join(matches)
+                        return OperationOutcome("\n".join(matches))
 
         if matches:
             if scan_truncated:
                 matches.append(scan_limit_msg)
-            return "\n".join(matches)
+            return OperationOutcome("\n".join(matches))
         if scan_truncated:
-            return f"No matches found in scanned files.\n{scan_limit_msg}"
-        return "No matches found."
+            return OperationOutcome(f"No matches found in scanned files.\n{scan_limit_msg}")
+        return OperationOutcome("No matches found.")
 
     @staticmethod
     def _walk(root: Path, include: str | None) -> tuple[list[Path], bool]:

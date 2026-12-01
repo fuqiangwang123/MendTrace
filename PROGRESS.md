@@ -170,3 +170,5 @@ F001/F002未提交业务代码与测试、批次设计及code_metrics改动已�
   实际completed/success，15/15成功（三OS×四Python、scope、lint、package）。没有关闭工作流/删测试/降断言。
 - 候选快照及新增提交历史Gitleaks无命中；业务WIP哈希保全验证通过，仍在本地待后续验收。
   规则验证针对本次提交，不将先前业务WIP的未完成测试宣称通过；本轮没有新增业务开发或任何平台定时任务操作。
+
+F001.3：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(tools): return explicit structured operation outcomes。完整验收仍待功能门禁。

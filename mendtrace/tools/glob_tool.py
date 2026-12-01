@@ -3,10 +3,11 @@
 from pathlib import Path
 from typing import ClassVar
 
-from .base import Tool
+from ..runtime.contracts import ToolErrorCode
+from .base import OperationOutcome, StructuredTool
 
 
-class GlobTool(Tool):
+class GlobTool(StructuredTool):
     name = "glob"
     description = (
         "Find files matching a glob pattern. "
@@ -27,13 +28,13 @@ class GlobTool(Tool):
         "required": ["pattern"],
     }
 
-    def execute(self, pattern: str, path: str = ".") -> str:
+    def _operate(self, pattern: str, path: str = ".") -> OperationOutcome:
         try:
             base = Path(path).expanduser().resolve()
             if not base.exists():
-                return f"Error: {path} not found"
+                return OperationOutcome.failed(f"Error: {path} not found")
             if not base.is_dir():
-                return f"Error: {path} is not a directory"
+                return OperationOutcome.failed(f"Error: {path} is not a directory")
 
             hits = list(base.glob(pattern))
             # sort by mtime, newest first
@@ -46,7 +47,7 @@ class GlobTool(Tool):
 
             if total > 100:
                 result += f"\n... ({total} matches, showing first 100)"
-            return result or "No files matched."
-        except Exception as e:  # noqa: BLE001
+            return OperationOutcome(result or "No files matched.")
+        except Exception:  # noqa: BLE001
             # boundary: the agent gets an error string, not a traceback
-            return f"Error: {e}"
+            return OperationOutcome.failed("Error: tool operation failed", ToolErrorCode.TOOL_EXCEPTION)

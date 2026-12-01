@@ -27,6 +27,7 @@ class ToolErrorCode(str, Enum):
     CANCELLED = "cancelled"
     LEGACY_UNSTRUCTURED = "legacy_unstructured"
     INTERNAL_ERROR = "internal_error"
+    OPERATION_FAILED = "operation_failed"
 
 
 def _text(value: object, field: str, *, optional: bool = False, allow_empty: bool = False) -> None:

@@ -5,11 +5,12 @@ from typing import ClassVar
 
 from ..checkpoints import record as _record_checkpoint
 from ..checkpoints import wrote as _record_write
-from .base import Tool
+from ..runtime.contracts import ToolErrorCode
+from .base import OperationOutcome, StructuredTool
 from .edit import _changed_files
 
 
-class WriteFileTool(Tool):
+class WriteFileTool(StructuredTool):
     name = "write_file"
     description = (
         "Create a new file or completely overwrite an existing one. "
@@ -30,7 +31,7 @@ class WriteFileTool(Tool):
         "required": ["file_path", "content"],
     }
 
-    def execute(self, file_path: str, content: str) -> str:
+    def _operate(self, file_path: str, content: str) -> OperationOutcome:
         from .base import FILE_MUTATION_LOCK
 
         try:
@@ -42,7 +43,7 @@ class WriteFileTool(Tool):
                 _record_write(p, p.read_bytes())
                 _changed_files.add(str(p))
             n_lines = content.count("\n") + (1 if content and not content.endswith("\n") else 0)
-            return f"Wrote {n_lines} lines to {file_path}"
-        except Exception as e:  # noqa: BLE001
+            return OperationOutcome(f"Wrote {n_lines} lines to {file_path}")
+        except Exception:  # noqa: BLE001
             # boundary: the agent gets an error string, not a traceback
-            return f"Error: {e}"
+            return OperationOutcome.failed("Error: tool operation failed", ToolErrorCode.TOOL_EXCEPTION)
