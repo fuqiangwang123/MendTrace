@@ -195,3 +195,5 @@ F002.1：局部测试、自审和安全检查通过；准备真实本地Commit�
 F002.2：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(git): inspect fixed baselines without touching source state。完整验收仍待功能门禁。
 
 F002.1：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。fix(task): bound documents and preserve frozen spec replacement。完整验收仍待功能门禁。
+
+F002.3：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(workspace): isolate owned worktrees and patch object storage。完整验收仍待功能门禁。
