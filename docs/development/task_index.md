@@ -491,14 +491,19 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "acceptance": "deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
-      "evidence": [],
-      "checkpoint": null,
+      "evidence": [
+        "tests/unit/test_policy_paths.py",
+        "tests/integration/test_policy_path_workspace.py",
+        ".local/development/scheduled-20261201T163015Z/targeted-final.xml"
+      ],
+      "checkpoint": ".local/development/checkpoints/scheduled-20261201T163015Z.json",
       "commit_sha": null,
       "backup_status": "NOT_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "ci_status": "NOT_RUN",
+      "stop_reason": "路径边界已局部验证并保存；Operation规范化与既有策略快照的共用接入待后续恢复，不提前标LOCAL_COMPLETED。"
     },
     {
       "id": "F004.2",
@@ -1886,7 +1891,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       }
     },
     "F004": {
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "evidence": [],
       "commit_sha": null,
       "backup_status": "NOT_PUSHED",

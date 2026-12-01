@@ -246,3 +246,22 @@ F003基础最终集中验收：822 passed、2 skipped、1 deselected（244.77秒
 学习文档docs/development/F003-state.md；完整F003仍有后端联调及Docker待测，不提前标全部验收。基础门禁待远端CI。
 
 F003基础远端验收：源码41f23fe9a6606340e8870f17b17b9d94033d0d75，[CI 46643143559](https://github.com/fuqiangwang123/MendTrace/actions/runs/46643143559)全部15项成功，远端SHA一致。F003.1—.5及foundation门禁COMPLETED；整体F003仍IN_PROGRESS，.6后端联调/Docker待补。下一项F004.1。
+
+
+## 定时恢复F004.1路径边界（2026-12-02）
+
+本轮真实取得OS锁，旧ACTIVE owner由guard归档，未按TTL清锁；基线4d70c43的CI46643857694实际success。
+上轮F004的Agent/MCP/SQLite/分发器/审批等未提交改动已逐文件备份和哈希保全，本轮仅恢复可独立验证的路径模块，
+未将这些广泛WIP一并提交或声称完成。复用既有PathMapper，不重复实现路径体系。
+局部96 passed：路径/TaskSpec/开发队列和守卫回归、真实托管Worktree集成；Ruff通过。
+路径测试包含UNC/盘符/穿越/大小写、硬链接、Windows真实junction及执行前替换、保护路径和文件hash变化。
+新增负向测试实际发现空glob和控制字符未被拒绝，3 failed/35 passed后补最小校验，再全局部重测通过。
+首次夹具错误把保护路径放入可写目录，触发TaskSpec既有保护；改为合法互斥范围，另外明确断言重叠仍被拒绝。
+专门代码/测试质量自审检查只读无副作用、保留输入错误、相对路径和未知文件hash；未删除断言。
+本轮仅本地Conventional Commit，不Push、不触发远程CI。真实提交SHA事后保存在本地同run-id checkpoint。
+F004.1仍IN_PROGRESS：Operation规范化与现有策略操作快照共用接入待恢复，F004未验收，F004.2不放行。
+不调用模型API；运行模型/强度自身读回UNVERIFIED，未切换模型。Docker补测仍PENDING_DOCKER_VERIFICATION。
+
+本轮拟提交独立快照追加扩大验证：124 passed（含原权限/Plan/安全矩阵、源码清单回归），
+全候选Ruff及工程门禁通过（49文档/104链接/12规格/74子任务/38依赖），Gitleaks无命中。
+候选未包含其他F004 WIP，源码清单只按本次可提交快照重算；运行中工作区的其他WIP仍未验收。

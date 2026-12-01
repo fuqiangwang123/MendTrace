@@ -4,6 +4,6 @@ Measured source counts, not quality, originality or performance claims. Recomput
 
 engine-1848_LoC
 
-45 files; 5,646 physical lines; 4,791 net
+47 files; 5,711 physical lines; 4,844 net
 
 Engine: agent/llm/context/session and tools/*.py. Package: mendtrace/**/*.py. Net excludes blank and comment-only lines; physical includes all lines.
