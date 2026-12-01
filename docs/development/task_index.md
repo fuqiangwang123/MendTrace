@@ -491,7 +491,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "deny/Plan不可被批准覆盖；旧审批不能跨任务；所有受控动作经统一入口",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -500,13 +500,17 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         ".local/development/scheduled-20261201T163015Z/targeted-final.xml",
         "mendtrace/policy/operations.py",
         "tests/unit/test_policy_operations.py",
-        ".local/development/scheduled-20261201T223319Z/targeted-final.xml"
+        ".local/development/scheduled-20261201T223319Z/targeted-final.xml",
+        "operation implementation: fe48a56924789e5a93798f58181816f7fd7e4064",
+        "path implementation: e2a5785787e80e62567f19b48e9755ff388b18a3",
+        ".local/development/scheduled-20261201T223319Z/candidate-tests.xml (147 passed; full candidate Ruff/engineering passed)",
+        "Dedicated code/test-quality self-review; no full F004 release"
       ],
       "checkpoint": ".local/development/checkpoints/scheduled-20261201T223319Z.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "fe48a56924789e5a93798f58181816f7fd7e4064",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN",
-      "stop_reason": "路径与Operation本地验收通过；待保存实际实现提交SHA后LOCAL_COMPLETED；完整F004尚未验收。"
+      "stop_reason": null
     },
     {
       "id": "F004.2",

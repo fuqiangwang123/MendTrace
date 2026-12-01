@@ -277,3 +277,7 @@ normalize_operation先复制JSON参数，再绑定任务ID、输入版本/hash�
 专门代码/测试质量自审覆盖字段绑定、嵌套参数修改、字典顺序、导出副本、未知类型/非有限数、bool版本、scope保护和真实文件hash；未宣称实现完整权限系统或OS隔离。
 本轮只收尾F004.1并本地提交，不Push；真实SHA在提交后写queue/断点，完整F004门禁仍IN_PROGRESS。
 F004.2决策优先级与之后的审批/Agent装配另按队列恢复；Docker仍PENDING_DOCKER_VERIFICATION，不运行模型API，不改平台配置。
+
+F004.1实际实现提交：fe48a56924789e5a93798f58181816f7fd7e4064；先前路径提交e2a5785787e80e62567f19b48e9755ff388b18a3。
+独立可提交候选147 passed、完整Ruff与工程门禁通过；只验收F004.1为LOCAL_COMPLETED，未Push、无本次远程CI，不能称完整F004完成。
+本地实际SHA写入后续回执而非自引用；下一轮恢复F004.2并审查原engine WIP，其他脏文件哈希保全。
