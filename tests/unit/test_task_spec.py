@@ -1,10 +1,17 @@
 """Versioned task admission and immutable JSON identity."""
 import json
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 
 import pytest
 
-from mendtrace.tasks.spec import ProfileCatalog, TaskSpec, TaskSpecError, load_task_spec, task_spec_from_dict
+from mendtrace.tasks.spec import (
+    ProfileCatalog,
+    TaskSpec,
+    TaskSpecError,
+    load_profile_catalog,
+    load_task_spec,
+    task_spec_from_dict,
+)
 
 
 def task_input(**changes):
@@ -50,6 +57,7 @@ def test_required_fields_unknown_fields_and_immutable_hash(tmp_path):
     assert loaded.input_hash == task.input_hash and loaded.issue_hash == task.issue_hash
     assert loaded.allows("lib/new.py") and not loaded.allows("other/new.py")
     assert not loaded.allows("lib/.env")
+    assert replace(loaded, task_id="next-task").budget_limits == loaded.budget_limits
 
 
 def test_duplicate_json_keys_and_unregistered_profile_fail(tmp_path):
@@ -61,3 +69,13 @@ def test_duplicate_json_keys_and_unregistered_profile_fail(tmp_path):
     with pytest.raises(TaskSpecError, match="unregistered"):
         ProfileCatalog([], []).admits(task)
     ProfileCatalog(["exec-v1"], ["verify-v1"]).admits(task)
+
+
+def test_bounded_input_documents_and_large_finite_integer_budget(tmp_path):
+    path = tmp_path / "oversized.json"
+    path.write_bytes(b" " * (1024 * 1024 + 1))
+    for loader in (load_task_spec, load_profile_catalog):
+        with pytest.raises(TaskSpecError):
+            loader(path)
+    task = TaskSpec(**task_input(budget_limits={"tokens": 10 ** 400}))
+    assert task.budget_limits["tokens"] == 10 ** 400 and len(task.input_hash) == 64

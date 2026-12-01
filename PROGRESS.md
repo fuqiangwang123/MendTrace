@@ -193,3 +193,5 @@ F001安装wheel独立验证：31个Python源码一致，43 passed、1 skipped；
 F002.1：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(task): freeze versioned inputs and trusted profile references。完整验收仍待功能门禁。
 
 F002.2：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(git): inspect fixed baselines without touching source state。完整验收仍待功能门禁。
+
+F002.1：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。fix(task): bound documents and preserve frozen spec replacement。完整验收仍待功能门禁。

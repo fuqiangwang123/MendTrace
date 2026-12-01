@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
@@ -94,7 +95,7 @@ class TaskSpec:
     protected_paths: tuple[str, ...]
     execution_profile_id: str
     verification_profile_id: str
-    budget_limits: dict = field(default_factory=dict)
+    budget_limits: Mapping[str, int | float | None] = field(default_factory=dict)
     skill_refs: tuple[str, ...] = ()
     memory_refs: tuple[str, ...] = ()
     schema_version: int = 1
@@ -123,7 +124,7 @@ class TaskSpec:
             raise TaskSpecError("empty or intrinsically protected write scope")
         if any(overlaps(path, protected) for path in allowed for protected in self.protected_paths):
             raise TaskSpecError("write scope overlaps protected paths")
-        if not isinstance(self.budget_limits, dict):
+        if not isinstance(self.budget_limits, Mapping):
             raise TaskSpecError("budget limits must be a JSON object")
         limits = dict(self.budget_limits)
         for key, value in limits.items():
@@ -166,11 +167,17 @@ def task_spec_from_dict(value: dict) -> TaskSpec:
         raise TaskSpecError("invalid task document") from None
 
 
+def _document_bytes(path: Path):
+    with Path(path).open("rb") as document:
+        raw = document.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024:
+        raise TaskSpecError("input document is too large")
+    return raw
+
+
 def load_task_spec(path: Path) -> TaskSpec:
     try:
-        raw = Path(path).read_bytes()
-        if len(raw) > 1024 * 1024:
-            raise TaskSpecError("task document is too large")
+        raw = _document_bytes(path)
         return task_spec_from_dict(json.loads(raw, object_pairs_hook=_unique_object))
     except (ValueError, TypeError, UnicodeError):
         raise TaskSpecError("invalid task document") from None
@@ -178,9 +185,7 @@ def load_task_spec(path: Path) -> TaskSpec:
 
 def load_profile_catalog(path: Path) -> ProfileCatalog:
     try:
-        raw = Path(path).read_bytes()
-        if len(raw) > 1024 * 1024:
-            raise ValueError("profile catalog is too large")
+        raw = _document_bytes(path)
         value = json.loads(raw, object_pairs_hook=_unique_object)
         if not isinstance(value, dict) or set(value) != {"execution", "verification"}:
             raise ValueError("unexpected profile catalog keys")
