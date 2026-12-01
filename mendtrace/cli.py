@@ -29,7 +29,7 @@ err_console = Console(stderr=True)
 def _parse_args(argv=None):
     p = argparse.ArgumentParser(
         prog="mendtrace",
-        description="MendTrace coding agent. Use optional chat followed by the existing options.",
+        description="MendTrace coding agent. Use optional chat followed by the existing options; task --help for offline workspaces.",
     )
     p.add_argument("-m", "--model", help="Model name (default: $MENDTRACE_MODEL or gpt-5.5)")
     p.add_argument("--base-url", help="API base URL (default: $OPENAI_BASE_URL)")
@@ -97,6 +97,9 @@ def _require_saved_session(session_id: str) -> SavedSession:
 
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == "task":
+        from .repair_cli import main as task_main
+        return task_main(arguments[1:])
     if arguments and arguments[0] == "chat":
         arguments = arguments[1:]
     args = _parse_args(arguments)
