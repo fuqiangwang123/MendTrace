@@ -51,22 +51,30 @@ commit_sha只记录已存在提交，不在同一提交中伪造自引用；后�
       "priority": "P0",
       "spec": "docs/specs/F001-structured-tool-results.md",
       "requested_effort": "High",
-      "actual_effort": "High",
+      "actual_effort": "UNVERIFIED",
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "COMPLETED",
       "acceptance": "六状态/错误码、版本及JSON往返；未知过程观测保留null；身份/工件引用保真；非法协议拒绝，既有文本工具行为不变",
       "verification": "tests/unit/test_tool_results.py；完整旧回归；专门代码/测试质量审查；不把本子任务当F001整体完成",
       "evidence": [
         "docs/development/F001.1-result-contract.md",
-        "tests/unit/test_tool_results.py"
+        "tests/unit/test_tool_results.py",
+        "implementation: df60588c0cb6726d5b5d64b0f92fc0aff1e92f07",
+        "fix: 7435c43c64eb7129b52c4b650b8f584baba67ecd",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/46577266846",
+        "full CI: completed/success; 15/15 jobs succeeded",
+        "local verification: .local/verification/run-tuozvlrn (568 passed, 1 skipped, 1 deselected)",
+        "historical failed CI: https://github.com/fuqiangwang123/MendTrace/actions/runs/46576140054 (stale physical source-line inventory; retained)",
+        "client UI: GPT-6.1 Sol 高; process model/effort introspection UNVERIFIED; interactive receipt recovery only",
+        "receipt verification: .local/verification/run-vdsdu8sz (568 passed, 1 skipped, 1 deselected; Ruff/compileall/pip check/engineering gate passed)"
       ],
-      "checkpoint": ".local/development/checkpoints/launch-20261201.json",
-      "commit_sha": "df60588c0cb6726d5b5d64b0f92fc0aff1e92f07",
+      "checkpoint": ".local/development/checkpoints/receipt-20261201-f0011-r1.json",
+      "commit_sha": "7435c43c64eb7129b52c4b650b8f584baba67ecd",
       "backup_status": "PUSH_VERIFIED",
-      "ci_status": "FAILED",
-      "stop_reason": "首轮CI源码物理行数记录过期；已重算，本地对应测试通过，等待修复提交完整CI"
+      "ci_status": "SUCCESS",
+      "stop_reason": null
     },
     {
       "id": "F001.2",

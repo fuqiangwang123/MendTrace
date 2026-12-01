@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：持续开发已授权并启动F001.1；原生6小时计划已配置，首次实际调度尚待验证。权威状态见
+当前阶段：F001.1契约子任务已验收，整体F001尚未完成；原生6小时计划已配置，首次实际调度尚待验证。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -117,3 +117,25 @@ CLI确认ChatGPT登录；项目配置已写，不改全局设置；只读app-ser
   已补严格检查及6个真实策略用例，禁止CI_FAILED/待Push/短SHA/空证据/未完成依赖标完成。
   修复后完整本地回归568 passed、1 skipped、1 deselected，Ruff/compileall/pip check/工程门禁通过；
   证据.local/verification/run-tuozvlrn；HTTP夹具stderr异常保留，resource/live限制不变。
+
+
+## F001.1实际验收与交互收尾（2026-12-01）
+
+- 实现提交df60588c0cb6726d5b5d64b0f92fc0aff1e92f07；修复提交
+  7435c43c64eb7129b52c4b650b8f584baba67ecd已在Public origin/develop重新核对一致。
+  [修复CI46577266846](https://github.com/fuqiangwang123/MendTrace/actions/runs/46577266846)
+  经实际GitHub API查询completed/success，15/15成功（scope、lint、package、三OS×四Python）。
+  原失败CI46576140054因物理源码行数记录过期而失败，历史保留，未将它改称通过。
+- 唯一queue仅将F001.1设为COMPLETED、CI SUCCESS、PUSH_VERIFIED；记录的是实际修复SHA，
+  不是尚未生成的本回执SHA。原本地最终568 passed、1 skipped、1 deselected证据保留；
+  本轮再次运行scripts/verify.py：568 passed、1 skipped、1 deselected（82.52秒），
+  Ruff/compileall/pip check/工程门禁全部通过，证据.local/verification/run-vdsdu8sz；
+  HTTP测试夹具stderr异常仍保留。仅修改queue、PROGRESS和契约学习记录，
+  回执提交/推送及其轻量CI另记本地原子checkpoint。
+- 恢复先核验干净工作区、旧owner CLOSED、原checkpoint、Git身份及远端，再持有新OS锁；
+  本次真实命令可读写项目并保存checkpoint，没有调整系统安全配置或绕过客户端审批。
+  客户端截图底部实际显示GPT-6.1 Sol、高，已保存计划配置同样请求Sol/High；
+  进程自身模型/推理强度无法读回，单独记UNVERIFIED，未宣称自动切换。
+- 这是用户请求的交互恢复收尾，不是定时任务首轮执行证据；实际调度、权限继承及额度后恢复仍待验证。
+  未开始F001.2；未接Agent/工具执行，SQLite、Docker隔离和真实修复评测仍按后续依赖实现。
+  本轮不调用付费模型、不增装依赖、不修改workflow或main，保持许可证及上游来源。
