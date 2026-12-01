@@ -176,7 +176,8 @@ class Agent:
         return self.permission.check(tc.name, tc.arguments)
 
     def _error_result(self, tc, code, summary, status=ToolStatus.ERROR):
-        name = tc.name if isinstance(tc.name, str) and tc.name else "invalid_tool"
+        name = getattr(tc, "name", None)
+        name = name if isinstance(name, str) and name else "invalid_tool"
         return ToolResult(tool_call_id=str(tc.id) or uuid.uuid4().hex, tool_name=name,
                           status=status, error_code=code, summary=summary)
 

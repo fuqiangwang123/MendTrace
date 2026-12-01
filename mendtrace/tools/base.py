@@ -91,9 +91,9 @@ class StructuredTool(Tool):
     def argument_signature(self):
         return self._operate
 
-    def execute(self, **kwargs) -> str:
+    def execute(self, *args, **kwargs) -> str:
         # Legacy direct calls retain the original algorithm's input semantics.
-        return render_tool_result(self._operate(**kwargs))
+        return render_tool_result(self._operate(*args, **kwargs))
 
     def execute_result(self, context=None, /, **kwargs) -> ToolResult:
         identity = call_identity(context)

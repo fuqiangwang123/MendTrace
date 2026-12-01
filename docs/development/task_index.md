@@ -188,8 +188,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         "docs/development/F001-tool-results.md"
       ],
       "checkpoint": ".local/development/checkpoints/finish-f001-f002-20261201.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "eb73de26183160e7fecb6f418223e114dd0728be",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {

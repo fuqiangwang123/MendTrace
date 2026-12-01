@@ -176,3 +176,5 @@ F001.3：局部测试、自审和安全检查通过；准备真实本地Commit�
 F001.4：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。fix(llm): preserve invalid streamed tool arguments。完整验收仍待功能门禁。
 
 F001.5：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(agent): validate and correlate structured tool results。完整验收仍待功能门禁。
+
+F001.5：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。fix(tools): preserve positional calls and interrupted history。完整验收仍待功能门禁。
