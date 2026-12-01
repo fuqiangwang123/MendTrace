@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F001.1契约子任务已验收，整体F001尚未完成；原生6小时计划已配置，首次实际调度尚待验证。权威状态见
+当前阶段：F001.1和F001.2子任务已验收，整体F001尚未完成；原生6小时计划已配置，首次实际调度尚待验证。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -143,3 +143,5 @@ CLI确认ChatGPT登录；项目配置已写，不改全局设置；只读app-ser
 ## F001.2 开发（2026-12-01）
 
 独立Schema注册/参数校验已实现，保留旧Agent和Tool.execute接口。17个新增用例通过；完整离线回归585 passed、1 skipped、1 deselected，Ruff/compileall/pip check通过。证据.local/verification/run-pkv29dx1。专门自审检查快照、参数默认值、签名和引用禁取、错误脱敏；保留HTTP夹具stderr/resource与live限制。整个F001未完成，当前等待提交备份和CI。中文源码学习见docs/development/F001.2-validation.md。
+
+F001.2实现提交cba899f9fcdf29b8ebaf5cff19ad5cbb8022d026已普通Push；完整CI46582389921实际15/15成功。F001整体未完成；下一项F001.3。
