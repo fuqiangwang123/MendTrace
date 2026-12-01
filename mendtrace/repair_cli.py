@@ -6,8 +6,12 @@ from pathlib import Path
 from .paths import state_home
 from .repository.git import RepositoryError, inspect_repository
 from .repository.patch import build_patch
-from .repository.workspace import cleanup_workspace, load_workspace, prepare_workspace
+from .repository.workspace import cleanup_workspace, load_workspace, prepare_workspace, verify_handle
+from .storage.database import Database, StorageError
+from .tasks.lifecycle import StateConflict
+from .tasks.recovery import RecoveryService
 from .tasks.spec import TaskSpecError, load_profile_catalog, load_task_spec
+from .tasks.store import TaskStore
 
 
 def main(argv=None):
@@ -25,16 +29,39 @@ def main(argv=None):
     create.add_argument("--repo", type=Path, required=True)
     create.add_argument("--profiles", type=Path, required=True, help="Explicit trusted control-plane catalog, never target policy")
     create.add_argument("--ignore-dirty", action="store_true")
-    for name in ("create", "show", "export", "cleanup"):
+    for name in ("create", "show", "export", "cleanup", "register", "cancel", "resume"):
         sub = create if name == "create" else actions.add_parser(name)
         sub.add_argument("--managed-root", type=Path, default=state_home() / "tasks")
         if name != "create":
             sub.add_argument("--task-id", required=True)
         if name == "export":
             sub.add_argument("--preview", action="store_true", help="Print full patch after exporting its hashed artifact")
+        if name in ("register", "cancel", "resume", "show"):
+            sub.add_argument("--database", type=Path, required=name != "show", help="Explicit trusted control-plane SQLite file")
+        if name == "resume":
+            sub.add_argument("--inspect", action="store_true", required=True, help="Inspect only; never replay an unconfirmed action")
     args = parser.parse_args(argv)
     try:
-        if args.action == "validate":
+        if args.action in {"register", "cancel", "resume"} or (args.action == "show" and args.database):
+            handle = None
+            if args.action in {"register", "resume"}:
+                handle = load_workspace(args.managed_root, args.task_id)
+                if args.database.absolute().resolve().is_relative_to(handle.root):
+                    raise StateConflict("task database must remain outside the task workspace")
+            if args.action != "register" and not args.database.is_file():
+                raise StateConflict("task database does not exist; register the frozen task explicitly")
+            store = TaskStore(Database(args.database))
+            if args.action == "register":
+                spec, _ = verify_handle(handle)
+                store.create(spec)
+                result = store.get(args.task_id)
+            elif args.action == "cancel":
+                result = {"task_id": args.task_id, "cancellation": store.request_cancel(args.task_id)}
+            elif args.action == "resume":
+                result = RecoveryService(store).inspect(args.task_id, handle)
+            else:
+                result = store.get(args.task_id)
+        elif args.action == "validate":
             spec = load_task_spec(args.spec)
             if args.profiles:
                 load_profile_catalog(args.profiles).admits(spec)
@@ -65,6 +92,6 @@ def main(argv=None):
                           "checkout": str(handle.checkout),
                           "state": json.loads((handle.root / "owner.json").read_text(encoding="utf-8"))["state"]}
         print(json.dumps(result, ensure_ascii=False))
-    except (TaskSpecError, RepositoryError, OSError, UnicodeError) as error:
+    except (TaskSpecError, RepositoryError, OSError, UnicodeError, StorageError, StateConflict) as error:
         print(json.dumps({"error": type(error).__name__, "message": str(error) if isinstance(error, ValueError) else "local I/O failed"}))
         raise SystemExit(2) from None

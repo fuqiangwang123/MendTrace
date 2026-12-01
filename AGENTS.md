@@ -40,3 +40,5 @@ MendTrace 保留同步 Agent / LLM / Context / Tools 内核，目标为固定版
 
 提供文件变更、原因、模块职责、核心函数/数据、输入输出、调用链、设计取舍、Python 知识、VS Code 断点、手动体验、测试与不足。逐模块讲解，不一次讲完整项目。
 更新 PROGRESS.md；重要决定写 ADR。流程和通用提示词见 docs/development/workflow.md，跨聊天交接使用 $project-handoff。
+
+2026-12-01用户环境约定：Windows未安装Docker Desktop。容器验收统一记PENDING_DOCKER_VERIFICATION，保留补测清单；不安装Docker/WSL、不修改系统环境、不再反复询问。非Docker依赖任务继续；开发完成与全部验收通过分开，真实Docker通过前不得宣称完整验收或采用宿主回退。用户明确通知Docker安装启动后统一补测并修复。Git/断点/测试/自审规则不变，不操作定时任务，不增加付费服务。

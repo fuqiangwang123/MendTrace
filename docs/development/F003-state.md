@@ -30,3 +30,35 @@ SQLite事务只能保证库内事实一致，不能回滚外部Shell。迁移基
 
 面试：为何不用JSON？需要关系、事务和并发约束。为何独立row_version？输入版本与状态变更次数含义不同。
 为何检查迁移checksum？相同版本号不代表执行过相同DDL；不能在旧库上悄悄替换迁移。
+
+2026-12-01用户环境约定：Windows未安装Docker Desktop。容器验收统一记PENDING_DOCKER_VERIFICATION，保留补测清单；不安装Docker/WSL、不修改系统环境、不再反复询问。非Docker依赖任务继续；开发完成与全部验收通过分开，真实Docker通过前不得宣称完整验收或采用宿主回退。用户明确通知Docker安装启动后统一补测并修复。Git/断点/测试/自审规则不变，不操作定时任务，不增加付费服务。
+
+## 生命周期、动作和租约实现
+
+TaskStore.create把TaskSpec及hash以短事务写入tasks/task_versions，重复相同输入幂等，冲突输入拒绝。
+transition按lifecycle.TRANSITIONS检查合法边并比较row_version，取消请求也推进该版本；终态不自动重开。
+verified仍保留给F008独立Verifier，当前公开状态入口拒绝直接提交verified。
+begin_action先提交running意图；finish_action核对task/action/tool_call三重身份，重复相同结果幂等，冲突拒绝。
+未确认动作阻止下一动作、恢复执行及lease释放；重启不会从模型文本推断成功。
+lease带递增generation；释放再获取不能复用旧token。过期不代表进程死亡，不自动接管，等待资源Inspector。
+request_cancel是独立持久事务，运行者后续动作检查取消标记；实际资源关闭属于F007/F008后端联调，当前不冒称完成。
+
+RecoveryService.inspect只读核对workspace owner、冻结输入、完整候选集合/范围/布局及hash；记录candidate_hash。
+默认无Inspector时返回资源检查不可用；未确认动作、现存owner和取消请求都不放行。
+FakeInspector仅测试协议，不证明真实容器恢复，不触发模型/进程、不导出工件。
+CLI：先task register --task-id <ID> --managed-root <托管根> --database <控制面SQLite>登记既有F002冻结任务，
+再task show/cancel使用同一database；task resume必须--inspect，只检查、不重放。
+旧F002工作区show未指定database时仍展示资源owner；指定database时读任务真源，不混淆两种状态。
+数据库不可置本任务资源根内；旧工作区不会从Session自动猜测导入。
+
+### 输入输出、取舍和调试
+
+输入为冻结TaskSpec、预期版本、Lease和ToolResult；输出是持久行、动作ID或明确冲突。
+调用链：CLI→TaskStore/RecoveryService→Database.transaction→SQL提交→返回事实，不在事务中调用外部执行者。
+CAS决定并发状态竞争赢家；generation封住已释放token；资源仍可能活着，所以TTL不能替代Inspector。
+Python知识：frozen dataclass承载token，contextmanager保证回滚/关闭，Protocol约束后端检查接口。
+断点：TaskStore.transition/_lease/begin_action/finish_action、RecoveryService.inspect。
+测试涵盖完整10×10迁移矩阵、冲突、取消、重复结果、过期租约、两个独立进程抢占和真实Git工作区检查。
+实际自审补上unknown动作阻止继续执行的限制，保持原Session/Undo行为；未来事件事务由F005增加，当前不宣称审计已实现。
+面试：租约过期能否抢占？不能，外部动作未必终止。为何动作提交幂等还要拒绝重复调用？幂等记账不等于外部写入可重放。
+练习：创建临时任务并取消，重开数据库查看取消标记；构造旧row_version确认状态不变。

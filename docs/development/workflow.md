@@ -135,7 +135,7 @@ push后查询远端develop SHA，与本地提交一致才标备份成功。
 CI复用现有ci.yml：develop/main推送及目标develop/main的PR触发。
 工程规则/工作流/测试配置变化执行完整门禁；普通文档仅工程/公开边界检查，避免12矩阵重复。
 并发取消同ref过时运行；不制造空commit/反复rerun，不买额外额度。
-已实现时才接入eval smoke/Docker集成；指定Docker验收缺环境失败/阻塞，不skip当通过。
+已实现时才接入eval smoke/Docker集成；指定Docker验收缺环境按用户2026-12-01约定记PENDING_DOCKER_VERIFICATION，不记通过、不阻塞无依赖任务。
 CI失败记录真实run/job/log，优先修复当前范围，不能标最终稳定。
 Actions用量若API不可读记UNVERIFIED，不为查询擅自申请新scope或购买额度；
 必要时用户在Billing界面核对，当前API返回404且提示user scope不足。
@@ -181,3 +181,5 @@ Live chat会消耗API，只能另经授权。不要展开api_key。
 自动开发使用正常开发模式，技术设计保存项目文件；不进入等待批准的Plan模式。开发用$feature-development；恢复用$project-handoff；
 只读审查用$project-code-review；教学用$source-code-tutor；评测用$agent-evaluation。
 未来已授权串行调度用$continuous-development，其本身不授予业务实现或定时启用权限。
+
+2026-12-01用户环境约定：Windows未安装Docker Desktop。容器验收统一记PENDING_DOCKER_VERIFICATION，保留补测清单；不安装Docker/WSL、不修改系统环境、不再反复询问。非Docker依赖任务继续；开发完成与全部验收通过分开，真实Docker通过前不得宣称完整验收或采用宿主回退。用户明确通知Docker安装启动后统一补测并修复。Git/断点/测试/自审规则不变，不操作定时任务，不增加付费服务。
