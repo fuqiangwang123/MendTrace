@@ -30,8 +30,13 @@ class TaskStore:
                 if row['spec_hash'] != spec.input_hash:
                     raise StateConflict('task ID already belongs to different frozen inputs')
                 return
-            connection.execute('INSERT OR IGNORE INTO repositories VALUES (?,?,?)',
-                               (spec.repository_id, spec.repository_id, '[]'))
+            repository = connection.execute('SELECT baseline_refs FROM repositories WHERE id=?', (spec.repository_id,)).fetchone()
+            refs = json.loads(repository['baseline_refs']) if repository else []
+            if not isinstance(refs, list) or any(not isinstance(ref, str) for ref in refs):
+                raise StateConflict('invalid repository baseline metadata')
+            refs = sorted({*refs, spec.base_commit})
+            connection.execute('INSERT INTO repositories VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET baseline_refs=excluded.baseline_refs',
+                               (spec.repository_id, spec.repository_id, canonical_json(refs)))
             connection.execute('INSERT INTO tasks(id,repository_id,current_version,state,created_at,updated_at) VALUES (?,?,1,?,?,?)',
                                (spec.task_id, spec.repository_id, 'created', now, now))
             connection.execute('INSERT INTO task_versions VALUES (?,1,?,?)',
@@ -78,6 +83,12 @@ class TaskStore:
                 connection.execute('UPDATE tasks SET cancel_requested=1,row_version=row_version+1,updated_at=? WHERE id=?',
                                    (self.clock(), task_id))
             return 'cancel_requested'
+
+    def link_session(self, task_id, session_id):
+        identifier(session_id)
+        with self.database.transaction() as connection:
+            self._get(connection, task_id)
+            connection.execute('INSERT OR IGNORE INTO session_links VALUES (?,?)', (task_id, session_id))
 
     def acquire_lease(self, task_id, owner, *, ttl=30):
         identifier(owner)

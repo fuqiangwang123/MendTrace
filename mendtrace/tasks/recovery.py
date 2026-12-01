@@ -7,7 +7,7 @@ from typing import Protocol
 from ..repository.git import TreeEntry, check_layout, raw_blob_hash
 from ..repository.patch import candidate_files, text_bytes
 from ..repository.workspace import verify_handle
-from .lifecycle import StateConflict
+from .lifecycle import TERMINAL, StateConflict
 from .spec import canonical_json, digest
 
 
@@ -61,7 +61,9 @@ class RecoveryService:
             lease = connection.execute('SELECT * FROM execution_leases WHERE task_id=?', (task_id,)).fetchone()
         reason = 'resource_inspector_unavailable'
         retry = False
-        if lease is not None and lease['owner']:
+        if task['state'] in TERMINAL:
+            reason = 'already_terminal'
+        elif lease is not None and lease['owner']:
             reason = 'existing_owner_requires_resource_inspection'
         elif unresolved:
             reason = 'unconfirmed_actions_not_replayable'

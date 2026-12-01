@@ -32,6 +32,24 @@ def test_input_import_is_idempotent_but_conflicting_reuse_refused(store):
     with pytest.raises(StateConflict):
         store.create(replace(spec, issue_snapshot='different'))
     assert store.spec('task').input_hash == spec.input_hash
+    store.link_session('task', 'session')
+    store.link_session('task', 'session')
+    with store.database.transaction() as connection:
+        assert connection.execute('SELECT COUNT(*) FROM session_links').fetchone()[0] == 1
+        assert spec.base_commit in connection.execute('SELECT baseline_refs FROM repositories').fetchone()[0]
+
+
+def test_agent_checks_persistent_cancel_before_model_or_compression(store, monkeypatch):
+    from mendtrace.agent import Agent
+
+    class Model:
+        def chat(self, **kwargs):
+            pytest.fail('cancelled task must not call a model')
+
+    store.request_cancel('task')
+    agent = Agent(Model(), tools=[], task_store=store, task_id='task')
+    monkeypatch.setattr(agent.context, 'maybe_compress', lambda *args: pytest.fail('compression consumes model budget'))
+    assert agent.chat('continue') == 'Task cancellation requested.'
 
 
 @pytest.mark.parametrize('old', list(TRANSITIONS))

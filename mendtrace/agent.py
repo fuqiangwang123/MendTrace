@@ -35,7 +35,13 @@ class Agent:
         max_rounds: int = 50,
         permission=None,
         hooks=None,
+        task_store=None,
+        task_id=None,
     ):
+        if (task_store is None) != (task_id is None):
+            raise ValueError("task store and task ID must be supplied together")
+        self.task_store = task_store
+        self.task_id = task_id
         self.llm = llm
         self.tools = tools if tools is not None else ALL_TOOLS
         self.permission = permission
@@ -79,10 +85,14 @@ class Agent:
 
     def chat(self, user_input: str, on_token=None, on_tool=None, on_reasoning=None) -> str:
         """Process one user message. May involve multiple LLM/tool rounds."""
+        if self._task_cancelled():
+            return "Task cancellation requested."
         self.messages.append({"role": "user", "content": user_input})
         self.context.maybe_compress(self.messages, self.llm)
 
         for _ in range(self.max_rounds):
+            if self._task_cancelled():
+                return "Task cancellation requested."
             resp = self.llm.chat(
                 messages=self._full_messages(),
                 tools=self._tool_schemas(),
@@ -140,9 +150,14 @@ class Agent:
                 raise
 
             # compress if tool outputs are big
+            if self._task_cancelled():
+                return "Task cancellation requested."
             self.context.maybe_compress(self.messages, self.llm)
 
         return "(reached maximum tool-call rounds)"
+
+    def _task_cancelled(self):
+        return self.task_store is not None and bool(self.task_store.get(self.task_id)['cancel_requested'])
 
     def _pre_hooks(self, tc) -> str | None:
         """PreToolUse hooks, fired before consent. A string return blocks the
@@ -157,6 +172,8 @@ class Agent:
             self.hooks.run_post(tc.name, tc.arguments, result)
 
     def _check_consent(self, tc):
+        if self._task_cancelled():
+            return "Task cancellation requested."
         blocked = self._pre_hooks(tc)
         return blocked if blocked is not None else self._permit(tc)
 
@@ -214,6 +231,9 @@ class Agent:
             error = self._prepare_call(tc)
             if error is not None:
                 return error
+        if self._task_cancelled():
+            return self._save_result(self._error_result(tc, ToolErrorCode.CANCELLED,
+                                                       "Task cancellation requested.", ToolStatus.CANCELLED))
         try:
             arguments = self._schemas.validate(tc.name, tc.arguments).arguments
             result = self._tool_by_name[tc.name].execute_result({"tool_call_id": tc.id}, **arguments)

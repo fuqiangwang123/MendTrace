@@ -72,6 +72,18 @@ def test_fake_inspector_only_proves_protocol_without_real_backend_recovery(owned
     assert result['safe_read_retry'] is False and result['reason'] == 'existing_owner_requires_resource_inspection'
 
 
+def test_terminal_task_is_never_advised_to_resume(owned_workspace, tmp_path):
+    store, spec, handle = persisted(owned_workspace, tmp_path)
+    store.transition(spec.task_id, 0, 'cancelled')
+
+    class Inspector:
+        def inspect(self, handle, actions):
+            pytest.fail('terminal task cannot reach retry inspector')
+
+    result = RecoveryService(store, Inspector()).inspect(spec.task_id, handle)
+    assert result['reason'] == 'already_terminal' and result['safe_read_retry'] is False
+
+
 def test_explicit_database_cli_register_show_cancel_and_inspect(owned_workspace, tmp_path, capsys):
     import json
 
