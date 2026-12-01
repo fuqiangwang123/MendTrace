@@ -80,3 +80,23 @@ queue中execution_authorized=false是导入版尚未下发执行的状态，不�
   当前会话仍未提供automation_update或本地计划任务管理工具；草案不等于已配置任务，
   不能承诺额度重置自动唤醒聊天，额度重置时刻/余量及调度器重试行为均未验证。
   当前交互会话的权限不代表未来定时任务权限已验证；未改系统配置或借API Key绕过订阅额度。
+
+## 持续开发启动（2026-12-01）
+
+用户已明确要求执行此前完整自动开发指令。本轮开始下发74任务持续授权，取消常规逐项人工审批/
+代码审查和额外监督试运行；正常开发模式自行保存设计，保持原安全、依赖和技术验收。
+默认统一GPT-6.1 Sol/High，周期每6小时。平台任务是否创建单独记录，不能将Prompt当配置。
+
+开发守卫已实现，12个真实竞争/崩溃/原子写故障/owner及选择测试通过；本轮持锁运行。
+已开始F001.1，版本化ToolResult/ArtifactRef契约及35个离线目标用例通过，Ruff通过；
+仅此子任务，原工具/Agent尚未接入，不将整个F001标完成。设计/学习记录见
+[F001.1记录](docs/development/F001.1-result-contract.md)。
+完整离线回归562 passed、1 skipped、1 deselected；Ruff/compileall/pip check与工程门禁通过。
+证据.local/verification/run-3nsehelr/commands.json及pytest.xml；HTTP测试夹具stderr异常保留。
+当前Codex专门完成代码/测试质量审查，修复问题并重测；不是独立Agent审查。commit/push/CI待实际收尾。
+客户端本轮界面实际显示GPT-6.1 Sol、高；计划任务创建表单支持本地运行及显式模型/强度，尚未保存。
+CLI确认ChatGPT登录；项目配置已写，不改全局设置；只读app-server发现6项目Skills及Sol所需强度，
+权限读回仍是既有global danger-full-access，新项目权限默认是否被采用未证实。
+当前无automation_update，UIAutomation只读探测未找到可用导航，前台非本应用时未捕获无关窗口；
+真实计划任务/首次调度运行/额度后重调度仍未验证。一次性操作见
+[启动检查](docs/development/automation_startup.md)。

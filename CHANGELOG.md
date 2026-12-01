@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Start authorized unattended development with a cooperative OS writer guard, atomic checkpoints and project-scoped ChatGPT/Sol/High defaults; scheduled task creation remains separately verified.
+- Add the F001.1 versioned ToolResult/ArtifactRef contracts and offline protocol tests; existing tool execution is not yet wired to the new contracts.
+
 - Import approved supplemental requirements into the existing F001–F012 design, with one 74-subtask queue and explicit implementation gates.
 - Document the authorized Public GitHub develop backup workflow, model/effort policy, recovery protocol and inactive automation draft.
 - Add a continuous-development Skill and extend CI to develop/PRs with applicable-check selection and public-file/queue validation.

@@ -1,6 +1,6 @@
 # F001 结构化工具结果与参数校验
 
-状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F02。前置依赖：工程初始化 G0。
+状态：阶段七已确认设计；F001.1结果契约已本地实现，整体F001尚未完成。优先级：P0。旧编号：F02。前置依赖：工程初始化 G0。
 
 ## 1. 功能编号及名称
 
@@ -15,7 +15,7 @@ F001；第一个业务功能。规范工具输入、结果和错误，不新增 
 
 补充PACK-F03/F04/F08：保留流式坏JSON/EOF解析错误；注册重名和Schema错误须可解释；MCP适配不得绕参数校验。校验失败实际执行为0，未知usage不属于本功能伪造字段。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实施状态以唯一任务队列为准。
 
 ## 3. 实际工程问题
 
@@ -99,7 +99,7 @@ Agent 保留 messages 和 tool_call_id 对应；LLM 仍返回原 LLMResponse；T
 
 ## 23. 手动体验
 
-实现后从正式根激活环境，运行 `python -m pytest tests/unit/test_tool_results.py tests/unit/test_tool_validation.py -q`；脚本演示依次调用合法读取、坏类型与未命中编辑。无真实API；当前测试文件尚不存在。
+实现后从正式根激活环境，运行 `python -m pytest tests/unit/test_tool_results.py tests/unit/test_tool_validation.py -q`；脚本演示依次调用合法读取、坏类型与未命中编辑。无真实API；test_tool_results.py已存在；test_tool_validation.py由F001.2接续，当前未实现。
 
 ## 24. 可执行验收标准
 

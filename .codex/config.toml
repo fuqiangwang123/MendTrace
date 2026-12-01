@@ -1,0 +1,10 @@
+# Project defaults only; managed and per-run settings can take precedence.
+model = "gpt-6.1-sol"
+model_reasoning_effort = "high"
+forced_login_method = "chatgpt"
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = true
