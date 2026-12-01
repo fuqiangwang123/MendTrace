@@ -90,11 +90,14 @@ commit_sha只记录已存在提交，不在同一提交中伪造自引用；后�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "PENDING",
+      "status": "REVIEW_REQUIRED",
       "acceptance": "无效参数执行0次；状态由真实结果决定；JSON往返与旧文本接口通过",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
-      "evidence": [],
-      "checkpoint": null,
+      "evidence": [
+        "docs/development/F001.2-validation.md",
+        "tests/unit/test_tool_validation.py"
+      ],
+      "checkpoint": ".local/development/checkpoints/f0012-20261201.json",
       "commit_sha": null,
       "backup_status": "NOT_COMMITTED",
       "ci_status": "NOT_RUN"

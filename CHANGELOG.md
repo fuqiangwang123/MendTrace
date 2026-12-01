@@ -16,3 +16,5 @@
 - Rename package, CLI and state directories; retain chat environment aliases and add explicit argv/chat routing.
 - Add engineering workflow, technical design migration, project Skills, VS Code configuration and offline CI.
 - F001—F012 are planned, not implemented. See PROGRESS.md for actual verification and publication status.
+
+- Add an offline schema registry and JSON argument/signature validation (F001.2); Agent integration remains pending.

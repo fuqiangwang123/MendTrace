@@ -139,3 +139,7 @@ CLI确认ChatGPT登录；项目配置已写，不改全局设置；只读app-ser
 - 这是用户请求的交互恢复收尾，不是定时任务首轮执行证据；实际调度、权限继承及额度后恢复仍待验证。
   未开始F001.2；未接Agent/工具执行，SQLite、Docker隔离和真实修复评测仍按后续依赖实现。
   本轮不调用付费模型、不增装依赖、不修改workflow或main，保持许可证及上游来源。
+
+## F001.2 开发（2026-12-01）
+
+独立Schema注册/参数校验已实现，保留旧Agent和Tool.execute接口。17个新增用例通过；完整离线回归585 passed、1 skipped、1 deselected，Ruff/compileall/pip check通过。证据.local/verification/run-pkv29dx1。专门自审检查快照、参数默认值、签名和引用禁取、错误脱敏；保留HTTP夹具stderr/resource与live限制。整个F001未完成，当前等待提交备份和CI。中文源码学习见docs/development/F001.2-validation.md。
