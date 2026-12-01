@@ -31,11 +31,13 @@ def test_repository_id_uses_common_git_directory_across_linked_worktrees(tmp_pat
     assert git(source, "rev-parse", "HEAD").decode().strip() == sha
 
 
-def test_missing_commit_and_partial_clone_rejected(tmp_path):
+@pytest.mark.parametrize("key,value", [("remote.origin.partialclonefilter", "blob:none"),
+                                       ("remote.origin.promisor", "true")])
+def test_missing_commit_and_partial_clone_rejected(tmp_path, key, value):
     source, sha = repository(tmp_path)
     with pytest.raises(RepositoryError):
         inspect_repository(source, "0" * 40)
-    git(source, "config", "remote.origin.partialclonefilter", "blob:none")
+    git(source, "config", key, value)
     with pytest.raises(RepositoryError, match="partial"):
         inspect_repository(source, sha)
 

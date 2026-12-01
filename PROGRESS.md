@@ -210,3 +210,5 @@ TaskSpec、只读Git/dirty、无hardlink托管缓存及detached Worktree、完�
 Ruff/compileall/pip check/工程检查/demo、构建/Twine/分发隐私、独立wheel检查通过，39源码一致、资源测试43 passed/1 skipped。
 学习文档见[完整F002说明](docs/development/F002-task-workspace.md)。工作区仍只在develop；全功能远端CI待验，尚不标COMPLETED。
 原12功能/38依赖/74子任务、SQLite真源及后续Docker独立验证要求未变；无付费API，无定时任务平台操作。
+
+F002.2：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。fix(git): reject standalone promisor repository configuration。完整验收仍待功能门禁。

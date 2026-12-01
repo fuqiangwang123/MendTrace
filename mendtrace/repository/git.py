@@ -182,7 +182,8 @@ def inspect_repository(repo_path: Path, base_commit: str, *, ignore_dirty=False)
         raise RepositoryError("linked Git metadata")
     if (common / "objects/info/alternates").exists():
         raise RepositoryError("object alternates are not admitted")
-    if git(source, "config", "--local", "--get-regexp", ".*").lower().find(b"partialclone") >= 0:
+    configuration = git(source, "config", "--local", "--get-regexp", ".*").lower()
+    if b"partialclone" in configuration or b".promisor " in configuration:
         raise RepositoryError("partial clones are not admitted")
     # Local clones copy objects; bound this before importing any history.
     list(bounded_files(common / "objects"))
