@@ -244,3 +244,5 @@ F003基础增量：状态机/CAS、动作意图与结果、fenced lease/取消�
 F003基础最终集中验收：822 passed、2 skipped、1 deselected（244.77秒）；Ruff/compileall/pip check/工程门禁/demo通过。
 构建、Twine、分发隐私、安装wheel（45源码、资源43 passed/1 skipped）和持续开发Skill校验通过。
 学习文档docs/development/F003-state.md；完整F003仍有后端联调及Docker待测，不提前标全部验收。基础门禁待远端CI。
+
+F003基础远端验收：源码41f23fe9a6606340e8870f17b17b9d94033d0d75，[CI 46643143559](https://github.com/fuqiangwang123/MendTrace/actions/runs/46643143559)全部15项成功，远端SHA一致。F003.1—.5及foundation门禁COMPLETED；整体F003仍IN_PROGRESS，.6后端联调/Docker待补。下一项F004.1。

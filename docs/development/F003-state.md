@@ -72,3 +72,5 @@ TaskStore持久保存观测到的基线集合和Session ID关联；终态恢复�
 Ruff/compileall/pip check/demo/工程门禁通过；构建/Twine/分发隐私检查通过；安装wheel的45源码一致、资源测试43 passed/1 skipped。
 持续开发Skill官方校验通过；初次Windows默认GBK读取失败，显式UTF8复核通过，未改系统编码。
 保留HTTP测试服务stderr及anyio测试重写警告。SQLite使用真实文件/独立进程；容器测试未运行，待PENDING_DOCKER_VERIFICATION。
+
+F003基础远端验收：源码41f23fe9a6606340e8870f17b17b9d94033d0d75，[CI 46643143559](https://github.com/fuqiangwang123/MendTrace/actions/runs/46643143559)全部15项成功，远端SHA一致。F003.1—.5及foundation门禁COMPLETED；整体F003仍IN_PROGRESS，.6后端联调/Docker待补。下一项F004.1。
