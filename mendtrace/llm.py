@@ -17,11 +17,26 @@ from dataclasses import dataclass, field
 from openai import APIConnectionError, APIError, APITimeoutError, BadRequestError, OpenAI, RateLimitError
 
 
+def _json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate argument key")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(_):
+    raise ValueError("nonfinite JSON number")
+
+
 @dataclass
 class ToolCall:
     id: str
     name: str
     arguments: dict
+    parse_error: str | None = None
+    raw_arguments: str | None = None
 
 
 @dataclass
@@ -43,7 +58,7 @@ class LLMResponse:
                     "type": "function",
                     "function": {
                         "name": tc.name,
-                        "arguments": json.dumps(tc.arguments),
+                        "arguments": tc.raw_arguments if tc.raw_arguments is not None else json.dumps(tc.arguments),
                     },
                 }
                 for tc in self.tool_calls
@@ -303,11 +318,17 @@ class LLM:
         parsed: list[ToolCall] = []
         for idx in sorted(tc_map):
             raw = tc_map[idx]
+            parse_error = None
             try:
-                args = json.loads(raw["args"])
-            except (json.JSONDecodeError, KeyError):
+                args = json.loads(raw["args"], object_pairs_hook=_json_object, parse_constant=_reject_json_constant)
+                if not isinstance(args, dict):
+                    args = {}
+                    parse_error = "arguments_not_object"
+            except (ValueError, KeyError, TypeError):
                 args = {}
-            parsed.append(ToolCall(id=raw["id"], name=raw["name"], arguments=args))
+                parse_error = "invalid_json"
+            parsed.append(ToolCall(id=raw["id"], name=raw["name"], arguments=args,
+                                   parse_error=parse_error, raw_arguments=raw["args"]))
 
         with self._usage_lock:
             self.total_prompt_tokens += prompt_tok
