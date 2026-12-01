@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F001全部子任务已本地验收，完整功能CI待验；F002原型保留，待F001远端门禁后继续。定时任务由用户管理，本轮未操作。权威状态见
+当前阶段：F001全部子任务及完整功能远端验收通过；正在补齐F002。定时任务由用户管理，本轮未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -185,3 +185,7 @@ F001.5：局部测试、自审和安全检查通过；准备真实本地Commit�
 sdist/wheel、Twine、隐私内容检查通过；全功能代码/测试质量审查修复了位置参数和中断记录兼容。
 子任务实际Commit为d30b7e3、2a9222b、eb73de2，补充修复f443080；待普通Push及对应远端CI，未提前标完整功能COMPLETED。
 SQLite、Docker后端、真实模型效果不属于本功能验收，不冒称已验证；未调用付费API。
+
+F001完整功能远端验收：67caeca3fa8196b2a97664bd42d4510766eea16b，[CI 46632142473](https://github.com/fuqiangwang123/MendTrace/actions/runs/46632142473)，15/15 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。
+
+F001安装wheel独立验证：31个Python源码一致，43 passed、1 skipped；先补装隔离wheel环境缺失的既定jsonschema/referencing依赖后通过，未修改全局环境。

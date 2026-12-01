@@ -78,3 +78,5 @@ Ruff、compileall、pip check、工程门禁及离线脚本演示通过；sdist/
 首次回归发现位置参数兼容及中断记录缺name的问题，保留原断言并修复；较长验证目录触发Windows路径限制，
 改用较短的隔离验证副本后原断言通过。HTTP测试服务stderr诊断保留，不伪造完全无诊断。
 本地运行证据仅保留在被忽略的验证目录；真实远端CI及完整功能状态见任务队列与PROGRESS。
+
+远端验收：源提交`67caeca3fa8196b2a97664bd42d4510766eea16b`，[CI 46632142473](https://github.com/fuqiangwang123/MendTrace/actions/runs/46632142473)全15项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。
