@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
-更新：2026-11-30（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：正式开发前置准备；F001–F012仍未开始。权威状态见
+更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
+当前阶段：正式开发前置准备完成；收尾提交/备份状态以Git核验为准，F001–F012仍未开始。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -56,5 +56,27 @@ Actions用量API返回404并提示user scope不足，记UNVERIFIED；不扩scope
 SQLite任务真源、Docker执行、独立Verifier、领域评测、产品Skills/RepoMap/Memory尚未实现。
 真实模型、Docker、外部MCP和新增效果未验证，Mock通过不等于真实修复率。
 
-准备验收后停止。首项可申请的是F001.1/High人工监督试运行，须后续明确授权；
-模拟中断/恢复、互斥及Git收尾由用户验收后才讨论创建唯一写入型定时任务。
+后续全自动开发授权已收到：常规技术方案/代码及测试审查由Codex自行完成，不需逐项人工确认，
+不再要求额外人工监督试运行；无法自动切换推理强度时，统一GPT-6.1 Sol + High，
+调度频率已指定每6小时。当前按2026-12-01最新指令先完成准备收尾，不开始F001。
+queue中execution_authorized=false是导入版尚未下发执行的状态，不表示用户未提供后续授权；
+自动化启动阶段需要同步该状态及旧workflow/Skills中的人工门槛和Medium默认，不能按旧规则反复索要授权。
+
+## 准备阶段真实收尾
+
+- 准备提交：3688fa8508880a52e46e522d7426defd66cfae0b，
+  docs(workflow): import approved development requirements，28文件，已普通push origin/develop；
+  远端SHA查询一致。main保持c5d11272d52db149e0d57300d5fbb33ad33c9fd6。
+- 同期已有流程提交b1655cbc2a6b50b87030ec68087ce6542d04d3e9记录基线CI成功，
+  本轮保留其历史/结论，未改写；该提交不是本轮创建。
+- 准备提交的[CI 46447328976](https://github.com/fuqiangwang123/MendTrace/actions/runs/46447328976)
+  已真实completed/success，15/15任务成功（scope、lint、package及三OS×四Python），无失败。
+  package实际完成本轮wheel安装验证；不将本地历史wheel结果冒充本轮。
+- 本收尾仅补PROGRESS，后续文档提交的CI应按实际分流只做工程门禁；其SHA由Git查询，
+  不在同一提交内伪造自引用。代码全矩阵验收以上述3688fa8为证据。
+- 本轮准备完成，不等于业务功能完成或学习掌握。后续自动化开发授权已收到，本轮只收尾。
+  锁/恢复目前是协议与模板，尚无运行验证；自动化平台任务没有创建或启用。
+- 2026-12-01恢复时重新核验远端develop/main与上述SHA一致，准备CI最终15/15成功。
+  当前会话仍未提供automation_update或本地计划任务管理工具；草案不等于已配置任务，
+  不能承诺额度重置自动唤醒聊天，额度重置时刻/余量及调度器重试行为均未验证。
+  当前交互会话的权限不代表未来定时任务权限已验证；未改系统配置或借API Key绕过订阅额度。
