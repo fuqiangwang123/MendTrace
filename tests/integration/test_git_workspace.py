@@ -215,3 +215,19 @@ def test_managed_area_cannot_be_inside_source_and_task_id_cannot_be_reused(repo,
     with pytest.raises(FileExistsError):
         workspace(repo, tmp_path)
     assert handle.checkout.exists()
+
+
+def test_text_patch_remains_applicable_when_target_attributes_mark_text_as_binary(repo, tmp_path):
+    source, _, _ = repo
+    (source / ".gitattributes").write_bytes(b"*.py -diff\n")
+    base = commit(source, "binary display attribute")
+    handle = workspace(repo, tmp_path, base=base)
+    (handle.checkout / "src/a.py").write_bytes(b"answer = 99\n")
+    artifact = build_patch(handle)
+    assert b"Binary files" not in artifact.path.read_bytes()
+    verification = tmp_path / "verify"
+    git(None, "clone", "--no-hardlinks", str(handle.cache), str(verification))
+    git(verification, "checkout", "--detach", base)
+    git(verification, "apply", "--check", "--index", str(artifact.path))
+    git(verification, "apply", "--index", str(artifact.path))
+    assert (verification / "src/a.py").read_bytes() == b"answer = 99\n"

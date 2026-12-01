@@ -210,7 +210,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
-        "docs/development/F001-F002-batch.md"
+        "docs/development/F001-F002-batch.md",
+        "docs/development/F002-task-workspace.md"
       ],
       "checkpoint": ".local/development/checkpoints/finish-f001-f002-20261201.json",
       "commit_sha": "f4fdd5b6c4d51743831944685318b44e5ab552fc",
@@ -235,7 +236,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
-        "docs/development/F001-F002-batch.md"
+        "docs/development/F001-F002-batch.md",
+        "docs/development/F002-task-workspace.md"
       ],
       "checkpoint": ".local/development/checkpoints/finish-f001-f002-20261201.json",
       "commit_sha": "f32d3f5674aacde299831882830a807db5ce6d11",
@@ -260,7 +262,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
-        "docs/development/F001-F002-batch.md"
+        "docs/development/F001-F002-batch.md",
+        "docs/development/F002-task-workspace.md"
       ],
       "checkpoint": ".local/development/checkpoints/finish-f001-f002-20261201.json",
       "commit_sha": "65ac01e4f609a541cdaafd6ee86cc85529f7c0cc",
@@ -285,7 +288,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
-        "docs/development/F001-F002-batch.md"
+        "docs/development/F001-F002-batch.md",
+        "docs/development/F002-task-workspace.md"
       ],
       "checkpoint": ".local/development/checkpoints/finish-f001-f002-20261201.json",
       "commit_sha": "9d32d3fcc5de79568c9b0c2db4a191f64cd6450e",
@@ -306,15 +310,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "固定完整SHA；源dirty字节不变；patch可应用；越界/非法布局拒绝",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
-        "docs/development/F001-F002-batch.md"
+        "docs/development/F001-F002-batch.md",
+        "docs/development/F002-task-workspace.md"
       ],
       "checkpoint": ".local/development/checkpoints/finish-f001-f002-20261201.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "0d17d047c7c72dc7764e22ed9e17e388aeb8cf0a",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {
@@ -1842,10 +1847,12 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "ci_status": "SUCCESS"
     },
     "F002": {
-      "status": "PENDING",
-      "evidence": [],
+      "status": "REVIEW_REQUIRED",
+      "evidence": [
+        "docs/development/F002-task-workspace.md"
+      ],
       "commit_sha": null,
-      "backup_status": "NOT_PUSHED",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     "F003": {

@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F001全部子任务及完整功能远端验收通过；正在补齐F002。定时任务由用户管理，本轮未操作。权威状态见
+当前阶段：F001完整功能远端验收通过；F002五个子任务本地完成，集中验收通过，等待远端CI。定时任务由用户管理，本轮未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -201,3 +201,12 @@ F002.3：局部测试、自审和安全检查通过；准备真实本地Commit�
 F002.4：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(patch): guard multi-file edits and export complete candidate diffs。完整验收仍待功能门禁。
 
 F002.5：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(task): expose offline workspace lifecycle and safe cleanup。完整验收仍待功能门禁。
+
+## F002集中验收（2026-12-01）
+
+TaskSpec、只读Git/dirty、无hardlink托管缓存及detached Worktree、完整patch和guarded编辑/撤销、归属保留/安全清理、离线task CLI已实现。
+实际子任务Commit：F002.1 f4fdd5b，F002.2 f32d3f5，F002.3 65ac01e，F002.4 9d32d3f，F002.5 0d17d04。
+局部测试及专门审查修复后，全量694 passed、2 skipped、1 deselected（216.95秒）；新增属性场景另1 passed。
+Ruff/compileall/pip check/工程检查/demo、构建/Twine/分发隐私、独立wheel检查通过，39源码一致、资源测试43 passed/1 skipped。
+学习文档见[完整F002说明](docs/development/F002-task-workspace.md)。工作区仍只在develop；全功能远端CI待验，尚不标COMPLETED。
+原12功能/38依赖/74子任务、SQLite真源及后续Docker独立验证要求未变；无付费API，无定时任务平台操作。

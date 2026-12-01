@@ -1,6 +1,6 @@
 # F002 任务契约、Git基线与独立Worktree
 
-状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F01。前置依赖：F001。
+状态：F002.1—F002.5已实现并通过局部验收，完整功能集中回归及远端CI待验。优先级：P0。旧编号：F01。前置依赖：F001。
 
 ## 1. 功能编号及名称
 
@@ -15,7 +15,7 @@ F002。把自由文本编码请求规范为有版本、有范围、有归属的�
 
 补充PACK-F05：预期旧内容/hash、多文件全部前置条件预检、CRLF/混合EOL与二进制拒绝、并发用户编辑冲突、完整patch与diff预览。撤销仅限已证明归属且当前hash吻合的文件；不承诺跨文件原子性。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实施与验收状态以唯一任务队列为准。
 
 ## 3. 实际工程问题
 
@@ -47,15 +47,15 @@ Git CLI argv+标准库subprocess；替代GitPython或整目录复制。选择托
 
 ## 10. 新增文件
 
-未来 `../../mendtrace/tasks/spec.py`；同工程 repository/git.py、workspace.py、patch.py；tests/unit/test_task_spec.py、tests/integration/test_git_workspace.py。
+现有 `../../mendtrace/tasks/spec.py`；同工程repository/git.py、workspace.py、patch.py、editing.py；tests/unit与tests/integration中对应测试，详见../development/F002-task-workspace.md。
 
 ## 11. 修改原有文件
 
-未来mendtrace/repair_cli.py增加task validate/create；原cli只作chat委托，不让全局chdir成为任务身份真源。未来测试夹具新增临时Git仓库；原参考源码不改。
+mendtrace/repair_cli.py提供离线task入口；原cli保留chat并路由task，不让全局chdir成为任务身份真源。测试使用独立临时Git仓库；原参考源码不改。
 
 ## 12. 核心类、函数及接口
 
-load_task_spec(path)->TaskSpec；inspect_repository(repo_path,base_commit)->RepositorySnapshot；prepare_workspace(snapshot,task_id)->WorkspaceHandle；build_patch(workspace,allowed_paths)->PatchArtifact；cleanup_workspace(handle,keep_artifacts=True)。
+load_task_spec(path)->TaskSpec；inspect_repository(repo_path,base_commit)->RepositorySnapshot；prepare_workspace(snapshot,task,manager_root,profiles=trusted_catalog)->WorkspaceHandle；build_patch(workspace,allowed_paths)->PatchArtifact；cleanup_workspace(handle,keep_artifacts=True)。
 
 ## 13. 主要数据结构
 
@@ -99,7 +99,7 @@ TaskSpec缺项/路径规范/Commit解析；dirty策略；patch包含新增文件
 
 ## 23. 手动体验
 
-实现后 `mendtrace task validate --spec <任务文件>`，再 `mendtrace task create --spec <任务文件> --repo <临时仓库>`；查看完整SHA/dirty说明；导出patch比对。命令目前未实现。
+实现后 `mendtrace task validate --spec <任务文件>`，再 `mendtrace task create --spec <任务文件> --repo <临时仓库> --profiles <可信Profile目录文件>`；查看完整SHA/dirty说明；导出patch比对。命令已实现；完整说明、边界与测试入口见../development/F002-task-workspace.md。
 
 ## 24. 可执行验收标准
 

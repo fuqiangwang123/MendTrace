@@ -51,7 +51,8 @@ flowchart LR
 3. [repository/workspace.py](../../mendtrace/repository/workspace.py)：prepare_workspace再次核验Snapshot，
    在源仓库之外独占预留task_id，clone --bare --no-hardlinks，再建detached --no-checkout Worktree。
    read-tree只建索引；逐个cat-file读取固定blob并直接写字节，不经过checkout/smudge过滤器。
-   owner记录输入、Snapshot、可信ID目录hash、缓存清单和生命周期；verify_handle每次使用前检查归属和完整性。
+   owner记录输入、Snapshot、可信ID目录hash、缓存清单和资源生命周期；它不替代F003的SQLite任务状态真源。
+   verify_handle每次使用前检查归属和完整性。
 4. [repository/editing.py](../../mendtrace/repository/editing.py)：apply_changes先预检整个批次的范围/hash/旧文本唯一匹配，
    再创建备份和journal。每次写前重新检查，atomic_write在同目录暂存、fsync、replace；保留原POSIX权限和CRLF。
    revert_changes只处理已证明写入、当前hash及权限仍吻合的文件，不使用reset --hard或覆盖用户后续编辑。
@@ -152,3 +153,22 @@ validate未提供--profiles只验契约并输出profiles_resolved=false；create
 
 练习：运行集成测试观察patch中新增和删除文件；在临时任务候选写入“user draft”，确认cleanup拒绝。
 再为两个文件构造一个错误预期hash，观察整个预检阶段零写入。不要在原学习参考仓库做可写演示。
+
+## 正式验收条目与证据
+
+| 标准 | 实际验证 |
+| --- | --- |
+| F002-A1 固定SHA/hash及独立副本 | test_task_spec、test_two_commits_and_workspaces_are_independent_and_no_hardlinks及真实common-dir身份测试 |
+| F002-A2 源dirty保留 | 源HEAD/索引原始字节/tracked草稿/untracked笔记前后相等，默认拒绝及明确ignore-dirty测试 |
+| F002-A3 完整允许范围patch | 真实git apply --check --index及apply后字节一致，新增/删除/CRLF/属性显示场景，越界/二进制/坏布局负例 |
+| F002-A4 安全Git及清理 | Git argv审查、Hook/filter canary零执行、owner/cache/frozen输入篡改、清理前检、ignored文件及失败状态测试 |
+
+## 集中验收记录（2026-12-01）
+
+Windows Python3.11，scripts/verify.py --demo：694 passed、2 skipped（POSIX可执行位、resource）、1 deselected（live）。
+补充的.gitattributes文本补丁实际apply测试单独1 passed，未修改实现。完整命令/JUnit保存在本地忽略目录。
+Ruff、compileall、pip check、工程门禁及离线demo通过；sdist/wheel、Twine及分发隐私检查通过。
+独立wheel环境39个Python源码逐字节一致，旧入口及新task validate/--help通过；资源测试43 passed、1 skipped，
+保留anyio已导入重写警告及原HTTP测试服务stderr诊断。没有删测试、降断言或停用工作流。
+代码/测试质量审查覆盖需求、异常、并发、资源释放、路径/命令风险、敏感输出和旧接口兼容；修复见上文真实问题。
+完整远端门禁待普通Push后核验，未提前记COMPLETED；Docker、SQLite和真实Agent Evaluation后续按原依赖实现。
