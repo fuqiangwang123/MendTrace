@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F001完整功能远端验收通过；F002五个子任务本地完成，集中验收通过，等待远端CI。定时任务由用户管理，本轮未操作。权威状态见
+当前阶段：F001、F002全部子任务及完整功能门禁均COMPLETED；下一项F003.1，本轮未开始。定时任务由用户管理，本轮未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -216,3 +216,9 @@ F002.2：局部测试、自审和安全检查通过；准备真实本地Commit�
 F002最终补充：c235e012c8a0b025165e57aaa2ab773120b62c80拒绝独立promisor配置，相关34 passed。
 最终全量696 passed、2 skipped、1 deselected（205.87秒），验证证据.local/verification/run-xtyzs97w；最新wheel及旧/新CLI通过。
 上一源码184f4e8的CI46635978441成功；最后补丁仍需随最新Push核验CI，不冒用旧CI完成当前源码验收。
+
+F002完整功能远端验收：eb11459e124a807d7679d7390438184cb91dd895，[CI 46637153766](https://github.com/fuqiangwang123/MendTrace/actions/runs/46637153766)，15/15 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。
+
+本轮收尾：F001/F002共10个正式子任务均COMPLETED，最新F002源码eb11459e124a807d7679d7390438184cb91dd895的CI46637153766全部15项成功。
+最终本地696 passed、2 skipped、1 deselected；学习文档和规范/依赖保持一致。后续从F003.1的SQLite任务状态基础继续，本轮无F003开发。
+定时任务配置未读取或修改；未购买额度、充值或调用额外付费模型API；main未合并。

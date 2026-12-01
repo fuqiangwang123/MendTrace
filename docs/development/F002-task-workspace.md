@@ -171,9 +171,11 @@ Ruff、compileall、pip check、工程门禁及离线demo通过；sdist/wheel、
 独立wheel环境39个Python源码逐字节一致，旧入口及新task validate/--help通过；资源测试43 passed、1 skipped，
 保留anyio已导入重写警告及原HTTP测试服务stderr诊断。没有删测试、降断言或停用工作流。
 代码/测试质量审查覆盖需求、异常、并发、资源释放、路径/命令风险、敏感输出和旧接口兼容；修复见上文真实问题。
-完整远端门禁待普通Push后核验，未提前记COMPLETED；Docker、SQLite和真实Agent Evaluation后续按原依赖实现。
+此前集中验收记录的远端门禁待核验，当前最新成功回执见下文；Docker、SQLite和真实Agent Evaluation后续按原依赖实现。
 
 最终源码追加验收：补上仅带remote.*.promisor标记的部分克隆拒绝，相关34项通过；
 再次完整运行scripts/verify.py --demo：696 passed、2 skipped、1 deselected（205.87秒），所有工程/静态/依赖/离线演示检查通过。
 重新构建并验证最新wheel，39源码一致及离线task入口通过，资源测试43 passed、1 skipped。
 最终本地证据在忽略的验证目录，最新远端结果见下方回执。
+
+远端验收：源提交`eb11459e124a807d7679d7390438184cb91dd895`，[CI 46637153766](https://github.com/fuqiangwang123/MendTrace/actions/runs/46637153766)全15项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。
