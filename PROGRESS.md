@@ -189,3 +189,5 @@ SQLite、Docker后端、真实模型效果不属于本功能验收，不冒称�
 F001完整功能远端验收：67caeca3fa8196b2a97664bd42d4510766eea16b，[CI 46632142473](https://github.com/fuqiangwang123/MendTrace/actions/runs/46632142473)，15/15 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。
 
 F001安装wheel独立验证：31个Python源码一致，43 passed、1 skipped；先补装隔离wheel环境缺失的既定jsonschema/referencing依赖后通过，未修改全局环境。
+
+F002.1：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(task): freeze versioned inputs and trusted profile references。完整验收仍待功能门禁。
