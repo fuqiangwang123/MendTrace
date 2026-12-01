@@ -1,0 +1,47 @@
+"""Immutable ordered migrations. Append versions rather than editing released SQL."""
+import hashlib
+
+TASK_STATES = ('created', 'preparing', 'ready', 'running', 'verifying', 'verified', 'blocked', 'failed', 'stopped', 'cancelled')
+ACTION_STATES = ('planned', 'running', 'succeeded', 'failed', 'denied', 'timed_out', 'cancelled', 'unknown')
+
+BASE_SCHEMA = (
+    """CREATE TABLE repositories (
+        id TEXT PRIMARY KEY, source_identity TEXT NOT NULL, baseline_refs TEXT NOT NULL)""",
+    f"""CREATE TABLE tasks (
+        id TEXT PRIMARY KEY, repository_id TEXT NOT NULL REFERENCES repositories(id),
+        current_version INTEGER NOT NULL CHECK(current_version > 0),
+        row_version INTEGER NOT NULL DEFAULT 0 CHECK(row_version >= 0),
+        state TEXT NOT NULL CHECK(state IN {TASK_STATES}), stop_reason TEXT,
+        cancel_requested INTEGER NOT NULL DEFAULT 0 CHECK(cancel_requested IN (0,1)),
+        created_at REAL NOT NULL, updated_at REAL NOT NULL,
+        FOREIGN KEY(id,current_version) REFERENCES task_versions(task_id,version) DEFERRABLE INITIALLY DEFERRED)""",
+    """CREATE TABLE task_versions (
+        task_id TEXT NOT NULL REFERENCES tasks(id), version INTEGER NOT NULL CHECK(version > 0),
+        spec_json TEXT NOT NULL, spec_hash TEXT NOT NULL CHECK(length(spec_hash)=64),
+        PRIMARY KEY(task_id,version))""",
+    f"""CREATE TABLE actions (
+        id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), tool_call_id TEXT NOT NULL,
+        ordinal INTEGER NOT NULL CHECK(ordinal >= 0), state TEXT NOT NULL CHECK(state IN {ACTION_STATES}),
+        args_hash TEXT NOT NULL, before_hash TEXT, after_hash TEXT, result_json TEXT,
+        created_at REAL NOT NULL, updated_at REAL NOT NULL,
+        UNIQUE(task_id,tool_call_id), UNIQUE(task_id,ordinal))""",
+    """CREATE TABLE execution_leases (
+        task_id TEXT PRIMARY KEY REFERENCES tasks(id), owner TEXT NOT NULL,
+        generation INTEGER NOT NULL CHECK(generation > 0), heartbeat REAL NOT NULL, expires_at REAL NOT NULL,
+        CHECK(expires_at >= heartbeat))""",
+    """CREATE TABLE approval_requests (
+        id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), operation_hash TEXT NOT NULL,
+        policy_version TEXT NOT NULL, scope TEXT NOT NULL,
+        state TEXT NOT NULL CHECK(state IN ('pending','approved','denied','expired','cancelled')))""",
+    """CREATE TABLE approval_decisions (
+        request_id TEXT PRIMARY KEY REFERENCES approval_requests(id),
+        decision TEXT NOT NULL CHECK(decision IN ('approved','denied')), scope TEXT NOT NULL, confirmed_at REAL NOT NULL)""",
+    """CREATE TABLE session_links (
+        task_id TEXT NOT NULL REFERENCES tasks(id), session_id TEXT NOT NULL,
+        PRIMARY KEY(task_id,session_id))""",
+)
+MIGRATIONS = ((1, BASE_SCHEMA),)
+
+
+def checksum(statements):
+    return hashlib.sha256("\n".join(statements).encode("utf-8")).hexdigest()
