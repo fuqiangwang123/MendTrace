@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：正式开发前置准备完成；收尾提交/备份状态以Git核验为准，F001–F012仍未开始。权威状态见
+当前阶段：持续开发已授权并启动F001.1；原生6小时计划已配置，首次实际调度尚待验证。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -100,3 +100,20 @@ CLI确认ChatGPT登录；项目配置已写，不改全局设置；只读app-ser
 当前无automation_update，UIAutomation只读探测未找到可用导航，前台非本应用时未捕获无关窗口；
 真实计划任务/首次调度运行/额度后重调度仍未验证。一次性操作见
 [启动检查](docs/development/automation_startup.md)。
+
+## 启动提交、远端CI与原生计划保存
+
+- df60588c0cb6726d5b5d64b0f92fc0aff1e92f07已普通push develop并核对远端一致，main未变。
+  21文件含契约/守卫/测试/学习文档/授权工作流；130公开候选及新增提交Gitleaks无命中。
+- CI46576140054暴露清理末尾空行后物理源码行数记录过期；实际契约/守卫断言无失败，
+  不将该CI当通过。重新生成code_metrics.md为3898物理行，对应test_core断言本地1 passed。
+  增加源码清单文档进入完整CI触发范围，修复提交后再查全矩阵，不删测试或降低断言。
+- 原生定时任务已真实保存并启用，名称“MendTrace持续开发”，每6小时，界面显示下次18:30，
+  高级配置已核验本机运行、GPT-6.1 Sol、高、每轮新聊天关闭。没有系统调度器或私写客户端配置。
+  创建聊天只确认计划已保存；尚非首轮代码执行，真实cwd/权限/额度后恢复仍待核验。
+  UI未暴露内部ID，不伪造；本地证据.local/development/schedule_state.json。
+
+- 进一步负向检查发现旧工程门禁只要求证据/提交，未约束COMPLETED时的CI/备份/依赖。
+  已补严格检查及6个真实策略用例，禁止CI_FAILED/待Push/短SHA/空证据/未完成依赖标完成。
+  修复后完整本地回归568 passed、1 skipped、1 deselected，Ruff/compileall/pip check/工程门禁通过；
+  证据.local/verification/run-tuozvlrn；HTTP夹具stderr异常保留，resource/live限制不变。

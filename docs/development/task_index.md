@@ -63,10 +63,10 @@ commit_sha只记录已存在提交，不在同一提交中伪造自引用；后�
         "tests/unit/test_tool_results.py"
       ],
       "checkpoint": ".local/development/checkpoints/launch-20261201.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
-      "ci_status": "NOT_RUN",
-      "stop_reason": "本地562测试与代码/测试质量审查通过，等待真实提交、备份及远端CI验收"
+      "commit_sha": "df60588c0cb6726d5b5d64b0f92fc0aff1e92f07",
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "FAILED",
+      "stop_reason": "首轮CI源码物理行数记录过期；已重算，本地对应测试通过，等待修复提交完整CI"
     },
     {
       "id": "F001.2",
@@ -1786,7 +1786,7 @@ commit_sha只记录已存在提交，不在同一提交中伪造自引用；后�
     "frequency_hours": 6,
     "parallel_writers": 1,
     "manual_pilot_required": false,
-    "schedule_configured": false
+    "schedule_configured": true
   }
 }
 ```

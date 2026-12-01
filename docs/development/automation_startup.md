@@ -12,22 +12,29 @@
 - scripts/development_guard.py与test_development_guard覆盖真实多进程竞争、持有者崩溃、
   原子checkpoint失败保全、owner检查与任务选择；不是产品SQLite任务恢复实现。
 - 登录状态通过codex login status确认ChatGPT；动态任务强度未知时统一High，不频繁等待人工升级。
-- 尚无真实计划任务ID，当前工具无automation_update；平台调度/权限/额度后重调度不能写“已通过”。
+- 原生Scheduled界面已实际创建并保存唯一“MendTrace持续开发”，显示已开启、每6小时、下次今天18:30。
+  高级配置读回在此电脑运行、GPT-6.1 Sol、高、重要更新、每轮新聊天关闭；没有修改系统/全局设置。
+  界面未暴露内部任务ID，按唯一名称和真实保存状态定位，不伪造ID。
+- 创建后的聊天仅确认计划已保存，不是项目开发首轮；首次实际调度的cwd/命令/写入/测试/Git权限仍待验证。
+  该聊天底部显示完全访问，只是UI配置证据。额度后重新调度能力尚未实测。
 
-## 如需用户一次性操作
+## 后续核验与维护入口
 
 在本机桌面客户端的Scheduled/计划任务入口，检查并复用同名已有任务，避免重复创建。
-名称MendTrace持续开发；项目选择本机正式MendTrace；工作区选择本地持久项目而非每次新建Worktree；
+名称MendTrace持续开发；本版界面没有单独项目目录选择，Prompt明确固定已保存的本机项目绝对路径并要求访问失败即停止；
 分支develop；频率每6小时；模型GPT-6.1 Sol；推理High；使用ChatGPT登录。
 权限采用受支持的项目配置/自动审批，保留系统安全机制；不要为方便关闭所有安全检查，
 若项目配置尚不受信任，在客户端信任这个已审阅项目即可，不扩大到无关私人目录。
 粘贴下节Prompt并保存，再用Run now验证真实任务ID、目录/权限/模型和首轮结果。
-如果界面不能选本地目录、模型或权限，保存阻塞信息，不能改用网页云任务假装能访问本机项目。
+本地运行开关已启用；目录通过首轮实际命令核验，未验证前不宣称已访问成功。不能改用网页云任务冒充本机执行。
 无需重新批准常规设计/代码审查；此步骤只解决当前工具缺失的实际客户端配置。
 
-## 保存到计划任务的Prompt（不是已创建的配置）
+## 通用任务Prompt与已保存版本
 
-使用当前已选MendTrace本地持久工作区，在develop上执行$continuous-development。
+已保存版本在开头明确将cwd设为已保存的本机项目绝对路径，核验项目/分支/远端；
+本机界面配置与首次运行证据保存在忽略的.local/development/schedule_state.json。以下为等效维护模板。
+
+使用上述MendTrace本地持久工作区，在develop上执行$continuous-development。
 首先读取AGENTS.md、PLANS.md、PROGRESS.md、docs/development/task_index.md与workflow.md；
 检查Git status/diff/log/HEAD、远端、用户改动和本轮锁。用scripts/development_guard.py持锁，
 优先恢复已授权IN_PROGRESS/待备份或CI任务，否则选择依赖全部验收的最高优先级PENDING子任务。

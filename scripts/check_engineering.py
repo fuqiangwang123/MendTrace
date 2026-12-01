@@ -5,6 +5,20 @@ import subprocess
 from pathlib import Path
 
 
+def completion_errors(task: dict, by_id: dict) -> list[str]:
+    """Validate recorded release gates; actual CI/remote evidence is checked by the workflow."""
+    if task["status"] != "COMPLETED":
+        return []
+    errors = []
+    if not task["evidence"] or not re.fullmatch(r"[0-9a-f]{40}", task.get("commit_sha") or ""):
+        errors.append("completed task lacks evidence/full commit SHA")
+    if task.get("ci_status") != "SUCCESS" or task.get("backup_status") != "PUSH_VERIFIED":
+        errors.append("completed task lacks successful CI/verified backup")
+    if any(by_id.get(dependency, {}).get("status") != "COMPLETED" for dependency in task["depends_on"]):
+        errors.append("completed task has unfinished dependency")
+    return [f"{message} {task['id']}" for message in errors]
+
+
 def main():
     root = Path(__file__).resolve().parent.parent
     problems = []
@@ -111,8 +125,7 @@ def main():
             specification = (root / task["spec"]).resolve()
             if not specification.is_relative_to(root / "docs/specs") or not specification.is_file():
                 problems.append(f"invalid task specification {task['id']}")
-            if task["status"] == "COMPLETED" and (not task["evidence"] or not task["commit_sha"]):
-                problems.append(f"completed task lacks real evidence/commit {task['id']}")
+            problems.extend(completion_errors(task, by_id))
 
     # A filename guard complements local Gitleaks; this is not a content scan.
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split("\0")

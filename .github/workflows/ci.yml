@@ -46,7 +46,7 @@ jobs:
           paths = subprocess.check_output(command, text=True).splitlines()
           prefixes = ("mendtrace/", "tests/", "scripts/", "examples/", "requirements/", ".github/", ".agents/", ".codex/")
           rules = {"AGENTS.md", "PLANS.md", "CONTRIBUTING.md", "pyproject.toml", ".gitignore",
-                   "docs/development/workflow.md",
+                   "docs/development/workflow.md", "docs/development/code_metrics.md",
                    "docs/development/feature_dependencies.md"}
           runtime = any(path.startswith(prefixes) or path in rules for path in paths)
           queue_path = "docs/development/task_index.md"
