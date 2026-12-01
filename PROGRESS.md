@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F001、F002全部子任务及完整功能门禁均COMPLETED；F003.1迁移基础已实现并完成局部验证，基础整体及F004/F005仍待后续实现。定时任务由用户管理，本轮未操作。权威状态见
+当前阶段：F001、F002全部子任务及完整功能门禁均COMPLETED；F003.1—.5基础已实现并完成局部验证，基础集中验收中；F004/F005尚未开始。定时任务由用户管理，本轮未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -240,3 +240,7 @@ Windows未安装Docker Desktop，真实Linux容器验证暂未执行。F003.6及
 
 F003基础增量：状态机/CAS、动作意图与结果、fenced lease/取消、只读恢复检查协议和SQLite CLI已实现；局部126 passed，Ruff通过。
 含完整状态矩阵、进程竞争、重开SQLite及真实Worktree；专门自审补上未确认动作阻止继续执行。基础整体集中回归/CI仍待验，F003.6仍待Docker及后端联调。
+
+F003基础最终集中验收：822 passed、2 skipped、1 deselected（244.77秒）；Ruff/compileall/pip check/工程门禁/demo通过。
+构建、Twine、分发隐私、安装wheel（45源码、资源43 passed/1 skipped）和持续开发Skill校验通过。
+学习文档docs/development/F003-state.md；完整F003仍有后端联调及Docker待测，不提前标全部验收。基础门禁待远端CI。

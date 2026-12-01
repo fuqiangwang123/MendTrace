@@ -362,15 +362,15 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F003-state.md"
       ],
       "checkpoint": ".local/development/checkpoints/f003-f005-batch-20261201.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "59f33baf260ea4a710f8c78e8e5dcccc30fe0b33",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {
@@ -387,15 +387,15 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F003-state.md"
       ],
       "checkpoint": ".local/development/checkpoints/f003-f005-batch-20261201.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "da4bf6f85cc472781846df55a61d40449fd11b69",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {
@@ -412,15 +412,15 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F003-state.md"
       ],
       "checkpoint": ".local/development/checkpoints/f003-f005-batch-20261201.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "59f33baf260ea4a710f8c78e8e5dcccc30fe0b33",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {
@@ -437,15 +437,15 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F003-state.md"
       ],
       "checkpoint": ".local/development/checkpoints/f003-f005-batch-20261201.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "59f33baf260ea4a710f8c78e8e5dcccc30fe0b33",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {

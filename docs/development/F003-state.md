@@ -62,3 +62,13 @@ Python知识：frozen dataclass承载token，contextmanager保证回滚/关闭�
 实际自审补上unknown动作阻止继续执行的限制，保持原Session/Undo行为；未来事件事务由F005增加，当前不宣称审计已实现。
 面试：租约过期能否抢占？不能，外部动作未必终止。为何动作提交幂等还要拒绝重复调用？幂等记账不等于外部写入可重放。
 练习：创建临时任务并取消，重开数据库查看取消标记；构造旧row_version确认状态不变。
+
+审查补充：Agent可显式绑定task_store/task_id，在模型、压缩和工具入口检查持久取消；默认chat保持兼容。
+TaskStore持久保存观测到的基线集合和Session ID关联；终态恢复建议明确拒绝。
+首轮全量820 passed、2 skipped、1 deselected（227.27秒）；构建/Twine/分发及安装wheel检查通过，45源码一致。
+上述补充针对性185 passed，静态检查修复后通过；最终全量正在执行，不冒用首轮结果。
+
+最终基础集中验收：822 passed、2 skipped（Windows平台）、1 deselected（付费live），244.77秒。
+Ruff/compileall/pip check/demo/工程门禁通过；构建/Twine/分发隐私检查通过；安装wheel的45源码一致、资源测试43 passed/1 skipped。
+持续开发Skill官方校验通过；初次Windows默认GBK读取失败，显式UTF8复核通过，未改系统编码。
+保留HTTP测试服务stderr及anyio测试重写警告。SQLite使用真实文件/独立进程；容器测试未运行，待PENDING_DOCKER_VERIFICATION。
