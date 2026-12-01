@@ -70,3 +70,11 @@ Docker、SQLite任务持久化和真实模型效果不是F001验收项，尚不�
 
 练习：构造正文含Error的临时文件，分别调用旧文本接口和结构化接口，比较summary相同而status有独立事实；
 然后传负offset并用spy确认实际读取次数为0。
+
+## 集中验收记录（2026-12-01）
+
+F001独立提交快照运行scripts/verify.py --demo：627 passed、1 skipped（Windows无resource）、1 deselected（live）。
+Ruff、compileall、pip check、工程门禁及离线脚本演示通过；sdist/wheel构建、Twine、分发隐私检查通过。
+首次回归发现位置参数兼容及中断记录缺name的问题，保留原断言并修复；较长验证目录触发Windows路径限制，
+改用较短的隔离验证副本后原断言通过。HTTP测试服务stderr诊断保留，不伪造完全无诊断。
+本地运行证据仅保留在被忽略的验证目录；真实远端CI及完整功能状态见任务队列与PROGRESS。

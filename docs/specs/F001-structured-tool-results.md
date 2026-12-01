@@ -1,6 +1,6 @@
 # F001 结构化工具结果与参数校验
 
-状态：阶段七已确认设计；F001.1结果契约、F001.2独立Schema校验已验收；尚未接入旧Agent，整体F001未完成。优先级：P0。旧编号：F02。前置依赖：工程初始化 G0。
+状态：F001.1—F001.5均已实现并通过本地集中验收；完整功能远端CI待验，权威状态见任务队列。优先级：P0。旧编号：F02。前置依赖：工程初始化 G0。
 
 ## 1. 功能编号及名称
 
@@ -47,7 +47,7 @@ dataclass+Enum+jsonschema Draft202012Validator；替代为全面 Pydantic 模型
 
 ## 10. 新增文件
 
-未来 `../../mendtrace/runtime/contracts.py`、`validation.py`、`rendering.py`；对应 tests/unit/test_tool_results.py、test_tool_validation.py 归正式项目测试根。本阶段仅此规格文件。
+未来 `../../mendtrace/runtime/contracts.py`、`validation.py`、`rendering.py`；对应 tests/unit/test_tool_results.py、test_tool_validation.py 归正式项目测试根。实现及学习说明见../development/F001-tool-results.md。
 
 ## 11. 修改原有文件
 
@@ -99,7 +99,7 @@ Agent 保留 messages 和 tool_call_id 对应；LLM 仍返回原 LLMResponse；T
 
 ## 23. 手动体验
 
-实现后从正式根激活环境，运行 `python -m pytest tests/unit/test_tool_results.py tests/unit/test_tool_validation.py -q`；脚本演示依次调用合法读取、坏类型与未命中编辑。无真实API；test_tool_results.py及test_tool_validation.py均已存在并通过；统一Agent接入仍待F001.5。
+实现后从正式根激活环境，运行 `python -m pytest tests/unit/test_tool_results.py tests/unit/test_tool_validation.py -q`；脚本演示依次调用合法读取、坏类型与未命中编辑。无真实API；test_tool_results.py及test_tool_validation.py均已存在并通过；统一Agent接入已实现，覆盖坏参数、单/多调用及旧接口回归。
 
 ## 24. 可执行验收标准
 

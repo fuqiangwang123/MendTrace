@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F001.1和F001.2子任务已验收，整体F001尚未完成；原生6小时计划已配置，首次实际调度尚待验证。权威状态见
+当前阶段：F001全部子任务已本地验收，完整功能CI待验；F002原型保留，待F001远端门禁后继续。定时任务由用户管理，本轮未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -178,3 +178,10 @@ F001.4：局部测试、自审和安全检查通过；准备真实本地Commit�
 F001.5：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。feat(agent): validate and correlate structured tool results。完整验收仍待功能门禁。
 
 F001.5：局部测试、自审和安全检查通过；准备真实本地Commit，不Push。fix(tools): preserve positional calls and interrupted history。完整验收仍待功能门禁。
+
+## F001集中验收（2026-12-01）
+
+627 passed、1 skipped、1 deselected；Ruff/compileall/pip check/工程检查及离线demo通过。
+sdist/wheel、Twine、隐私内容检查通过；全功能代码/测试质量审查修复了位置参数和中断记录兼容。
+子任务实际Commit为d30b7e3、2a9222b、eb73de2，补充修复f443080；待普通Push及对应远端CI，未提前标完整功能COMPLETED。
+SQLite、Docker后端、真实模型效果不属于本功能验收，不冒称已验证；未调用付费API。
