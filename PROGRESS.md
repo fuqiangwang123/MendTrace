@@ -265,3 +265,15 @@ F004.1仍IN_PROGRESS：Operation规范化与现有策略操作快照共用接入
 本轮拟提交独立快照追加扩大验证：124 passed（含原权限/Plan/安全矩阵、源码清单回归），
 全候选Ruff及工程门禁通过（49文档/104链接/12规格/74子任务/38依赖），Gitleaks无命中。
 候选未包含其他F004 WIP，源码清单只按本次可提交快照重算；运行中工作区的其他WIP仍未验收。
+
+
+## F004.1操作规范化收尾（2026-12-02）
+
+在e2a5785路径边界基础上，提取原未提交PolicyEngine中的操作快照算法到policy/operations.py，复用TaskSpec/PathMapper与canonical_json，未新建平行策略体系。
+normalize_operation先复制JSON参数，再绑定任务ID、输入版本/hash、工具名、参数hash、规范相对路径、写前文件hash/模式、策略版本、读写/外部/目录能力和登记命令引用。
+冻结Operation只保存规范JSON字符串，operation_hash为该快照SHA256，to_dict返回独立副本；参数内容不进入scope，仅保留hash。命令ID只是引用，不授予执行权限。
+现有未提交engine改为调用该唯一算法，Plan/任务状态优先级不变；engine和其余Agent/审批/MCP/SQLite/分发器WIP均不随本子任务提交。
+实际局部87 passed，含真实SQLite/Worktree分发回归；最终操作单测23 passed，Ruff通过。最初缺模块RED及Ruff失败记录保留，修复后通过，没有删断言或改测试门槛。
+专门代码/测试质量自审覆盖字段绑定、嵌套参数修改、字典顺序、导出副本、未知类型/非有限数、bool版本、scope保护和真实文件hash；未宣称实现完整权限系统或OS隔离。
+本轮只收尾F004.1并本地提交，不Push；真实SHA在提交后写queue/断点，完整F004门禁仍IN_PROGRESS。
+F004.2决策优先级与之后的审批/Agent装配另按队列恢复；Docker仍PENDING_DOCKER_VERIFICATION，不运行模型API，不改平台配置。
