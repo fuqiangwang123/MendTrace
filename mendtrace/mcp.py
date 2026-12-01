@@ -38,6 +38,10 @@ _RESOURCE_RESULT_LIMIT = 32_768  # characters returned to the agent per resource
 class MCPError(RuntimeError):
     """Transport or protocol failure talking to one server."""
 
+    def __init__(self, message, *, code=None):
+        super().__init__(message)
+        self.code = code
+
 
 class MCPClient:
     """One stdio server process: handshake, list, call, shut down.
@@ -224,7 +228,7 @@ class MCPClient:
             # stdout closing means the server is gone for good; a reader left
             # over from before a reconnect must not mark the new process dead
             if proc is self._proc and self._dead is None:
-                self._dead = MCPError(f"MCP server {self.name!r} exited")
+                self._dead = MCPError(f"MCP server {self.name!r} exited", code="server_exited")
             self._cond.notify_all()
 
 
