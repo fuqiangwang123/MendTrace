@@ -97,6 +97,9 @@ def _require_saved_session(session_id: str) -> SavedSession:
 
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == 'doctor':
+        from .execution.doctor import main as doctor_main
+        return doctor_main(arguments[1:])
     if arguments and arguments[0] == "task":
         from .repair_cli import main as task_main
         return task_main(arguments[1:])
