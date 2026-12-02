@@ -403,3 +403,5 @@ F008完整功能远端验收：d018d65c59e0ee0e73867c0c349d5b8fedc85dc0，[CI 46
 F003.6集中本地验收：扩大真实Docker28 passed（239.11秒）；审批边界1 passed（7.65秒），恢复blocked只读任务不批准待处理写入；最终镜像sha256:c8696631c49175d4d88fb46e45afb4ac0a02d275008f0ec1a962d015b2733869复核3 passed（39.05秒）。软件全量1217 passed、58 skipped（56项指定Docker已另验+2项Windows平台）、1 deselected（529.39秒）；新增审批用例在全量采集后独立补验。构建/Twine/分发通过（262项sdist/97项wheel），92个Python源码一致、wheel资源43 passed1 skipped（14.91秒）。Ruff/compileall/pip check/demo/工程门禁通过。专门代码与测试质量审查补强了损坏资源Profile/Operation错误及实际资源移除要求；未知读写/命令/验证不自动重放，原动作/文件/预算保留。完整功能远端CI尚待，不提前COMPLETED。
 
 F003.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(recovery): fence confirmed read-only recovery with actual Docker and immutable action evidence。
+
+F003.6本地提交6381f3bf763d336936d030945519d055075d7943，实际Docker后置联调已补验；F003完整门禁REVIEW_REQUIRED，等待完整远端CI，不复用早期foundation门禁冒充整体完成。
