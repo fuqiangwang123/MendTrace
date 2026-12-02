@@ -52,3 +52,16 @@ F008.4修复类型断言后四项真实Docker补丁测试全部通过（66.12秒
 F008.5设计：集中严格解析Frame与JUnit，覆盖UTF8/DTD/实体/重复case/xfail/集合及退出码异常、坏JSON/NaN/递归/额外字段/日志截断与零收集；错误仅固定reason code，不把不可信body写状态。记录实际Entrypoint/Cmd的hash并核对固定命令，不输出完整敏感argv。保持同一runner/Profile/image和单真实Backend，更新涉及runner哈希的文件后构建新固定镜像实测。
 
 F008.5当前验证：64项JUnit/Frame/verdict单测通过（0.52秒），涵盖UTF16实体绕过、非UTF8声明、重复属性/集合、aggregate统计造假、NaN/递归/重复JSON字段/假bool/额外字段/日志超限、零收集与逐项报告不一致。完整新固定镜像sha256:bc6354c072d3f9d4148911ec0abd9c8e7b7ad2ac893363cbefaa7b123d066280（wheel SHA 84bb15adb4d1746b8bd0609cdf7c0c682e1f53b5607557c35962bc7596c5c071）真实组合19 passed（131.15秒），包含原F007全部12项与F008基线/patch等回归；所有资源仍按实际ID/owner清理。核验实际Entrypoint/Cmd hash，但不把完整argv放入报告；输出每个引用（含stderr/patch）都重新核对文件hash/完整性。失败仅保存固定reason code，坏payload不成为SQLite事实。Ruff通过，准备独立本地Commit，不提前标整个F008完成。
+
+F008.6设计：TaskController仅编排原Agent.chat，不重写推理Loop；同SQLite预算/独占lease与匹配固定镜像，基线复现后才进入有限候选反馈，重复patch/空patch/基础设施错误停止。产品写审批保持F004精确作用域：仅显式的可信ScopedWriteApproval计划可预先记录操作批准，模型/Skills不能授予权限。每个平衡对话步骤复用原Session原子保存并在SQLite记录内容hash/归属，异常停止不重放。报告由验证事实/完整工件判定，不从模型话术或task标签直接复制verified。默认离线ScriptedModel，真实API需产品显式allow-api但本开发不调用。
+
+
+F008.6当前实现：TaskController调用原Agent.chat，每个候选独立Verifier；首次真实6项通过（81.96秒），覆盖读取/授权写/独立verified、错误首候选反馈第二候选、假完成话术、未经批准写、请求预算、既有owner不抢占。逐步Session复用原save_session原子保存，只生成本任务随机ID；平衡对话检查、已知秘密脱敏、SQLite checkpoint hash/归属与lease heartbeat防旧owner覆盖。所有模型尝试（含摘要）仍经BudgetedModelClient，ScriptedModel只读JSON数据、不执行脚本、不伪造usage或费用。
+
+task run新增显式入口：必须已有注册DB与可信profiles/verification-profile、选择--script离线或产品--allow-api；控制配置/状态不允许位于目标source/task，输出必须新目录。写审批只来自显式精确approval-plan且绑定写前SHA，不是全局yes；默认未知写仍blocked。产品API功能仅实现接口，本轮所有开发验证均未调用外部付费模型；--allow-api不等于Codex开发获得调用授权。
+
+ReportBuilder新增验证/Profile/资源快照，从真实动作/退出/JUnit/资产/Profile/patch完整工件重新判断；任务标签和模型话术不直接赋予verified。导出的是确实验证的patch工件，当前候选以后变化不能替换它；任意必要工件损坏降为unknown。报告不上传、不重新运行模型/测试。原证据/预算/任务状态扩大回归159 passed（34.87秒），离线Scripted解析7 passed；加入CLI/报告/损坏工件与心跳后真实组合重测中。
+
+F008.6最终当前验证：真实Controller/CLI/报告7 passed（106.41秒），模拟401异常1 passed（21.85秒，payload不入事件或返回值），新增fencing纯SQLite1 passed（2.78秒），fencing后真实成功闭环/CLI再验2 passed（39.78秒）；任务/审批/Scripted扩大回归154 passed（69.36秒），已知凭据参数提前拒绝等资源测试5 passed（10.55秒），Ruff通过。检查发现新写入参数可能携带已知凭据，已在Docker准入/资源意图前按结构化参数脱敏比较拒绝；Issue提供给模型前也做已知值脱敏，不放宽路径/审批。Session落盘后发布checkpoint、链接Session与run.started均校验当前lease，generation入审计，旧owner不能发布新断点。
+
+当前CLI离线体验：先已有task create/register，再`mendtrace task run --task-id <id> --managed-root <root> --database <SQLite> --profiles <可信catalog> --verification-profile <冻结JSON> --script <离线responses.json> --approval-plan <显式精确写意图JSON> --output <新目录>`；Docker需实际可用，不自动安装/宿主回退。API凭据只由产品显式--allow-api和可信配置启用，开发测试始终Scripted/本地HTTP，禁止以此绕过Plus额度。正常成功exit0，失败/阻塞/未知exit2；export只读，可把工件损坏后的结果降为unknown。

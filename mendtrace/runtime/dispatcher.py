@@ -132,7 +132,7 @@ class ToolDispatcher:
             decision = self.policy.evaluate(task, spec, binding, arguments, mapper, plan_mode=plan_mode)
             if decision.effect == 'ask' and not self.approvals.approved(spec.task_id, decision, self.policy.version):
                 request = self.approvals.request(spec.task_id, decision, self.policy.version)
-                context.store.transition(spec.task_id, task['row_version'], 'blocked', lease=context.lease)
+                context.store.transition(spec.task_id, task['row_version'], 'blocked', lease=context.lease, stop_reason='approval_required')
                 return rejected('approval_required:' + request)
             action = context.store.begin_action(context.lease, identifier, decision.operation_hash)
         except PolicyDenied as error:

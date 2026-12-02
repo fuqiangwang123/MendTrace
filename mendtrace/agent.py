@@ -42,8 +42,12 @@ class Agent:
         task_store=None,
         task_id=None,
         dispatcher=None,
+        on_checkpoint=None,
     ):
         self.dispatcher = dispatcher
+        if on_checkpoint is not None and (dispatcher is None or not callable(on_checkpoint)):
+            raise ValueError('checkpoint callbacks require a controlled dispatcher')
+        self.on_checkpoint = on_checkpoint
         if dispatcher is not None:
             if hooks is not None:
                 raise ValueError("controlled hooks must be registered through the dispatcher")
@@ -119,6 +123,7 @@ class Agent:
         if stop is not None:
             return stop
         self.messages.append({"role": "user", "content": user_input})
+        self._checkpoint()
         if self.context_assembler is None:
             self.context.maybe_compress(self.messages, self.llm)
 
@@ -141,6 +146,7 @@ class Agent:
             # no tool calls -> LLM is done, return text
             if not resp.tool_calls:
                 self.messages.append(resp.message)
+                self._checkpoint()
                 return resp.content
 
             # tool calls -> execute (parallel when multiple, like Claude Code's
@@ -188,6 +194,7 @@ class Agent:
                 raise
 
             # compress if tool outputs are big
+            self._checkpoint()
             stop = self._task_stop_message()
             if stop is not None:
                 return stop
@@ -195,6 +202,10 @@ class Agent:
                 self.context.maybe_compress(self.messages, self.llm)
 
         return self._stop_controlled('agent_round_limit') if self.context_assembler is not None else "(reached maximum tool-call rounds)"
+
+    def _checkpoint(self):
+        if self.on_checkpoint is not None:
+            self.on_checkpoint(self)
 
     def _stop_controlled(self, reason):
         task = self.task_store.get(self.task_id)

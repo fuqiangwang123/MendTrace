@@ -1,6 +1,7 @@
 """Offline task admission/workspace CLI. It does not run an agent or tests."""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from .evidence.artifacts import ArtifactStore, EvidenceError
@@ -18,6 +19,10 @@ from .tasks.store import TaskStore
 
 
 def main(argv=None):
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == 'run':
+        from .tasks.run_cli import main as run_main
+        return run_main(arguments[1:])
     parser = argparse.ArgumentParser(prog="mendtrace task", description="Offline task inputs and owned Git workspaces")
     actions = parser.add_subparsers(dest="action", required=True)
     validate = actions.add_parser("validate", help="Validate the task contract; optionally resolve trusted profile IDs")
@@ -61,7 +66,8 @@ def main(argv=None):
             artifacts = ArtifactStore(database, args.artifact_root)
             handle = load_workspace(args.managed_root, args.task_id, active=False)
             bundle = ReportBuilder(store, artifacts).build(args.task_id, args.output, handle=handle)
-            result = {'task_id': args.task_id, 'output': str(bundle.output), 'verdict': 'unknown', 'execution_started': False}
+            result = {'task_id': args.task_id, 'output': str(bundle.output),
+                      'verdict': json.loads(bundle.result.read_text(encoding='utf-8'))['verdict'], 'execution_started': False}
         elif args.action in {"register", "cancel", "resume", "approve", "approvals"} or (args.action == "show" and args.database):
             handle = None
             if args.action in {"register", "resume"}:

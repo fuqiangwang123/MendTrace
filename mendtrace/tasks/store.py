@@ -99,10 +99,12 @@ class TaskStore:
                 self._event(connection, task_id, 'task.cancel_requested')
             return 'cancel_requested'
 
-    def link_session(self, task_id, session_id):
+    def link_session(self, task_id, session_id, *, lease=None):
         identifier(session_id)
         with self.database.transaction() as connection:
             self._get(connection, task_id)
+            if lease is not None:
+                self._lease(connection, task_id, lease)
             inserted = connection.execute('INSERT OR IGNORE INTO session_links VALUES (?,?)', (task_id, session_id)).rowcount
             if inserted:
                 self._event(connection, task_id, 'task.session_linked', session_id=session_id)

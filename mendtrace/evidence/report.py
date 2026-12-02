@@ -88,6 +88,9 @@ class ReportBuilder:
                 'decisions': ('SELECT d.* FROM approval_decisions d JOIN approval_requests r ON d.request_id=r.id WHERE r.task_id=? ORDER BY d.request_id', (task_id,)),
                 'budget_usage': ('SELECT * FROM budget_usage WHERE task_id=?', (task_id,)),
                 'model_attempts': ('SELECT * FROM llm_attempts WHERE task_id=? ORDER BY started_at,id', (task_id,)),
+                'verifications': ('SELECT * FROM verifications WHERE task_id=? ORDER BY created_at,id', (task_id,)),
+                'verification_profiles': ('SELECT * FROM verification_profiles WHERE task_id=?', (task_id,)),
+                'resources': ('SELECT * FROM execution_resources WHERE task_id=? ORDER BY created_at,id', (task_id,)),
             }
             for name, (query, parameters) in queries.items():
                 rows = connection.execute(query, parameters).fetchmany(10001)
@@ -153,8 +156,19 @@ class ReportBuilder:
                 item['issue'] = 'artifact_missing_corrupt_or_sensitive'
                 issues.append({'artifact_id': ref.id, 'reason': item['issue']})
             exported_artifacts.append(item)
+        verdict, verdict_reason, verification = self._verification(snapshot, issues)
         patch = {'available': False, 'reason': 'no_recorded_patch'}
-        if handle is not None:
+        if verdict == 'verified':
+            ref = ArtifactRef(**verification['patch_artifact'])
+            source_path = self.artifacts.verify(ref, task_id=task_id)
+            with source_path.open('rb') as source:
+                copied = write_new(output / 'patch.diff', redacted_chunks(source, self.redactor))
+            if copied != verification['patch_hash']:
+                raise EvidenceError('verified patch changed or needs redaction')
+            manifest['patch.diff'] = copied
+            patch = {'available': True, 'file': 'patch.diff', 'sha256': copied, 'base_commit': frozen.base_commit,
+                     'input_hash': frozen.input_hash, 'source': 'independent_verified_artifact'}
+        elif handle is not None:
             patch = self._patch(handle, frozen, output, manifest)
         safe = self.redactor.sanitize(snapshot)
         safe['schema_version'] = 1
@@ -165,13 +179,13 @@ class ReportBuilder:
         safe['patch'] = self.redactor.sanitize(patch)
         safe['evidence_issues'] = issues
         # F008 supplies an independent verifier record; model text/task labels never do.
-        safe['verdict'] = 'unknown'
-        safe['verdict_reason'] = 'independent_verifier_record_not_available'
+        safe['verdict'] = verdict
+        safe['verdict_reason'] = verdict_reason
         manifest['events.jsonl'] = write_new(output / 'events.jsonl',
                                             ((canonical_json(event) + '\n').encode() for event in safe['events']))
         manifest['result.json'] = write_new(output / 'result.json', [(canonical_json(safe) + '\n').encode()])
         markdown = (f"# MendTrace task report\n\nTask: `{self.redactor.text(task_id)}`\n\n"
-                    f"State: {safe['task']['state']}\n\nVerdict: unknown — independent verification unavailable.\n\n"
+                    f"State: {safe['task']['state']}\n\nVerdict: {verdict} — {verdict_reason}.\n\n"
                     f"Actions: {len(safe['actions'])}; events: {len(safe['events'])}; artifacts: {len(exported_artifacts)}.\n\n"
                     f"Input SHA256: {snapshot['input_hash']}\n\nEvidence issues: {len(issues)}.\n\n"
                     "Local evidence may contain private source. Export does not upload or rerun a model.\n")
@@ -179,6 +193,67 @@ class ReportBuilder:
         write_new(output / 'manifest.json', [(canonical_json({'schema_version': 1, 'files': manifest}) + '\n').encode()])
         (output / '.incomplete').unlink()
         return ReportBundle(output, output / 'result.json', output / 'report.md', output / 'manifest.json')
+
+    def _verification(self, snapshot, issues):
+        if not snapshot['verifications']:
+            return 'unknown', 'independent_verifier_record_not_available', None
+        try:
+            from ..verification.contracts import TestOutcome, VerificationProfile, judge_verdict
+            row = snapshot['verifications'][-1]
+            record = json.loads(row['result_json'])
+            bound = snapshot['verification_profiles']
+            if len(bound) != 1:
+                raise ValueError
+            profile = VerificationProfile.from_dict(json.loads(bound[0]['profile_json']))
+            if (profile.sha256 != bound[0]['sha256'] or profile.sha256 != record['profile_hash']
+                    or record['input_hash'] != snapshot['input_hash'] or record['base_commit'] != snapshot['input']['base_commit']
+                    or issues or row['phase'] != 'candidate'):
+                raise ValueError
+            actions = {action['id']: action for action in snapshot['actions']}
+            action = actions[row['action_id']]
+            result = ToolResult.from_json(action['result_json'])
+            if (result.task_id != snapshot['task']['id'] or result.action_id != row['action_id']
+                    or record['action_id'] != row['action_id'] or record['task_id'] != snapshot['task']['id']
+                    or [asdict(ref) for ref in result.artifact_refs] != record['artifact_refs']):
+                raise ValueError
+            resources = [resource for resource in snapshot['resources'] if resource['action_id'] == row['action_id']]
+            if len(resources) != 1 or resources[0]['state'] != 'removed' or json.loads(resources[0]['inspection_json'])['running'] is not False:
+                raise ValueError
+            operation = json.loads(resources[0]['operation_json'])
+            if (resources[0]['profile_hash'] != profile.execution.sha256 or operation.get('verification_profile_hash') != profile.sha256
+                    or operation.get('verification_phase') != 'candidate' or operation.get('patch_hash') != record['patch_hash']
+                    or operation.get('original_candidate_hash') != record['candidate_hash']):
+                raise ValueError
+            judged, reason = judge_verdict(profile, phase='candidate', exit_code=record['pytest_exit_code'],
+                                           collected_ids=record['collected_ids'], outcomes=tuple(TestOutcome(**item) for item in record['outcomes']),
+                                           integrity=record['integrity'], evidence_complete=record['evidence_complete'],
+                                           image_id=record['image_id'], runner_hash=record['runner_hash'], config_hash=record['config_hash'],
+                                           patch_hash=record['patch_hash'])
+            if judged != row['verdict'] or judged != record['verdict']:
+                raise ValueError
+            if judged == 'verified':
+                if snapshot['task']['state'] != 'verified' or result.status.value != 'ok':
+                    raise ValueError
+                ref = ArtifactRef(**record['patch_artifact'])
+                if ref.sha256 != record['patch_hash'] or ref not in result.artifact_refs:
+                    raise ValueError
+                self.artifacts.verify(ref, task_id=snapshot['task']['id'])
+                baseline = [json.loads(item['result_json']) for item in snapshot['verifications'] if item['phase'] == 'baseline']
+                if len(baseline) != 1 or baseline[0]['verdict'] != 'reproduced' or baseline[0]['profile_hash'] != profile.sha256:
+                    raise ValueError
+                before = baseline[0]
+                baseline_verdict, _ = judge_verdict(profile, phase='baseline', exit_code=before['pytest_exit_code'],
+                                                    collected_ids=before['collected_ids'], outcomes=tuple(TestOutcome(**item) for item in before['outcomes']),
+                                                    integrity=before['integrity'], evidence_complete=before['evidence_complete'],
+                                                    image_id=before['image_id'], runner_hash=before['runner_hash'], config_hash=before['config_hash'])
+                if baseline_verdict != 'reproduced' or before['input_hash'] != snapshot['input_hash']:
+                    raise ValueError
+                return 'verified', reason, record
+            if judged == 'failed':
+                return 'failed', reason, record
+        except (ValueError, KeyError, TypeError, EvidenceError, OSError):
+            pass
+        return 'unknown', 'verification_evidence_incomplete_or_unverifiable', None
 
     def _patch(self, handle, frozen, output, manifest):
         spec, owner = verify_handle(handle, active=False)

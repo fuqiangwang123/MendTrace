@@ -79,3 +79,16 @@ def test_container_argv_contains_only_owned_scoped_mounts(owned_workspace, tmp_p
     for required in ['--pull=never', '--read-only', '--cap-drop', 'ALL', 'no-new-privileges', 'none', '1000:1000']:
         assert required in argv
     assert not any(value in json.dumps(argv) for value in ['docker.sock', str(store.database.path), '.env'])
+
+
+def test_known_credentials_in_new_arguments_never_reach_docker(owned_workspace, tmp_path):
+    from mendtrace.evidence.redaction import Redactor
+    from mendtrace.execution.docker import DockerBackend
+    from mendtrace.execution.profiles import ExecutionProfile
+    from mendtrace.policy.paths import PolicyDenied
+    store, handle, lease, identity = resource_context(owned_workspace, tmp_path)
+    store.events.redactor = Redactor(['fixture-private-value'])
+    backend = DockerBackend(store, handle, lease, ExecutionProfile('exec', 'sha256:' + 'b' * 64), cli=object())
+    with pytest.raises(PolicyDenied, match='known_credential'):
+        backend.invoke('write_file', identity, {'file_path': 'src/app.py', 'content': 'fixture-private-value'})
+    assert backend.inspect() == [] and (handle.checkout / 'src/app.py').read_bytes() == b'value = 1\n'

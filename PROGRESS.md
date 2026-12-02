@@ -385,3 +385,5 @@ F008.4提交97124b9后核验新增损坏工件负向测试失败：产品实际�
 F008.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。test(verification): assert typed evidence corruption failures before accepting patches。
 
 F008.5局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): validate bounded runner frames JUnit identities and actual command hashes。
+
+F008.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(repair): orchestrate budgeted Agent candidates with scoped approvals sessions and independent reports。

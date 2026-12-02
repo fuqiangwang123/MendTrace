@@ -227,6 +227,8 @@ class DockerBackend:
                 raise StateConflict('task stopped during container execution')
             if time.monotonic() >= deadline:
                 raise TimeoutError
+            if self.task_deadline is not None and time.time() >= self.task_deadline:
+                raise TimeoutError
             if time.monotonic() - last_heartbeat >= 5:
                 self.store.heartbeat(self.lease, ttl=min(3600, max(30, self.profile.command_timeout + 30)))
                 last_heartbeat = time.monotonic()
@@ -244,6 +246,8 @@ class DockerBackend:
     def invoke(self, name, identity, arguments):
         if name not in FILE_OPERATIONS | {'run_command'}:
             raise PolicyDenied('unsupported_docker_operation')
+        if canonical_json(self.store.events.redactor.sanitize(arguments)) != canonical_json(arguments):
+            raise PolicyDenied('known_credential_in_execution_arguments')
         if not self.started:
             self.start()
         if self.kind == 'verification' and name != 'run_command':
@@ -299,6 +303,8 @@ class DockerBackend:
             self.resources.update(resource, 'created', event_type='execution.start_requested')
             if self.store.get(self.lease.task_id)['cancel_requested']:
                 raise _Cancelled
+            if self.task_deadline is not None and time.time() >= self.task_deadline:
+                raise TimeoutError
             self.store.heartbeat(self.lease, ttl=min(3600, max(30, self.profile.command_timeout + 30)))
             self.process = subprocess.Popen(self.cli.argv(['start', '-a', *(['-i'] if command is None else []), cid]),
                                             env=self.cli.env, stdin=subprocess.PIPE if command is None else subprocess.DEVNULL,
@@ -341,6 +347,8 @@ class DockerBackend:
                 writer = threading.Thread(target=send, daemon=True, name='mendtrace-worker-input')
                 writer.start()
                 protocol = _ProtocolCapture(self.artifacts, self.process.stdout)
+            if self.task_deadline is not None:
+                timeout = max(0.001, min(timeout, self.task_deadline - time.time()))
             captured = capture_streams(protocol or self.artifacts, task_id=self.lease.task_id, action_id=identity['action_id'],
                                         stdout=self.process.stdout, stderr=self.process.stderr, wait=self._wait,
                                         stop=lambda: self._stop_resource(resource), timeout=timeout, limits=CaptureLimits())
@@ -404,6 +412,11 @@ class DockerBackend:
                               captured_bytes=captured.stdout.ref.bytes + captured.stderr.ref.bytes,
                               observed_bytes=captured.stdout.observed_bytes + captured.stderr.observed_bytes,
                               duration_ms=(time.monotonic() - started) * 1000)
+        except TimeoutError:
+            self.store.events.emit(Event(self.lease.task_id, 'execution.timed_out', {'resource_id': resource['id']},
+                                         action_id=identity['action_id']))
+            return ToolResult(tool_name=name, **fields, status=ToolStatus.TIMEOUT, error_code=ToolErrorCode.EXECUTION_TIMEOUT,
+                              summary='task_deadline_during_container_setup', artifact_refs=self._artifact_refs(identity['action_id']))
         except (_Cancelled, KeyboardInterrupt):
             self.store.request_cancel(self.lease.task_id)
             self.store.events.emit(Event(self.lease.task_id, 'execution.cancelled', {'resource_id': resource['id']},

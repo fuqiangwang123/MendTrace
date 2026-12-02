@@ -16,6 +16,7 @@ from ..policy.paths import PathMapper
 from ..repository.git import git
 from ..repository.patch import build_patch
 from ..repository.workspace import prepare_frozen_workspace
+from ..runtime.budget import BudgetStop
 from ..runtime.contracts import ArtifactRef, ToolErrorCode, ToolResult, ToolStatus
 from ..runtime.dispatcher import native_bindings
 from ..tasks.lifecycle import StateConflict
@@ -42,8 +43,9 @@ def bind_verification_profile(store, handle, profile):
 
 
 class Verifier:
-    def __init__(self, store, handle, lease, profile, *, cli=None):
+    def __init__(self, store, handle, lease, profile, *, cli=None, task_deadline=None):
         self.store, self.handle, self.lease, self.profile, self.cli = store, handle, lease, profile, cli
+        self.task_deadline = task_deadline
         if handle.task_id != lease.task_id or store.spec(lease.task_id).input_hash != handle.input_hash:
             raise StateConflict('verification task identity differs')
         self.last_backend = self.last_workspace = None
@@ -96,6 +98,8 @@ class Verifier:
         return self._execute('candidate', patch, expected_candidate_hash=before)
 
     def _execute(self, phase, patch=None, *, expected_candidate_hash=None):
+        if self.task_deadline is not None and time.time() >= self.task_deadline:
+            raise BudgetStop('task_deadline')
         bind_verification_profile(self.store, self.handle, self.profile)
         original_hash = tree_fingerprint(self.handle)
         if expected_candidate_hash is not None and expected_candidate_hash != original_hash:
@@ -122,7 +126,8 @@ class Verifier:
                 raise StateConflict('reconstructed baseline plus patch differs from frozen candidate')
         check_assets(fresh, self.profile)
         backend = DockerBackend(self.store, fresh, self.lease, self.profile.execution, cli=self.cli,
-                                 kind='verification', verification_profile=self.profile, artifacts=self.artifacts)
+                                 kind='verification', verification_profile=self.profile, artifacts=self.artifacts,
+                                 task_deadline=self.task_deadline)
         self.last_backend = backend
         backend.start()
         args = {'command_id': 'verify_frozen'}
