@@ -51,12 +51,13 @@ class MCPClient:
     lock keeps two threads' requests from interleaving on stdin.
     """
 
-    def __init__(self, name: str, command: str, args: list = (), env: dict | None = None):
+    def __init__(self, name: str, command: str, args: list = (), env: dict | None = None, *, inherit_env=True):
         self.name = name
         self.call_timeout = CALL_TIMEOUT
         self._command = command
         self._args = args
         self._env = env
+        self._inherit_env = inherit_env
         self._next_id = 0
         self._dead: MCPError | None = None
         self._responses: dict[int, dict] = {}
@@ -71,12 +72,15 @@ class MCPClient:
             [self._command, *self._args],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            env={**os.environ, **(self._env or {})},  # servers inherit the user env, config overrides
+            env={**(os.environ if self._inherit_env else {}), **(self._env or {})},
             encoding="utf-8",
             errors="replace",
             bufsize=1,  # line buffered: the transport is newline-delimited JSON
         )
-        threading.Thread(target=self._read_loop, args=(self._proc,), daemon=True).start()
+        self._stdin_pipe = self._proc.stdin
+        self._stdout_pipe = self._proc.stdout
+        self._reader_thread = threading.Thread(target=self._read_loop, args=(self._proc,), daemon=True)
+        self._reader_thread.start()
         with self._cond:
             self._dead = None  # a fresh process starts clean
             self._responses.clear()
@@ -143,9 +147,10 @@ class MCPClient:
     def close(self):
         """Shut the server down. Safe to call twice."""
         if self._proc.poll() is not None:
+            self._close_output()
             return
         try:
-            self._proc.stdin.close()
+            self._stdin_pipe.close()
         except OSError:
             pass
         self._proc.terminate()
@@ -153,6 +158,21 @@ class MCPClient:
             self._proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             self._proc.kill()
+            self._proc.wait(timeout=5)
+        self._close_output()
+
+    def _close_output(self):
+        try:
+            self._stdin_pipe.close()
+        except OSError:
+            pass
+        reader = getattr(self, '_reader_thread', None)
+        if reader is not None and reader is not threading.current_thread():
+            reader.join(timeout=1)
+            if not reader.is_alive():
+                close = getattr(self._stdout_pipe, 'close', None)
+                if close is not None:
+                    close()
 
     def _notify(self, method: str, params: dict | None = None, proc: subprocess.Popen | None = None):
         try:

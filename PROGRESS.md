@@ -297,3 +297,5 @@ F004.2局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F004.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(policy): persist scoped expiring operation approvals。
 
 F004.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(dispatch): route controlled calls through one serialized boundary。
+
+F004.5局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(mcp): assemble explicit trusted extensions with minimal environment。
