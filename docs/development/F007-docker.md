@@ -71,3 +71,7 @@ Python知识点：dataclass(frozen=True)用于不可变Profile/Lease；Protocol�
 面试：为什么不用线程超时？线程不能可靠回收目标子进程，容器PID命名空间和kill提供任务级终止，再用实际inspect作证。为什么不直接挂载整个工作区可写？测试、Git元数据和控制状态可能被修改，因此基线只读、允许副本有限覆盖，回传再次检查。为什么退出码0不代表修复成功？这里只证明执行完成；F008还要独立环境、固定测试集合/资产与完整证据。为什么不用标签模糊删除？名字可碰撞，必须核对随机owner、CID与所有冻结标识，并拒绝未登记资源。
 
 局限：每动作一个容器增加启动开销；文件工具当前不自动回传删除；没有远端/宿主回退执行面；网络禁用也意味着业务运行时不能临时装依赖。真实模型效果未测，离线/脚本测试不等于修复率。操作审计内容限额，超过限额停止而不默默丢失必要证据。镜像构建需要可信依赖网络，但业务容器运行禁网，两者不能混写。
+
+最新源码镜像sha256:d75c7c2700aab47b3c07d7b2ce2406f60e984f97b244da21aa62399d9f52a2c3（wheel SHA c1fd81fc51ee6485537af242937a5f31ee8ce7ff1adff3fa79e8edf6aaa22c23）重跑全部12项真实Docker检查通过（56.51秒），JUnit本地保存。构建/Twine/sdist隐私检查通过；独立wheel80个Python文件字节一致，资源回归43 passed/1 skipped（14.67秒）。CI scope补充docker/，避免仅修改Dockerfile时漏掉真实隔离门禁。
+
+F007完整本地验收：1124 passed、14 skipped、1 deselected（1129.57秒），证据.local/verification/run-g50dug7l；14跳过含12项opt-in Docker（已单独12/12真实通过）、Windows POSIX模式和resource模块各1，付费模型测试未选。Ruff/compileall/pip check/工程门禁/离线Demo全部通过。专门代码与测试质量复核包含身份/只读/取消/故障/配额/ownership/CAS，全部修正保留原有效断言。待精确源码SHA远端16项CI，未标COMPLETED。
