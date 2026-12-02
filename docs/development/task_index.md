@@ -964,7 +964,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -973,8 +973,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": "eb3559b37c3c1d679e91f284a5e4681b7a638680",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F007.2",
@@ -990,7 +990,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -998,8 +998,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": "9fc08c38fcf4493361326b168065e8b8fce6d228",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F007.3",
@@ -1015,7 +1015,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1023,8 +1023,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": "bef595e0f7f020061651ceaf33460d78d38c111f",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F007.4",
@@ -1040,7 +1040,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1048,8 +1048,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": "b853b224a0ab0b7003322953d68df2bb27fde238",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F007.5",
@@ -1065,7 +1065,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1073,8 +1073,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": "d1abd6ad87a3faf111707640fe7d36a250c72423",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F007.6",
@@ -1090,7 +1090,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1098,8 +1098,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": "2dbcc5936869402aab5c8a705dad2acec9cb5dd6",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F007.7",
@@ -1115,7 +1115,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实无网络/凭据；保护路径不可写；任务资源回收；环境缺失blocked无宿主回退",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1123,8 +1123,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": "cd9907bf65c073bd1e6c0b3b3540b439c5f9d7b0",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F008.1",
@@ -1476,7 +1476,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "acceptance": "未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [],
-      "checkpoint": null,
+      "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": null,
       "backup_status": "NOT_COMMITTED",
       "ci_status": "NOT_RUN"
@@ -1982,13 +1982,14 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "ci_status": "SUCCESS"
     },
     "F007": {
-      "status": "REVIEW_REQUIRED",
+      "status": "COMPLETED",
       "evidence": [
-        "docs/development/F007-docker.md"
+        "docs/development/F007-docker.md",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/46819431712"
       ],
-      "commit_sha": null,
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "commit_sha": "4730ad7bbc09d97e14c63ef97dd1022093743bba",
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     "F008": {
       "status": "PENDING",

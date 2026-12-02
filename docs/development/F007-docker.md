@@ -75,3 +75,9 @@ Python知识点：dataclass(frozen=True)用于不可变Profile/Lease；Protocol�
 最新源码镜像sha256:d75c7c2700aab47b3c07d7b2ce2406f60e984f97b244da21aa62399d9f52a2c3（wheel SHA c1fd81fc51ee6485537af242937a5f31ee8ce7ff1adff3fa79e8edf6aaa22c23）重跑全部12项真实Docker检查通过（56.51秒），JUnit本地保存。构建/Twine/sdist隐私检查通过；独立wheel80个Python文件字节一致，资源回归43 passed/1 skipped（14.67秒）。CI scope补充docker/，避免仅修改Dockerfile时漏掉真实隔离门禁。
 
 F007完整本地验收：1124 passed、14 skipped、1 deselected（1129.57秒），证据.local/verification/run-g50dug7l；14跳过含12项opt-in Docker（已单独12/12真实通过）、Windows POSIX模式和resource模块各1，付费模型测试未选。Ruff/compileall/pip check/工程门禁/离线Demo全部通过。专门代码与测试质量复核包含身份/只读/取消/故障/配额/ownership/CAS，全部修正保留原有效断言。待精确源码SHA远端16项CI，未标COMPLETED。
+
+远端验收：源提交`4730ad7bbc09d97e14c63ef97dd1022093743bba`，[CI 46819431712](https://github.com/fuqiangwang123/MendTrace/actions/runs/46819431712)全16项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。
+
+A4另行真实缺镜像验收1 passed（2.86秒）：固定不存在的sha256镜像导致任务blocked、资源意图为空，禁止宿主ReadFile执行的断言未触发，原文件字节未变。未关闭/卸载Docker或修改系统配置。
+
+独立练习：在临时合成仓库登记一个仅打印cwd的固定命令，分别观察普通成功和1秒超时的资源事件；解释为何租约到期而容器仍运行时不能接管，核对原仓库、受保护测试与所属容器状态。不要用个人项目或真实凭据做实验。
