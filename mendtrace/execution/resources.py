@@ -12,7 +12,7 @@ class ResourceStore:
     def __init__(self, store, lease):
         self.store, self.lease = store, lease
 
-    def plan(self, identity, profile_hash, operation):
+    def plan(self, identity, profile_hash, operation, *, verification=False):
         resource_id = uuid.uuid4().hex
         owner_token = uuid.uuid4().hex
         name = 'mendtrace-' + resource_id
@@ -21,12 +21,17 @@ class ResourceStore:
             task = self.store._get(connection, self.lease.task_id)
             action = connection.execute('SELECT * FROM actions WHERE id=? AND task_id=?',
                                         (identity['action_id'], self.lease.task_id)).fetchone()
-            if (task['state'] != 'running' or task['cancel_requested'] or identity['task_id'] != self.lease.task_id
+            if (task['state'] != ('verifying' if verification else 'running') or task['cancel_requested'] or identity['task_id'] != self.lease.task_id
                     or action is None or action['state'] != 'running' or action['result_json'] is not None
                     or action['tool_call_id'] != identity['tool_call_id'] or action['args_hash'] != identity['operation_hash']):
                 raise StateConflict('resource execution requires the matching committed action and live owner')
             if connection.execute('SELECT 1 FROM execution_resources WHERE action_id=?', (identity['action_id'],)).fetchone():
                 raise StateConflict('resource intent already exists; never replay the action')
+            if verification and not connection.execute(
+                    "SELECT 1 FROM task_profiles p JOIN verification_profiles v ON p.task_id=v.task_id WHERE p.task_id=? "
+                    "AND p.kind='verification' AND p.sha256=? AND v.sha256=?",
+                    (self.lease.task_id, profile_hash, operation.get('verification_profile_hash'))).fetchone():
+                raise StateConflict('verification resource requires matching frozen profiles')
             now = time.time()
             connection.execute('INSERT INTO execution_resources VALUES (?,?,?,?,?,?,?,NULL,?,?,?,NULL,?,?)',
                                (resource_id, self.lease.task_id, identity['action_id'], self.lease.owner, self.lease.generation,

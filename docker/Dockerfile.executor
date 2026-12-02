@@ -5,6 +5,7 @@ COPY pyproject.toml /opt/mendtrace-build/pyproject.toml
 RUN python -c "import subprocess,tomllib; p=tomllib.load(open('/opt/mendtrace-build/pyproject.toml','rb')); subprocess.check_call(['python','-m','pip','install','--no-cache-dir',*p['project']['dependencies'],'pytest==9.2.0'])"
 COPY mendtrace-0.1.0-py3-none-any.whl /opt/mendtrace-build/mendtrace-0.1.0-py3-none-any.whl
 RUN python -m pip install --no-deps /opt/mendtrace-build/mendtrace-0.1.0-py3-none-any.whl
+RUN mkdir /opt/mendtrace-control && touch /opt/mendtrace-control/profile.json && chmod 0444 /opt/mendtrace-control/profile.json
 ENV PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 MENDTRACE_HOME=/tmp/mendtrace-state
 USER 1000:1000
 WORKDIR /workspace

@@ -15,6 +15,7 @@ EVENT_TYPES = frozenset({
     'model.attempt_reserved', 'model.attempt_released', 'budget.stopped',
     'profile.bound',
     'resource.planned', 'resource.created', 'resource.observed', 'execution.start_requested', 'execution.cancelled',
+    'verification.profile_bound', 'verification.recorded',
 })
 
 

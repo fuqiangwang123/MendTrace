@@ -81,7 +81,17 @@ RESOURCE_SCHEMA = (
         state TEXT NOT NULL CHECK(state IN ('planned','created','running','stopped','removed','unknown')),
         operation_json TEXT NOT NULL, inspection_json TEXT, created_at REAL NOT NULL, updated_at REAL NOT NULL)""",
 )
-MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA), (5, RESOURCE_SCHEMA))
+VERIFICATION_SCHEMA = (
+    """CREATE TABLE verification_profiles (
+        task_id TEXT PRIMARY KEY REFERENCES tasks(id), profile_json TEXT NOT NULL, sha256 TEXT NOT NULL,
+        created_at REAL NOT NULL)""",
+    """CREATE TABLE verifications (
+        id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), action_id TEXT NOT NULL UNIQUE REFERENCES actions(id),
+        phase TEXT NOT NULL CHECK(phase IN ('baseline','candidate')), profile_hash TEXT NOT NULL,
+        patch_hash TEXT, candidate_hash TEXT NOT NULL, verdict TEXT NOT NULL,
+        result_json TEXT NOT NULL, created_at REAL NOT NULL)""",
+)
+MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA), (5, RESOURCE_SCHEMA), (6, VERIFICATION_SCHEMA))
 
 
 def checksum(statements):

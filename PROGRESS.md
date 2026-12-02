@@ -373,3 +373,5 @@ F007七个子任务已本地提交，完整本地1124 passed/14 skipped/1 desele
 F007完整功能远端验收：4730ad7bbc09d97e14c63ef97dd1022093743bba，[CI 46819431712](https://github.com/fuqiangwang123/MendTrace/actions/runs/46819431712)，16/16 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。
 
 F008.1局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): define frozen profiles and deny incomplete or inconsistent verdicts。
+
+F008.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): reproduce frozen failed baselines through independent Docker runners and SQLite facts。

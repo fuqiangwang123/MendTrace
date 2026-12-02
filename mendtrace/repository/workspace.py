@@ -11,7 +11,17 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from ..tasks.spec import ProfileCatalog, TaskSpec, canonical_json, digest, identifier, task_spec_from_dict
-from .git import RepositoryError, RepositorySnapshot, bounded_files, git, inspect_repository, linked, raw_blob_hash, unlinked_path
+from .git import (
+    RepositoryError,
+    RepositorySnapshot,
+    TreeEntry,
+    bounded_files,
+    git,
+    inspect_repository,
+    linked,
+    raw_blob_hash,
+    unlinked_path,
+)
 
 
 def atomic_write(path: Path, data: bytes, *, mode: int | None = None):
@@ -114,6 +124,20 @@ def prepare_workspace(snapshot: RepositorySnapshot, task: TaskSpec, manager_root
     current = inspect_repository(snapshot.source, snapshot.base_commit, ignore_dirty=snapshot.dirty)
     if current != snapshot:
         raise RepositoryError("source inspection changed before import")
+    return _import_snapshot(snapshot, task, manager_root, profiles)
+
+
+def prepare_frozen_workspace(handle, manager_root, *, profiles):
+    """Fresh baseline from verified owned Git objects, never the current source tree."""
+    spec, _ = verify_handle(handle)
+    profiles.admits(spec)
+    snapshot = json.loads((handle.root / 'snapshot.json').read_text(encoding='utf-8'))
+    frozen = RepositorySnapshot(handle.cache, handle.cache, spec.repository_id, spec.base_commit,
+                                 tuple(TreeEntry(**entry) for entry in snapshot['tree']), False, digest(b''))
+    return _import_snapshot(frozen, spec, manager_root, profiles)
+
+
+def _import_snapshot(snapshot, task, manager_root, profiles):
     manager = Path(manager_root).absolute()
     unlinked_path(manager)
     source_roots = [snapshot.source, snapshot.common_dir]

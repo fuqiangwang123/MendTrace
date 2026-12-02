@@ -18,3 +18,19 @@ F008.1当前设计/实现：不可变VerificationAsset/Profile/TestOutcome与纯
 验证命令不允许Profile登记自定义argv：后续Verifier通过同一个DockerBackend的verification专用能力运行固定可信模块；冻结Profile JSON以独立只读文件挂载到镜像固定控制槽，不用命令行嵌套Profile JSON、不给Agent改命令或配置的入口。验证backend不能装配进Agent Dispatcher。容器中候选、配置与Profile只读，结果走有限结构化输出和原工件通道。
 
 TDD首轮因为尚无verification模块而真实collection error；实现后26项矩阵测试通过。专门审查补充非法集合元素、禁止自定义验证命令、整体Profile字节上限；修正后重测再本地提交，不提前标完整功能完成。
+
+F008.1修正后39项矩阵/Profile测试通过并本地提交7dba2f7。F008.2设计：复用F002导入算法，从已核验缓存Git对象新建基线环境，不依赖原仓库当前状态；SQLite v6新增冻结验证Profile与逐次验证事实，历史DDL不改。为实际基线复现实现可信pytest模块的最小完整链路，同一真实DockerBackend提供专用verifying动作与只读Profile挂载；后续.3/.4/.5扩充资产/patch/JUnit负向验收，不用Fake基线冒充Docker。
+
+
+F008.2当前实现：F002导入流程抽出共享_import_snapshot，新增prepare_frozen_workspace从已核验cache.git克隆，原仓库/canonical候选变化都不进入新基线。SQLite迁移v6只新增verification_profiles与verifications两表；验证意图只允许verifying状态及已冻结Profile，Agent普通动作仍只允许running。DockerBackend保持唯一实现，验证能力只能运行固定runner，Profile单文件只读挂载、非root可读模式只设于新建控制副本；验证backend禁止装进Agent dispatcher。
+
+可信runner先导入pytest，再加入/workspace，固定config/禁自动插件和conftest，固定文件收集；Hook写精确case ID与逐项结果，JUnit核对集合/计数/状态，不信stdout成功话术。日志/JUnit/Frame均有界，实际pytest退出码与容器程序退出分开。每次结果引用完整双流工件与实际容器约束；成功事实必须有succeeded动作、归属资源已removed且实际Running=false、同一冻结输入/Profile。验证记录、状态CAS与事件同事务，取消先赢不verified。
+
+真实首轮基线1 failed/2 passed：容器正确阻塞，没有假称复现；Windows Docker在较深的临时挂载位置对/workspace/src返回EIO，引发目标模块收集失败。没有关闭安全选项或修改Windows配置；把临时验证位置缩短后3 passed（11.51秒），再将位置限定回原task拥有目录的短v/随机子目录并重复真实验证。深路径EIO根因未完全定位，不笼统声称Windows任意长路径均支持；发生挂载错误仍blocked，不宿主回退。原失败SQLite/工件/容器检查证据保留。
+
+本地数据库/事件/JUnit/verdict/克隆及Profile测试64 passed/1 opt-in Docker skipped（9.83秒）；任务状态/资源/原分发器扩大回归117 passed（21.57秒）；Ruff导入格式两项修正后通过。固定基线镜像sha256:ee617478c548dd542e3031eab9bacec72e44bacf4ae2941fb946d1dcd6467a31，实际runner/config hash由容器返回并与控制面冻结值比较。其余F008子任务未完成，未宣称独立修复完整闭环。
+
+
+路径复测补充：原task拥有目录的短v/随机目录仍出现真实EIO（1 failed/2 deselected），没有把首次通过当永久修复。当前改用明确控制DB同级verification/随机目录，并检查不得进入原source仓库，保持输入源码不变；实际挂载文件路径从192/204（字符/UTF8字节）降至188/200后，基线再次1 passed/2 deselected（6.55秒）。这只是实测位置差异，不断言通用MAX_PATH根因；Docker专项后续仍要完整复验。每次验证在资源记录及结果中保存不含绝对个人路径的workspace ID，可由受控状态根恢复。
+
+F008.2最终当前控制状态位置组合验证65 passed（14.73秒，含真实Docker失败基线）；本轮专门复核并修正Profile绑定跨输入、非有限JSON、资产链接/硬链接/大小、成功提交前资源/动作事实、资源恢复workspace ID记录等边界。真实基线判为reproduced且原通过项保持、任务回到running，容器removed，重复run_baseline明确拒绝重放。准备本地子任务Commit；整体F008尚待.3–.8及完整远端验收。

@@ -153,14 +153,23 @@ class TaskStore:
             self._event(connection, lease.task_id, 'lease.released', {'generation': lease.generation})
 
     def begin_action(self, lease, tool_call_id, args_hash, *, before_hash=None):
+        return self._begin_action(lease, tool_call_id, args_hash, before_hash=before_hash)
+
+    def begin_verification_action(self, lease, tool_call_id, args_hash):
+        return self._begin_action(lease, tool_call_id, args_hash, verification=True)
+
+    def _begin_action(self, lease, tool_call_id, args_hash, *, before_hash=None, verification=False):
         identifier(tool_call_id)
         if not isinstance(args_hash, str) or len(args_hash) != 64 or any(c not in '0123456789abcdef' for c in args_hash):
             raise ValueError('expected SHA256 argument hash')
         with self.database.transaction() as connection:
             self._lease(connection, lease.task_id, lease)
             task = self._get(connection, lease.task_id)
-            if task['state'] != 'running' or task['cancel_requested']:
+            expected = 'verifying' if verification else 'running'
+            if task['state'] != expected or task['cancel_requested']:
                 raise StateConflict('task is not executing or has cancellation pending')
+            if verification and not connection.execute('SELECT 1 FROM verification_profiles WHERE task_id=?', (lease.task_id,)).fetchone():
+                raise StateConflict('verification requires a frozen trusted profile')
             if connection.execute("SELECT 1 FROM actions WHERE task_id=? AND state IN ('planned','running','unknown')", (lease.task_id,)).fetchone():
                 raise StateConflict('sequential controlled execution waits for the previous action result')
             if connection.execute('SELECT 1 FROM actions WHERE task_id=? AND tool_call_id=?', (lease.task_id, tool_call_id)).fetchone():

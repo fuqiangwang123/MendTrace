@@ -13,12 +13,12 @@ from ..evidence.capture import capture_streams
 from ..evidence.events import Event
 from ..policy.paths import PolicyDenied
 from ..repository.git import MAX_TREE_BYTES
-from ..repository.workspace import verify_handle
+from ..repository.workspace import verify_handle, write_json
 from ..runtime.contracts import ArtifactRef, ToolErrorCode, ToolResult, ToolStatus
 from ..tasks.lifecycle import StateConflict
 from ..tasks.spec import _unique_object, canonical_json, digest
 from .doctor import DockerCLI, ExecutionUnavailable
-from .paths import MountPlan
+from .paths import MountPlan, mount_argument
 from .profiles import bind_profile
 from .protocol import FILE_OPERATIONS, MAX_PROTOCOL_BYTES
 from .resources import ResourceStore
@@ -63,7 +63,8 @@ def selected_inspection(info):
 
 
 class DockerBackend:
-    def __init__(self, store, handle, lease, profile, *, cli=None, artifacts=None, kind='execution', task_deadline=None):
+    def __init__(self, store, handle, lease, profile, *, cli=None, artifacts=None, kind='execution', task_deadline=None,
+                 verification_profile=None):
         self.store, self.handle, self.lease, self.profile = store, handle, lease, profile
         self.spec = store.spec(lease.task_id)
         if handle.input_hash != self.spec.input_hash or handle.task_id != lease.task_id:
@@ -77,9 +78,19 @@ class DockerBackend:
         if self.artifacts.database is not store.database:
             raise PolicyDenied('artifact_database_context_mismatch')
         self.kind, self.task_deadline = kind, task_deadline
+        self.verification_profile = verification_profile
+        if kind not in {'execution', 'verification'}:
+            raise ValueError('known backend capability required')
+        if kind == 'verification':
+            from ..verification.contracts import VerificationProfile
+            if not isinstance(verification_profile, VerificationProfile) or verification_profile.execution != profile:
+                raise PolicyDenied('frozen_verification_profile_required')
+        elif verification_profile is not None:
+            raise PolicyDenied('verification_profile_not_an_agent_capability')
         self.started = False
         self.current = self.process = None
         self.last_inspection = None
+        self.last_capture = None
         self._cleanup_lock = threading.RLock()
 
     def start(self):
@@ -93,6 +104,10 @@ class DockerBackend:
         return result
 
     def resolve_command(self, command_id):
+        if self.kind == 'verification':
+            if command_id != 'verify_frozen':
+                raise PolicyDenied('verification_command_not_registered')
+            return ('python', '-I', '-B', '-m', 'mendtrace.verification.runner', '--profile', '/opt/mendtrace-control/profile.json')
         try:
             return self.profile.resolve(command_id)
         except ExecutionUnavailable:
@@ -107,6 +122,12 @@ class DockerBackend:
         for key, value in ResourceStore.labels(resource).items():
             arguments += ['--label', key + '=' + value]
         arguments += plan.mount_args(readonly_overlays=command is not None)
+        if self.kind == 'verification':
+            profile_file = plan.root / 'verification-profile.json'
+            write_json(profile_file, json.loads(self.verification_profile.json))
+            if os.name != 'nt':
+                profile_file.chmod(0o444)
+            arguments += ['--mount', mount_argument(profile_file, '/opt/mendtrace-control/profile.json', readonly=True)]
         if command is None:
             arguments += ['-i', self.profile.image_id, '--operation']
         else:
@@ -198,7 +219,7 @@ class DockerBackend:
             task = self.store.get(self.lease.task_id)
             if task['cancel_requested']:
                 raise _Cancelled
-            if task['state'] != 'running':
+            if task['state'] != ('verifying' if self.kind == 'verification' else 'running'):
                 raise StateConflict('task stopped during container execution')
             if time.monotonic() >= deadline:
                 raise TimeoutError
@@ -221,10 +242,11 @@ class DockerBackend:
             raise PolicyDenied('unsupported_docker_operation')
         if not self.started:
             self.start()
-        if self.kind == 'verification' and name in {'write_file', 'edit_file'}:
+        if self.kind == 'verification' and name != 'run_command':
             raise PolicyDenied('verification_backend_is_readonly')
         self.store.validate_lease(self.lease)
         self.last_inspection = None
+        self.last_capture = None
         timeout = self.profile.command_timeout
         if self.task_deadline is not None:
             timeout = min(timeout, self.task_deadline - time.time())
@@ -249,7 +271,13 @@ class DockerBackend:
                      'candidate_hash': plan.candidate_hash, 'read_only': name in {'read_file', 'glob', 'grep'},
                      'command_id': arguments.get('command_id'), 'paths': [arguments['file_path']] if 'file_path' in arguments else []}
         operation['operation_scope'] = identity['operation_scope']
-        resource = self.resources.plan(identity, self.profile.sha256, operation)
+        if self.kind == 'verification':
+            operation['verification_profile_hash'] = self.verification_profile.sha256
+            if identity.get('verification_phase') not in {'baseline', 'candidate'}:
+                raise PolicyDenied('frozen_verification_phase_required')
+            for key in ('verification_phase', 'patch_hash', 'original_candidate_hash', 'verification_workspace_id'):
+                operation[key] = identity[key]
+        resource = self.resources.plan(identity, self.profile.sha256, operation, verification=self.kind == 'verification')
         self.current = resource
         writer = None
         writer_errors = []
@@ -312,6 +340,7 @@ class DockerBackend:
             captured = capture_streams(protocol or self.artifacts, task_id=self.lease.task_id, action_id=identity['action_id'],
                                         stdout=self.process.stdout, stderr=self.process.stderr, wait=self._wait,
                                         stop=lambda: self._stop_resource(resource), timeout=timeout, limits=CaptureLimits())
+            self.last_capture = captured
             if captured.timed_out:
                 self.store.events.emit(Event(self.lease.task_id, 'execution.timed_out', {'resource_id': resource['id']},
                                              action_id=identity['action_id']))
