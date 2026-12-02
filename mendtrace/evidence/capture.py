@@ -14,6 +14,10 @@ class ExecutionCapture:
     exit_code: int | None
     timed_out: bool
 
+    @property
+    def evidence_complete(self):
+        return all(output.ref is not None and output.ref.complete for output in (self.stdout, self.stderr))
+
 
 def capture_streams(store, *, task_id, stdout, stderr, wait, stop, timeout,
                     action_id=None, limits=None):

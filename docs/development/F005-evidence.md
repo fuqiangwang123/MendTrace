@@ -21,3 +21,5 @@ F005.3：capture_streams 同时排空资源所有者提供的 stdout/stderr，�
 F005.4：TaskStore 在创建/状态/取消/租约/动作的同一事务追加事件；审批服务也使用同库事务。Dispatcher 的拒绝与 Hook 提议持久化，审计失败不被转换为执行许可。finish_action 返回与数据库一致的脱敏有界预览，重复结算不重复事件。156 项原状态/审批/分发及事件回归通过；4 项额外事务故障集成测试验证开始失败零执行、结束失败保留 running 未决意图、取消回滚、动作身份及秘密不入结果。没有把 SQLite 原子事务描述为外部操作 exactly-once。
 
 F005.5：ReportBuilder 从同一 SQLite 快照生成 result.json/report.md/events.jsonl 和带 hash 的 manifest.json。报告新目录独占创建，失败保留 .incomplete；工件缺失/损坏/不完整列入问题，独立验证未知不会因模型文本转成功。已有 F002 patch 只读校验后复制，包含已知秘密则保留原 hash 并拒绝导出原文；不伪造脱敏补丁原 hash。CLI 的 --output 配合显式 --database/--artifact-root，旧 patch 导出保持兼容。8 项报告集成验证通过，含重复导出一致、缺工件、限额、秘密补丁及损坏 JSONL 尾行。
+
+F005.6：故障集增加并发事件顺序、磁盘打开失败仍排空、审计落库失败遗留只读可查孤儿、清理失败保持主错误、32 MiB 生成流捕获峰值内存小于 4 MiB、重叠凭据和占位符脱敏。原文件不删除、不将孤儿自动补登记为有效证据。完整功能验收另记录真实全量结果及远端 CI，局部通过不代表整体完成。

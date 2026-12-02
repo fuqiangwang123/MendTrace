@@ -7,9 +7,10 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from ..repository.workspace import verify_handle
-from ..runtime.contracts import ArtifactRef
+from ..runtime.contracts import ArtifactRef, ToolResult
 from ..tasks.spec import canonical_json
 from .artifacts import EvidenceError, checked_path
+from .events import EVENT_TYPES
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,8 @@ def read_jsonl(source):
         try:
             event = json.loads(line)
             task, sequence = event['task_id'], event['sequence']
-            if event['schema_version'] != 1 or type(sequence) is not int or sequence <= previous.get(task, 0):
+            if (type(event['schema_version']) is not int or event['schema_version'] != 1
+                    or type(sequence) is not int or sequence <= previous.get(task, 0) or event['type'] not in EVENT_TYPES):
                 raise ValueError
         except (ValueError, TypeError, KeyError):
             raise EvidenceError('corrupt or unsupported JSONL event; SQLite remains authoritative') from None
@@ -107,6 +109,18 @@ class ReportBuilder:
         (output / '.incomplete').write_text('Export not committed until manifest.json exists.\n', encoding='utf-8')
         manifest, issues = {}, []
         artifact_rows = snapshot.pop('artifacts')
+        artifact_ids = {row['id'] for row in artifact_rows}
+        for action in snapshot['actions']:
+            types = [event['type'] for event in snapshot['events'] if event['action_id'] == action['id']]
+            if types.count('action.started') != 1 or (action['result_json'] is not None and types.count('action.finished') != 1):
+                issues.append({'action_id': action['id'], 'reason': 'missing_or_duplicate_action_audit'})
+            if action['result_json'] is not None:
+                try:
+                    result = ToolResult.from_json(action['result_json'])
+                    if any(ref.id not in artifact_ids for ref in result.artifact_refs):
+                        issues.append({'action_id': action['id'], 'reason': 'unregistered_result_artifact'})
+                except ValueError:
+                    issues.append({'action_id': action['id'], 'reason': 'invalid_structured_result'})
         exported_artifacts = []
         for row in artifact_rows:
             ref = ArtifactRef(**{key: bool(row[key]) if key == 'complete' else row[key]

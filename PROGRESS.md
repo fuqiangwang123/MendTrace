@@ -319,3 +319,5 @@ F005.3局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F005.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): commit action facts and mandatory audit events atomically。
 
 F005.5局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): export deterministic verified local evidence reports。
+
+F005.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。test(evidence): cover quota disk crash redaction and bounded-memory failures。
