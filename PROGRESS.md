@@ -405,3 +405,5 @@ F003.6集中本地验收：扩大真实Docker28 passed（239.11秒）；审批�
 F003.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(recovery): fence confirmed read-only recovery with actual Docker and immutable action evidence。
 
 F003.6本地提交6381f3bf763d336936d030945519d055075d7943，实际Docker后置联调已补验；F003完整门禁REVIEW_REQUIRED，等待完整远端CI，不复用早期foundation门禁冒充整体完成。
+
+F003完整功能远端验收：80ae5446837a20e11233b5c145aa24fa30b7cc5c，[CI 46875569556](https://github.com/fuqiangwang123/MendTrace/actions/runs/46875569556)，16/16 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。

@@ -2,7 +2,7 @@
 
 A coding agent harness for controlled repository repair with independent verification and traceable evidence.
 
-MendTrace 仓库修复助手面向固定版本 Python 仓库的诊断、补丁生成与独立验证。当前 0.1.0 持续开发版本已验收任务契约、结构化结果、SQLite 基础状态、权限、工件、上下文预算和 Docker 后端；受控修复与独立验证已完成验收；真实容器恢复联调与评测/Skills/RepoMap/Memory继续按队列推进。实时状态与证据以[唯一任务队列](docs/development/task_index.md)和[进度](PROGRESS.md)为准。
+MendTrace 仓库修复助手面向固定版本 Python 仓库的诊断、补丁生成与独立验证。当前 0.1.0 持续开发版本已验收任务契约、结构化结果、SQLite 基础状态、权限、工件、上下文预算和 Docker 后端；受控修复与独立验证已完成验收；真实容器有限恢复也已完成验收，评测/Skills/RepoMap/Memory继续按队列推进。实时状态与证据以[唯一任务队列](docs/development/task_index.md)和[进度](PROGRESS.md)为准。
 
 ## 当前能力
 

@@ -469,7 +469,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -477,9 +477,9 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": "6381f3bf763d336936d030945519d055075d7943",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN",
-      "docker_verification": "LOCAL_VERIFIED",
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS",
+      "docker_verification": "VERIFIED",
       "stop_reason": null
     },
     {
@@ -1953,13 +1953,14 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "ci_status": "SUCCESS"
     },
     "F003": {
-      "status": "REVIEW_REQUIRED",
+      "status": "COMPLETED",
       "evidence": [
-        "docs/development/F003-state.md"
+        "docs/development/F003-state.md",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/46875569556"
       ],
-      "commit_sha": "6381f3bf763d336936d030945519d055075d7943",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN",
+      "commit_sha": "80ae5446837a20e11233b5c145aa24fa30b7cc5c",
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS",
       "foundation": {
         "status": "COMPLETED",
         "evidence": [

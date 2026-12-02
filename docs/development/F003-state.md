@@ -94,3 +94,7 @@ CLI默认`task resume --inspect`保持离线只读；显式`--docker-executable 
 面试：为什么TTL到期还需查Docker？时钟到期不能证明进程停止；先观察实际资源再fence旧执行者。为什么不把unknown写成failed后重跑？外部写可能已经发生，改标签不能消除副作用；这里保留文件和原记录并阻塞。为什么只读也限制三次？避免故障下无限续租/重试，后续需要显式诊断。恢复为何不加载Session就继续？历史只能作提示，不能授予lease、工具权限或verified。
 
 F003.6集中本地验收：扩大真实Docker28 passed（239.11秒）；审批边界1 passed（7.65秒），恢复blocked只读任务不批准待处理写入；最终镜像sha256:c8696631c49175d4d88fb46e45afb4ac0a02d275008f0ec1a962d015b2733869复核3 passed（39.05秒）。软件全量1217 passed、58 skipped（56项指定Docker已另验+2项Windows平台）、1 deselected（529.39秒）；新增审批用例在全量采集后独立补验。构建/Twine/分发通过（262项sdist/97项wheel），92个Python源码一致、wheel资源43 passed1 skipped（14.91秒）。Ruff/compileall/pip check/demo/工程门禁通过。专门代码与测试质量审查补强了损坏资源Profile/Operation错误及实际资源移除要求；未知读写/命令/验证不自动重放，原动作/文件/预算保留。完整功能远端CI尚待，不提前COMPLETED。
+
+远端验收：源提交`80ae5446837a20e11233b5c145aa24fa30b7cc5c`，[CI 46875569556](https://github.com/fuqiangwang123/MendTrace/actions/runs/46875569556)全16项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。
+
+最终CI46875569556源80ae544：15项首次成功，macOS3.12未获得hosted runner而cancelled，平台注释确认arm64容量限制，无执行步骤；仅重跑该项后同源同run最终16/16成功。实际GitHub develop SHA一致；F003整体COMPLETED，.6 Docker状态VERIFIED，foundation历史证据保留，未知动作不重放、main未合并。
