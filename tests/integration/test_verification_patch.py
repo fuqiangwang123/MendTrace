@@ -1,6 +1,7 @@
 """Only independently reconstructed and verified patches may commit verified."""
 import pytest
 
+from mendtrace.evidence.artifacts import EvidenceError
 from mendtrace.verification.verifier import Verifier
 from tests.integration.test_verification_baseline import frozen_profile
 
@@ -62,7 +63,7 @@ def test_real_corrupt_baseline_evidence_is_rejected_before_new_execution(repair_
     ref = baseline['artifact_refs'][0]
     (verifier.artifacts.root / ref['relative_path']).write_bytes(b'corrupt evidence')
     (handle.checkout / 'src/app.py').write_bytes(b'def add(a, b):\n    return a + b\n')
-    with pytest.raises(ValueError, match='hash mismatch'):
+    with pytest.raises(EvidenceError, match='hash mismatch'):
         verifier.verify_patch()
     assert store.get(spec.task_id)['state'] == 'running'
     assert len(verifier.last_backend.inspect()) == 1

@@ -44,3 +44,7 @@ F008.3扩展后10项资产负向检查通过（28.47秒），包含配置遗漏/
 F008.4设计：要求已持久化且工件完整的reproduced基线；F002生成允许patch并冻结候选hash，空patch/保护路径拒绝；新基线用可信Git apply重建，重新导出的patch SHA及完整候选树hash必须一致。patch加入同任务F005工件并校验原始SHA，避免预览截断或候选缓存成为裁判；用户并发修改保留并阻塞，verified只引用确实验证的固定patch。
 
 F008.4真实Docker三项通过（52.45秒）：同一失败基线后空patch拒绝、错误patch判failed并保留running、正确标准patch独立verified；允许新增源码从新Git基线重建并通过；提交判定前用户并发改动被保留且blocked。fresh重导出的patch SHA与完整候选hash均匹配，结果引用F005完整原始patch工件。首轮缺verify_patch方法产生真实TDD失败，未删断言。基线工件损坏会在新动作前失败，另行补测。
+
+工件损坏负向首轮1 failed/3 deselected（8.05秒）：实际EvidenceError已拒绝损坏工件，测试错期望ValueError；这是测试类型错误。97124b9保留，F008.4退回待审，修正为精确EvidenceError且保留hash mismatch及无新执行断言，整体重测后再本地验收。
+
+F008.4修复类型断言后四项真实Docker补丁测试全部通过（66.12秒），JUnit持久化到F008-patch-final.xml；保留空/错/正确/新增源码/并发修改/损坏工件全部断言。只有此轮重测通过后恢复LOCAL_COMPLETED，追加独立修复提交，不改写97124b9历史。

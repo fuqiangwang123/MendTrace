@@ -379,3 +379,7 @@ F008.2局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F008.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): freeze all protected tests configuration and runner assets from Git objects。
 
 F008.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): rebuild allowed patches in fresh baselines and preserve verified patch evidence。
+
+F008.4提交97124b9后核验新增损坏工件负向测试失败：产品实际正确抛EvidenceError，测试错误期望ValueError。先前本地完成标记撤回REVIEW_REQUIRED，保留提交历史并追加类型断言修复，全部四项真实Docker补丁测试重跑后才恢复本地完成，不Push、不宣称完整功能完成。
+
+F008.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。test(verification): assert typed evidence corruption failures before accepting patches。
