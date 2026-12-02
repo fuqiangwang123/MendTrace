@@ -411,3 +411,5 @@ F003完整功能远端验收：80ae5446837a20e11233b5c145aa24fa30b7cc5c，[CI 46
 F009.1局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(eval): freeze run identities denominators and nullable reproducible metrics。
 
 F009.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(eval): add eight pinned synthetic cases with licensed standard-patch admission。
+
+F009.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(eval): revalidate frozen admission from SQLite artifacts and immutable provenance。

@@ -4,8 +4,9 @@ import time
 import uuid
 from pathlib import Path
 
-from ..evidence.artifacts import checked_path
+from ..evidence.artifacts import ArtifactStore, checked_path
 from ..evidence.report import ReportBuilder
+from ..execution.doctor import IMAGE_ID
 from ..execution.profiles import ExecutionProfile
 from ..repository.editing import TextChange, apply_changes
 from ..repository.git import git, inspect_repository
@@ -16,7 +17,7 @@ from ..tasks.store import TaskStore
 from ..verification.integrity import freeze_profile
 from ..verification.verifier import Verifier
 from .dataset import checksum, load_frozen_dataset
-from .results import read_document, write_document
+from .results import read_document, verify_report_bundle, write_document
 
 
 def prepare_case_task(case, source, commit, root, purpose):
@@ -69,11 +70,13 @@ def admit_case(case, root, image, cli):
             'profile_hash': profile.sha256, 'profile': json.loads(profile.json), 'task_id': spec.task_id,
             'baseline_verdict': baseline['verdict'], 'standard_patch_verdict': result['verdict'] if result else None,
             'admitted': exported['verdict'] == 'verified', 'report': str(report.output), 'model_calls': 0,
-            'case_content_sha256': case.content_sha256, 'reason': (result or baseline)['reason']}
+            'case_content_sha256': case.content_sha256, 'reason': (result or baseline)['reason'],
+            'report_sha256': digest(report.result.read_bytes()), 'manifest_sha256': digest(report.manifest.read_bytes())}
 
 
 def admit_tasks(output, image_id, cli, *, dataset_path=None, case_ids=None):
     dataset = load_frozen_dataset(dataset_path)
+    ExecutionProfile('verify', image_id)  # Reject mutable/invalid images before creating any fixture.
     selected = tuple([case.id for case in dataset.cases] if case_ids is None else case_ids)
     if not selected or len(set(selected)) != len(selected) or set(selected) - {case.id for case in dataset.cases}:
         raise ValueError('unique explicit subset of frozen cases required')
@@ -116,6 +119,10 @@ def load_admission(path):
     data = read_document(path)
     dataset = load_frozen_dataset()
     if (data.get('kind') != 'synthetic_admission' or data.get('frozen') is not True or data.get('dataset_hash') != dataset.sha256
+            or data.get('dataset_id') != dataset.id or data.get('dataset_version') != dataset.version
+            or data.get('source_kind') != 'synthetic_original' or data.get('license') != 'MIT'
+            or data.get('real_model_effect_measured') is not False
+            or not isinstance(data.get('image_id'), str) or IMAGE_ID.fullmatch(data['image_id']) is None
             or data.get('admission_hash') != checksum({key: value for key, value in data.items() if key != 'admission_hash'})):
         raise ValueError('complete frozen admission required before running or selecting a denominator')
     selected, eligible, rows = data.get('selected_case_ids'), data.get('eligible_case_ids'), data.get('cases')
@@ -140,8 +147,27 @@ def load_admission(path):
                 raw = stream.read(4 * 1024 * 1024 + 1)
             if len(raw) > 4 * 1024 * 1024:
                 raise ValueError('admission report exceeds bound')
-            result = json.loads(raw)
+            report_root = report.parent
+            manifest_path = checked_path(report_root / 'manifest.json')
+            with manifest_path.open('rb') as stream:
+                manifest_bytes = stream.read(1024 * 1024 + 1)
+            if len(manifest_bytes) > 1024 * 1024:
+                raise ValueError('admission report manifest exceeds bound')
+            # Old v1 receipts are supported only after the same authoritative
+            # SQLite and artifact revalidation below; never mutate their inputs.
+            result = verify_report_bundle(report_root, result_hash=row.get('report_sha256', digest(raw)),
+                                          manifest_hash=row.get('manifest_sha256', digest(manifest_bytes)))
             if (result.get('verdict') != 'verified' or result.get('task', {}).get('id') != row['task_id']
                     or result.get('input', {}).get('base_commit') != row['source_commit']):
                 raise ValueError('standard-patch admission report disagrees')
+            case_root = path.parent / 'cases' / row['case_id']
+            database_path = checked_path(case_root / 'facts.sqlite')
+            if not database_path.is_file() or not checked_path(case_root / 'artifacts').is_dir():
+                raise ValueError('persisted standard-patch facts or artifacts missing')
+            store = TaskStore(Database(database_path))
+            artifacts = ArtifactStore(store.database, case_root / 'artifacts')
+            facts = ReportBuilder(store, artifacts).inspect(row['task_id'])
+            if (facts['verdict'] != 'verified' or facts['base_commit'] != row['source_commit']
+                    or facts['repository_id'] != row['repository_id'] or facts['profile_hash'] != row['profile_hash']):
+                raise ValueError('standard-patch SQLite facts or artifact evidence changed')
     return dataset, data

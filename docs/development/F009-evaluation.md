@@ -17,3 +17,15 @@ F009.1实际测试：指标/RunSpec22 passed（0.23秒），覆盖固定分母�
 admit_case只在新的应用自有合成目录建立真实当前Git基线，作者明确为fixture@example.invalid测试身份，不伪造开发历史或操作用户目标仓库；复用F002 TextChange四字段写允许源码，复用F008 Verifier执行真实Docker基线与标准patch，SQLite、工件和报告保留。原始合成source字节不变，标准答案不加入Agent上下文，模型调用为0。
 
 实际验收：指标/夹具/序列化共36 passed（0.44秒）；8/8正式题分别reproduced→verified，准入指纹bdaae3609520718560ccf4a8e83850747e833d21673bb9705818f8536ad05470，使用固定镜像sha256:c8696631c49175d4d88fb46e45afb4ac0a02d275008f0ec1a962d015b2733869。真实Commit/Profile与标准patch工件在.local/continuous-batch/F009-formal-admission持久保存，仅本地，不上传Public；未专门采集本轮准入总耗时，不编造性能。完整F009尚未验收。
+
+F009.3设计：冻结后分母及8个源Commit不再变动；读取准入时同时复核原SQLite verified事实、固定Profile及所有真实工件，而非只相信导出的verified文字。为复用F005，增加无导出副作用的ReportBuilder.inspect，和build共享既有动作审计与独立判据；旧v1准入缺少额外导出hash时仍必须通过SQLite/工件再验证，不改原准入文件或重建源Git。
+
+## F009.3：冻结分母与真实证据复核
+
+8个实际标准patch准入完成后，eligible_case_ids与Source Commit/Profile/镜像形成独立固定指纹；运行阶段不能删除失败/阻塞/中断题。load_admission复核数据版本/许可/合成标签/固定镜像、源路径边界、原始报告完整manifest，以及SQLite与所有真实工件。ReportBuilder.inspect与build共享原动作审计及独立判据，返回最小元数据，不重导出、不执行工具或模型。旧v1准入在同样SQLite/工件严格复核下继续可用，未修改已冻结的8个源Commit/分母。
+
+实际测试：指标/数据/原F005证据回归51 passed（31.72秒）；冻结漂移/空合格集/假verified标签11 passed，指定Docker门禁完整13 passed（41.09秒），包含真实gold→分别损坏live stderr与exported patch后拒绝准入。8项既有准入也已直接以SQLite/工件再验证通过，不重复创建题目。
+
+保留失败：初次真实损坏测试在Windows默认深临时目录遇trusted_runner_failed基础设施错误（2 failed/11 passed）；改用项目.local内新建短目录，保留相同镜像/安全参数/断言后全部通过。具体底层路径原因未完全定位，不声称支持任意路径长度；未安装软件或更改系统设置，原失败证据保留。初次回归命令误用不存在的test_report.py，0 tests，纠正实际路径后51项通过，不把未运行算通过。
+
+持续CI兼容：Docker验收状态是可变验收元数据，receipt仅走工程门禁；任何源码/依赖/队列契约修改仍全矩阵。真实inline selector在独立Git夹具验证metadata=false、dependency=true、中文source=true。并显式UTF-8/NUL读取Git输出，修复Windows默认编码导致无意义全量触发与非ASCII路径误分类。未关闭任何实际测试、未修改桌面Automation；旧F003记录CI的3个macOS容量取消已核实无执行步骤并仅重跑未成功项，正式源码80ae544已有16项成功。

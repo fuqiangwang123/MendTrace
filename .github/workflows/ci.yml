@@ -40,10 +40,10 @@ jobs:
           from pathlib import Path
           base = os.environ.get("BASE_SHA", "")
           if base and set(base) != {"0"}:
-              command = ["git", "diff", "--name-only", "--no-renames", base, "HEAD"]
+              command = ["git", "diff", "--name-only", "-z", "--no-renames", base, "HEAD"]
           else:
-              command = ["git", "ls-files"]
-          paths = subprocess.check_output(command, text=True).splitlines()
+              command = ["git", "ls-files", "-z"]
+          paths = [path for path in subprocess.check_output(command, encoding="utf-8").split("\0") if path]
           prefixes = ("mendtrace/", "tests/", "scripts/", "examples/", "requirements/", "docker/", ".github/", ".agents/", ".codex/")
           rules = {"AGENTS.md", "PLANS.md", "CONTRIBUTING.md", "pyproject.toml", ".gitignore",
                    "docs/development/workflow.md", "docs/development/code_metrics.md",
@@ -54,7 +54,7 @@ jobs:
               # Receipt-only updates still pass the engineering gate, but do
               # not repeat the full matrix for the same accepted source code.
               mutable = {"status", "actual_effort", "evidence", "checkpoint", "commit_sha",
-                         "backup_status", "ci_status", "stop_reason"}
+                         "backup_status", "ci_status", "stop_reason", "docker_verification"}
               def contract(text):
                   data = json.loads(re.search(r"<!-- development-queue -->\s*```json\s*(.*?)```", text, re.S).group(1))
                   data["tasks"] = [{k: v for k, v in task.items() if k not in mutable} for task in data["tasks"]]
@@ -62,7 +62,7 @@ jobs:
                   data.pop("feature_acceptance", None)
                   return data
               try:
-                  previous = subprocess.check_output(["git", "show", f"{base}:{queue_path}"], text=True)
+                  previous = subprocess.check_output(["git", "show", f"{base}:{queue_path}"], encoding="utf-8")
                   runtime = contract(previous) != contract(Path(queue_path).read_text(encoding="utf-8"))
               except (subprocess.CalledProcessError, ValueError, AttributeError, KeyError):
                   runtime = True

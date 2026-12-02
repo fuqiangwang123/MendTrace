@@ -99,6 +99,43 @@ class ReportBuilder:
                 result[name] = [dict(row) for row in rows]
             return result
 
+    @staticmethod
+    def _action_issues(snapshot, artifact_rows):
+        issues = []
+        artifact_ids = {row['id'] for row in artifact_rows}
+        for action in snapshot['actions']:
+            types = [event['type'] for event in snapshot['events'] if event['action_id'] == action['id']]
+            if types.count('action.started') != 1 or (action['result_json'] is not None and types.count('action.finished') != 1):
+                issues.append({'action_id': action['id'], 'reason': 'missing_or_duplicate_action_audit'})
+            if action['result_json'] is not None:
+                try:
+                    result = ToolResult.from_json(action['result_json'])
+                    if any(ref.id not in artifact_ids for ref in result.artifact_refs):
+                        issues.append({'action_id': action['id'], 'reason': 'unregistered_result_artifact'})
+                except ValueError:
+                    issues.append({'action_id': action['id'], 'reason': 'invalid_structured_result'})
+        return issues
+
+    def inspect(self, task_id):
+        """Rejudge persisted evidence without exporting, executing or changing task facts."""
+        frozen = self.store.spec(task_id)
+        snapshot = self._snapshot(task_id)
+        if snapshot['input_hash'] != frozen.input_hash:
+            raise EvidenceError('inspection input changed during snapshot')
+        issues = self._action_issues(snapshot, snapshot['artifacts'])
+        for row in snapshot['artifacts']:
+            try:
+                ref = ArtifactRef(**{key: bool(row[key]) if key == 'complete' else row[key]
+                                      for key in ('id', 'relative_path', 'sha256', 'media_type', 'bytes', 'complete')})
+                self.artifacts.verify(ref, task_id=task_id)
+            except (ValueError, TypeError, KeyError, EvidenceError, OSError):
+                issues.append({'artifact_id': row['id'], 'reason': 'artifact_missing_corrupt_or_incomplete'})
+        verdict, reason, record = self._verification(snapshot, issues)
+        return {'task_id': task_id, 'state': snapshot['task']['state'], 'input_hash': frozen.input_hash,
+                'base_commit': frozen.base_commit, 'repository_id': frozen.repository_id,
+                'profile_hash': record['profile_hash'] if record else None,
+                'verdict': verdict, 'reason': reason, 'evidence_issues': issues, 'execution_started': False}
+
     def build(self, task_id, output, *, handle=None):
         frozen = self.store.spec(task_id)
         snapshot = self._snapshot(task_id)
@@ -112,20 +149,9 @@ class ReportBuilder:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.mkdir()  # Explicitly reject every pre-existing directory, including empty ones.
         (output / '.incomplete').write_text('Export not committed until manifest.json exists.\n', encoding='utf-8')
-        manifest, issues = {}, []
+        manifest = {}
         artifact_rows = snapshot.pop('artifacts')
-        artifact_ids = {row['id'] for row in artifact_rows}
-        for action in snapshot['actions']:
-            types = [event['type'] for event in snapshot['events'] if event['action_id'] == action['id']]
-            if types.count('action.started') != 1 or (action['result_json'] is not None and types.count('action.finished') != 1):
-                issues.append({'action_id': action['id'], 'reason': 'missing_or_duplicate_action_audit'})
-            if action['result_json'] is not None:
-                try:
-                    result = ToolResult.from_json(action['result_json'])
-                    if any(ref.id not in artifact_ids for ref in result.artifact_refs):
-                        issues.append({'action_id': action['id'], 'reason': 'unregistered_result_artifact'})
-                except ValueError:
-                    issues.append({'action_id': action['id'], 'reason': 'invalid_structured_result'})
+        issues = self._action_issues(snapshot, artifact_rows)
         exported_artifacts = []
         for row in artifact_rows:
             ref = ArtifactRef(**{key: bool(row[key]) if key == 'complete' else row[key]
