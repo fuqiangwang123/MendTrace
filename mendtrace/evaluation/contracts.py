@@ -18,6 +18,7 @@ class RunSpec:
     selection_hash: str
     enhancement: str = 'none'
     enhancement_hash: str | None = None
+    model_configuration_hash: str | None = None
 
     def __post_init__(self):
         hashes = [self.dataset_hash, self.admission_hash, self.engine_source_hash, self.budget_hash, self.selection_hash]
@@ -25,11 +26,14 @@ class RunSpec:
             hashes.append(self.model_script_hash)
         if self.enhancement_hash is not None:
             hashes.append(self.enhancement_hash)
+        if self.model_configuration_hash is not None:
+            hashes.append(self.model_configuration_hash)
         if any(not isinstance(value, str) or len(value) != 64 or any(char not in '0123456789abcdef' for char in value) for value in hashes):
             raise ValueError('exact frozen SHA256 inputs required')
         if (self.model_mode not in {'scripted', 'api'} or not isinstance(self.model, str) or not 0 < len(self.model) <= 200
                 or self.model_mode == 'scripted' and self.model_script_hash is None
                 or self.model_mode == 'api' and self.model_script_hash is not None
+                or self.model_mode == 'api' and self.model_configuration_hash is None
                 or self.enhancement not in {'none', 'skills', 'repomap', 'memory'}
                 or (self.enhancement == 'none') != (self.enhancement_hash is None)
                 or not isinstance(self.image_id, str) or not self.image_id.startswith('sha256:')

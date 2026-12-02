@@ -413,3 +413,14 @@ F009.1局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F009.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(eval): add eight pinned synthetic cases with licensed standard-patch admission。
 
 F009.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(eval): revalidate frozen admission from SQLite artifacts and immutable provenance。
+
+
+## 定时恢复F009.4（2026-12-03）
+
+已取得新的真实OS锁并保全上轮F009未提交文件；远端ac3c9a1的CI46879949730实际attempt2 success、16/16，原失败历史不改写。
+Docker version/info/compose实际通过，Linux Engine可用。复用未提交runner及既有8题准入，不重建任务或标准答案。
+软件41项通过，独立候选53 passed/2项Docker准入测试未在该软件轮启用；本轮另实际运行完整8题脚本Agent→Docker→独立Verifier，8/8 verified、16请求/24动作、0工具失败，逐题耗时合计150.11秒。
+这是已知标准答案的公开合成协议验收，不是模型推理修复率；Token/费用仍null，未调用API。JSON/CSV重算及全部8份真实报告再验一致。
+实际引擎指纹覆盖当前软件文件，含未使用的API factory草稿；脚本runner从未导入/调用该草稿，提交前只规范runner末尾空行，逻辑与实际执行相同；真实运行使用原指纹，不用后续提交SHA替代。
+专门代码/测试质量自审、候选完整Ruff/工程门禁通过，源hash冻结、取消分母、异常脱敏、输出目录保护均有测试。F009完整功能门禁不提前完成。
+本轮继续F009.5，而不以本地子任务提交为退出点；实际提交SHA写随后queue/checkpoint。来源许可和原始证据仅本地保留，不上传缓存或运行目录。

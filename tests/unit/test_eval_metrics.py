@@ -76,7 +76,7 @@ def test_declared_mode_alone_is_not_real_model_evidence():
         replace(run_spec(), enhancement='skills')
     with pytest.raises(ValueError):
         replace(run_spec(), model_mode='api')
-    base = replace(run_spec(), model_mode='api', model_script_hash=None)
+    base = replace(run_spec(), model_mode='api', model_script_hash=None, model_configuration_hash='5'*64)
     enhanced = replace(base, enhancement='memory', enhancement_hash='4'*64)
     rows = [{'case_id': 'a', 'verdict': 'unknown'}]
     assert compare_runs(base, enhanced, rows, rows, ['a'])['real_model_effect_measured'] is False

@@ -29,3 +29,7 @@ F009.3设计：冻结后分母及8个源Commit不再变动；读取准入时同�
 保留失败：初次真实损坏测试在Windows默认深临时目录遇trusted_runner_failed基础设施错误（2 failed/11 passed）；改用项目.local内新建短目录，保留相同镜像/安全参数/断言后全部通过。具体底层路径原因未完全定位，不声称支持任意路径长度；未安装软件或更改系统设置，原失败证据保留。初次回归命令误用不存在的test_report.py，0 tests，纠正实际路径后51项通过，不把未运行算通过。
 
 持续CI兼容：Docker验收状态是可变验收元数据，receipt仅走工程门禁；任何源码/依赖/队列契约修改仍全矩阵。真实inline selector在独立Git夹具验证metadata=false、dependency=true、中文source=true。并显式UTF-8/NUL读取Git输出，修复Windows默认编码导致无意义全量触发与非ASCII路径误分类。未关闭任何实际测试、未修改桌面Automation；旧F003记录CI的3个macOS容量取消已核实无执行步骤并仅重跑未成功项，正式源码80ae544已有16项成功。
+
+F009.4设计：逐题复用原TaskController/Agent；运行开始即落全体选中行，任务前标unknown/in_progress，任务后原子保存，取消保留其余not_run；初始分母、预算/模型/源码/环境hash冻结。默认仅已知答案脚本，API产品路径必须显式授权和预算/价格/批准计划；本次开发不执行任何付费API。单题/全集都要求新输出目录，原source不改，输出失败/阻塞/unknown不能被遗漏。
+
+F009.4实际恢复验证：41软件单测、独立候选53 passed/2 skipped，真实固定镜像下8题已知答案脚本全部verified，16请求/24动作，Token/价格缺失保持null。所有报告重新复核一致；软件测试和脚本协议结果分开，不宣称真实模型修复率。正常取消保留not_run，普通试验异常只暴露安全异常类型，不把失败行丢出分母。
