@@ -36,6 +36,9 @@ class EventSink:
 
     def emit(self, event: Event, *, connection=None):
         identifier(event.task_id)
+        for value in (event.action_id, event.run_id, event.session_id, event.tool_call_id, event.parent_id):
+            if value is not None and (not isinstance(value, str) or not value or len(value.encode('utf-8')) > 256):
+                raise ValueError('bounded event correlation identifiers required')
         if type(event.schema_version) is not int or event.schema_version != 1 or event.type not in EVENT_TYPES or not isinstance(event.payload, dict):
             raise ValueError('invalid versioned event')
         payload = canonical_json(self.redactor.sanitize(event.payload))

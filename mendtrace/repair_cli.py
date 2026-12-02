@@ -3,6 +3,8 @@ import argparse
 import json
 from pathlib import Path
 
+from .evidence.artifacts import ArtifactStore, EvidenceError
+from .evidence.report import ReportBuilder
 from .paths import state_home
 from .policy.approvals import ApprovalService
 from .repository.git import RepositoryError, inspect_repository
@@ -41,13 +43,26 @@ def main(argv=None):
             sub.add_argument("--task-id", required=True)
         if name == "export":
             sub.add_argument("--preview", action="store_true", help="Print full patch after exporting its hashed artifact")
-        if name in ("register", "cancel", "resume", "show", "approvals"):
-            sub.add_argument("--database", type=Path, required=name != "show", help="Explicit trusted control-plane SQLite file")
+            sub.add_argument('--output', type=Path, help='New report directory; never overwrite existing output')
+            sub.add_argument('--artifact-root', type=Path, help='Explicit trusted artifact store used during capture')
+        if name in ("register", "cancel", "resume", "show", "approvals", "export"):
+            sub.add_argument("--database", type=Path, required=name not in {"show", "export"}, help="Explicit trusted control-plane SQLite file")
         if name == "resume":
             sub.add_argument("--inspect", action="store_true", required=True, help="Inspect only; never replay an unconfirmed action")
     args = parser.parse_args(argv)
+    if args.action == 'export' and args.output and (not args.database or not args.artifact_root):
+        parser.error('report export requires explicit --database and --artifact-root')
     try:
-        if args.action in {"register", "cancel", "resume", "approve", "approvals"} or (args.action == "show" and args.database):
+        if args.action == 'export' and args.output:
+            if not args.database.is_file():
+                raise StateConflict('task database does not exist')
+            database = Database(args.database)
+            store = TaskStore(database)
+            artifacts = ArtifactStore(database, args.artifact_root)
+            handle = load_workspace(args.managed_root, args.task_id, active=False)
+            bundle = ReportBuilder(store, artifacts).build(args.task_id, args.output, handle=handle)
+            result = {'task_id': args.task_id, 'output': str(bundle.output), 'verdict': 'unknown', 'execution_started': False}
+        elif args.action in {"register", "cancel", "resume", "approve", "approvals"} or (args.action == "show" and args.database):
             handle = None
             if args.action in {"register", "resume"}:
                 handle = load_workspace(args.managed_root, args.task_id)
@@ -106,6 +121,6 @@ def main(argv=None):
                           "checkout": str(handle.checkout),
                           "state": json.loads((handle.root / "owner.json").read_text(encoding="utf-8"))["state"]}
         print(json.dumps(result, ensure_ascii=False))
-    except (TaskSpecError, RepositoryError, OSError, UnicodeError, StorageError, StateConflict) as error:
+    except (TaskSpecError, RepositoryError, OSError, UnicodeError, StorageError, StateConflict, EvidenceError) as error:
         print(json.dumps({"error": type(error).__name__, "message": str(error) if isinstance(error, ValueError) else "local I/O failed"}))
         raise SystemExit(2) from None

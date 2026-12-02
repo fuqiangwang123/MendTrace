@@ -19,3 +19,5 @@ F005.2：ArtifactStore/CaptureLimits 使用真实文件与 SQLite 预留；超�
 F005.3：capture_streams 同时排空资源所有者提供的 stdout/stderr，共享动作额度；不创建执行命令或宿主回退。所有者负责 wait(timeout)/stop()，超时保留已捕获证据并单独标记 timed_out。真实合成子进程双管道各 8 MiB、总捕获限制 100000 字节可退出，超时输出经脱敏且仍可校验；24 项局部/集成测试通过。完整管道证据与成功执行是不同字段，不将前者作为后者。
 
 F005.4：TaskStore 在创建/状态/取消/租约/动作的同一事务追加事件；审批服务也使用同库事务。Dispatcher 的拒绝与 Hook 提议持久化，审计失败不被转换为执行许可。finish_action 返回与数据库一致的脱敏有界预览，重复结算不重复事件。156 项原状态/审批/分发及事件回归通过；4 项额外事务故障集成测试验证开始失败零执行、结束失败保留 running 未决意图、取消回滚、动作身份及秘密不入结果。没有把 SQLite 原子事务描述为外部操作 exactly-once。
+
+F005.5：ReportBuilder 从同一 SQLite 快照生成 result.json/report.md/events.jsonl 和带 hash 的 manifest.json。报告新目录独占创建，失败保留 .incomplete；工件缺失/损坏/不完整列入问题，独立验证未知不会因模型文本转成功。已有 F002 patch 只读校验后复制，包含已知秘密则保留原 hash 并拒绝导出原文；不伪造脱敏补丁原 hash。CLI 的 --output 配合显式 --database/--artifact-root，旧 patch 导出保持兼容。8 项报告集成验证通过，含重复导出一致、缺工件、限额、秘密补丁及损坏 JSONL 尾行。

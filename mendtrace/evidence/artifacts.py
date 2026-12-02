@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..runtime.contracts import ArtifactRef
+from ..storage.database import StorageError
 from ..tasks.spec import identifier
 from .events import Event, EventSink
 from .redaction import Redactor
@@ -86,12 +87,23 @@ class ArtifactStore:
             reserved = connection.execute('SELECT COALESCE(SUM(reserved_bytes),0) FROM artifact_reservations WHERE task_id=?', (task_id,)).fetchone()[0]
             action_used = connection.execute('SELECT COALESCE(SUM(bytes),0) FROM artifacts WHERE task_id=? AND action_id=?',
                                              (task_id, action_id)).fetchone()[0] if action_id else 0
-            available = max(0, min(limits.action_bytes - action_used, limits.task_bytes - used - reserved))
+            # Reservations without a released result conservatively occupy the action
+            # allowance too. Controlled actions are sequential; this also fails closed
+            # if a caller accidentally opens two budgets for the same live action.
+            action_reserved = reserved if action_id is not None else 0
+            available = max(0, min(limits.action_bytes - action_used - action_reserved, limits.task_bytes - used - reserved))
             connection.execute('INSERT INTO artifact_reservations VALUES (?,?,?,?)', (reservation, task_id, available, time.time()))
         try:
             yield CaptureBudget(task_id, action_id, available)
-        finally:
-            # Stale reservations after process death conservatively retain quota until inspection.
+        except BaseException:
+            # Preserve the primary failure if cleanup also encounters a broken disk/DB.
+            try:
+                with self.database.transaction() as connection:
+                    connection.execute('DELETE FROM artifact_reservations WHERE id=?', (reservation,))
+            except StorageError:
+                pass  # Stale reservation remains conservative evidence for inspection.
+            raise
+        else:
             with self.database.transaction() as connection:
                 connection.execute('DELETE FROM artifact_reservations WHERE id=?', (reservation,))
 
@@ -210,3 +222,21 @@ class ArtifactStore:
         if require_complete and not ref.complete:
             raise EvidenceError('required artifact capture is incomplete')
         return path
+
+    def inspect_orphans(self, task_id):
+        """Read-only crash inspection; never delete or register an unproven file."""
+        identifier(task_id)
+        folder = checked_path(self.root / hashlib.sha256(task_id.encode()).hexdigest())
+        with self.database.transaction() as connection:
+            known = {row[0] for row in connection.execute('SELECT relative_path FROM artifacts WHERE task_id=?', (task_id,))}
+        orphans = []
+        if folder.exists():
+            for index, path in enumerate(folder.iterdir()):
+                if index >= 10000:
+                    raise EvidenceError('orphan inspection exceeds bounded file count')
+                checked_path(path)
+                relative = path.relative_to(self.root).as_posix()
+                if path.is_file() and relative not in known:
+                    orphans.append({'relative_path': relative, 'bytes': path.stat().st_size, 'sha256': self._hash(path),
+                                    'reason': 'unregistered_crash_or_failed_capture'})
+        return sorted(orphans, key=lambda item: item['relative_path'])
