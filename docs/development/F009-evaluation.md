@@ -33,3 +33,6 @@ F009.3设计：冻结后分母及8个源Commit不再变动；读取准入时同�
 F009.4设计：逐题复用原TaskController/Agent；运行开始即落全体选中行，任务前标unknown/in_progress，任务后原子保存，取消保留其余not_run；初始分母、预算/模型/源码/环境hash冻结。默认仅已知答案脚本，API产品路径必须显式授权和预算/价格/批准计划；本次开发不执行任何付费API。单题/全集都要求新输出目录，原source不改，输出失败/阻塞/unknown不能被遗漏。
 
 F009.4实际恢复验证：41软件单测、独立候选53 passed/2 skipped，真实固定镜像下8题已知答案脚本全部verified，16请求/24动作，Token/价格缺失保持null。所有报告重新复核一致；软件测试和脚本协议结果分开，不宣称真实模型修复率。正常取消保留not_run，普通试验异常只暴露安全异常类型，不把失败行丢出分母。
+
+
+F009.5命令：`mendtrace eval run --admission <已冻结准入.json> --output <新目录> --model scripted [--case SYN-D01]`；`mendtrace eval summary <已有结果目录>`只读重算JSON/CSV及逐题报告。summary.json可重新派生，不能覆盖真实结果；删除行/改变选择/CSV漂移拒绝，缺独立报告的verified降为unknown。成功/未全成功/输入错误退出码分别0/1/2。CLI没有付费模型入口，不要求API Key。

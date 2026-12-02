@@ -1425,7 +1425,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1435,8 +1435,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         "8/8 known-answer scripted Docker trials independently verified; not real-model repair rate"
       ],
       "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "0995c1ad3870f261920d8413a39fd638d9db23a9",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {
@@ -1453,11 +1453,15 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "PENDING",
+      "status": "REVIEW_REQUIRED",
       "acceptance": "8题及独立故障集有hash；错patch失败；分母固定；脚本/真实分列；未知保持未知",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
-      "evidence": [],
-      "checkpoint": null,
+      "evidence": [
+        "tests/unit/test_eval_summary.py",
+        "tests/unit/test_eval_cli.py",
+        ".local/development/scheduled-20261202T223611Z/actual-summary-cli.json"
+      ],
+      "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json",
       "commit_sha": null,
       "backup_status": "NOT_COMMITTED",
       "ci_status": "NOT_RUN"

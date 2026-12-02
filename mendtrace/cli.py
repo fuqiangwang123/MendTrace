@@ -103,6 +103,9 @@ def main(argv=None):
     if arguments and arguments[0] == 'doctor':
         from .execution.doctor import main as doctor_main
         return doctor_main(arguments[1:])
+    if arguments and arguments[0] == 'eval':
+        from .evaluation.cli import main as evaluation_main
+        return evaluation_main(arguments[1:])
     if arguments and arguments[0] == "task":
         from .repair_cli import main as task_main
         return task_main(arguments[1:])
