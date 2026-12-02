@@ -399,3 +399,7 @@ F008全部8子任务已真实本地提交，最终本地子任务878a38762c2ef27
 F008 macOS CI修复：默认state_home只规范化可信HOME父目录，应用状态/session/文件链接检查保持严格；真实目录alias正向和应用子目录链接拒绝负向共3项测试，连同原品牌/Session/目录策略/失败checkpoint集共149 passed、1 Windows resource skipped（20.31秒）。未降低断言，原失败CI46866228360保留；待新提交对应完整CI复核，F008仍REVIEW_REQUIRED。
 
 F008完整功能远端验收：d018d65c59e0ee0e73867c0c349d5b8fedc85dc0，[CI 46867842120](https://github.com/fuqiangwang123/MendTrace/actions/runs/46867842120)，16/16 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。
+
+F003.6集中本地验收：扩大真实Docker28 passed（239.11秒）；审批边界1 passed（7.65秒），恢复blocked只读任务不批准待处理写入；最终镜像sha256:c8696631c49175d4d88fb46e45afb4ac0a02d275008f0ec1a962d015b2733869复核3 passed（39.05秒）。软件全量1217 passed、58 skipped（56项指定Docker已另验+2项Windows平台）、1 deselected（529.39秒）；新增审批用例在全量采集后独立补验。构建/Twine/分发通过（262项sdist/97项wheel），92个Python源码一致、wheel资源43 passed1 skipped（14.91秒）。Ruff/compileall/pip check/demo/工程门禁通过。专门代码与测试质量审查补强了损坏资源Profile/Operation错误及实际资源移除要求；未知读写/命令/验证不自动重放，原动作/文件/预算保留。完整功能远端CI尚待，不提前COMPLETED。
+
+F003.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(recovery): fence confirmed read-only recovery with actual Docker and immutable action evidence。

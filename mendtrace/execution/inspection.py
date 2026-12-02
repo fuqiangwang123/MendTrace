@@ -29,10 +29,15 @@ class DockerRecoveryInspector:
             rows = [dict(row) for row in connection.execute('SELECT * FROM execution_resources WHERE task_id=? ORDER BY created_at', (spec.task_id,))]
             profiles = {row['sha256']: row['profile_json'] for row in connection.execute('SELECT * FROM task_profiles WHERE task_id=?', (spec.task_id,))}
         for row in rows:
-            operation = json.loads(row['operation_json'])
+            try:
+                operation = json.loads(row['operation_json'])
+                if not isinstance(operation, dict):
+                    raise TypeError
+                profile = profile_from_dict(json.loads(profiles[row['profile_hash']]))
+            except (ValueError, TypeError, KeyError, RecursionError):
+                raise StateConflict('resource operation or trusted profile is corrupt') from None
             if operation.get('input_hash') != spec.input_hash or row['profile_hash'] not in profiles:
                 raise StateConflict('resource input or trusted profile missing')
-            profile = profile_from_dict(json.loads(profiles[row['profile_hash']]))
             if profile.sha256 != row['profile_hash']:
                 raise StateConflict('resource profile hash changed')
             row['_profile'] = profile
@@ -81,6 +86,8 @@ class DockerRecoveryInspector:
         recorded = {row['action_id']: row for row in rows}
         if not observation.all_stopped:
             return RecoveryAssessment(False, observation.reason)
+        if any(row['state'] != 'absent' for row in observation.observations):
+            return RecoveryAssessment(False, 'stopped_resources_must_be_removed_before_retry')
         for action in actions:
             resource = recorded.get(action['id'])
             if resource is None or not json.loads(resource['operation_json']).get('read_only'):

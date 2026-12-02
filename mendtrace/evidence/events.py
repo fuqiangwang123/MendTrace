@@ -7,7 +7,7 @@ from ..tasks.spec import canonical_json, identifier
 from .redaction import Redactor
 
 EVENT_TYPES = frozenset({
-    'task.created', 'task.transitioned', 'task.cancel_requested', 'task.session_linked',
+    'task.created', 'task.transitioned', 'task.cancel_requested', 'task.session_linked', 'task.recovered',
     'action.started', 'action.finished', 'policy.denied', 'approval.requested', 'approval.decided',
     'lease.acquired', 'lease.heartbeat', 'lease.released', 'checkpoint.created', 'artifact.captured',
     'run.started', 'run.stopped', 'run.cancelled', 'model.attempt_started', 'model.attempt_finished',

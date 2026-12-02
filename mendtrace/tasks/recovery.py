@@ -69,6 +69,11 @@ class RecoveryService:
         self.store = store
         self.inspector = inspector
 
+    def resume(self, task_id, handle, **preconditions):
+        """Explicit bounded lease recovery; never executes or replays an action."""
+        from .read_recovery import resume_readonly
+        return resume_readonly(self, task_id, handle, **preconditions)
+
     def inspect(self, task_id, handle):
         spec, _ = verify_handle(handle)
         frozen = self.store.spec(task_id)

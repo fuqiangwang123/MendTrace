@@ -2,10 +2,12 @@
 import argparse
 import json
 import sys
+import uuid
 from pathlib import Path
 
 from .evidence.artifacts import ArtifactStore, EvidenceError
 from .evidence.report import ReportBuilder
+from .execution.doctor import ExecutionUnavailable
 from .paths import state_home
 from .policy.approvals import ApprovalService
 from .repository.git import RepositoryError, inspect_repository
@@ -13,7 +15,7 @@ from .repository.patch import build_patch
 from .repository.workspace import cleanup_workspace, load_workspace, prepare_workspace, verify_handle
 from .storage.database import Database, StorageError
 from .tasks.lifecycle import StateConflict
-from .tasks.recovery import RecoveryService
+from .tasks.recovery import RecoveryService, inspect_session_checkpoint
 from .tasks.spec import TaskSpecError, load_profile_catalog, load_task_spec
 from .tasks.store import TaskStore
 
@@ -54,10 +56,21 @@ def main(argv=None):
         if name in ("register", "cancel", "resume", "show", "approvals", "export"):
             sub.add_argument("--database", type=Path, required=name not in {"show", "export"}, help="Explicit trusted control-plane SQLite file")
         if name == "resume":
-            sub.add_argument("--inspect", action="store_true", required=True, help="Inspect only; never replay an unconfirmed action")
+            mode = sub.add_mutually_exclusive_group(required=True)
+            mode.add_argument("--inspect", action="store_true", help="Inspect only; never replay an unconfirmed action")
+            mode.add_argument('--retry-readonly', action='store_true', help='Recover confirmed native reads only; never executes a tool or model')
+            sub.add_argument('--expected-version', type=int)
+            sub.add_argument('--candidate-hash')
+            sub.add_argument('--docker-executable')
+            sub.add_argument('--docker-endpoint')
     args = parser.parse_args(argv)
     if args.action == 'export' and args.output and (not args.database or not args.artifact_root):
         parser.error('report export requires explicit --database and --artifact-root')
+    if args.action == 'resume':
+        if args.retry_readonly and (args.expected_version is None or not args.candidate_hash):
+            parser.error('read-only recovery requires explicit --expected-version and --candidate-hash')
+        if args.inspect and (args.expected_version is not None or args.candidate_hash is not None):
+            parser.error('recovery preconditions require --retry-readonly')
     try:
         if args.action == 'export' and args.output:
             if not args.database.is_file():
@@ -94,7 +107,24 @@ def main(argv=None):
             elif args.action == "cancel":
                 result = {"task_id": args.task_id, "cancellation": store.request_cancel(args.task_id)}
             elif args.action == "resume":
-                result = RecoveryService(store).inspect(args.task_id, handle)
+                inspector = None
+                if args.retry_readonly or args.docker_executable or args.docker_endpoint:
+                    from .execution.doctor import DockerCLI
+                    from .execution.inspection import DockerRecoveryInspector
+                    inspector = DockerRecoveryInspector(store, DockerCLI(executable=args.docker_executable, endpoint=args.docker_endpoint))
+                recovery = RecoveryService(store, inspector)
+                if args.retry_readonly:
+                    lease = recovery.resume(args.task_id, handle, expected_version=args.expected_version,
+                                            candidate_hash=args.candidate_hash, owner='recovery-' + uuid.uuid4().hex[:16])
+                    store.release_lease(lease)
+                    result = {**recovery.inspect(args.task_id, handle), 'recovered_readonly': True,
+                              'generation': lease.generation, 'executed_or_replayed_actions': 0}
+                else:
+                    result = recovery.inspect(args.task_id, handle)
+                if inspector is not None:
+                    actual = inspector.observe(handle)
+                    result['resources'] = {'all_stopped': actual.all_stopped, 'observations': list(actual.observations), 'reason': actual.reason}
+                result['session'] = inspect_session_checkpoint(store, args.task_id)
             else:
                 result = store.get(args.task_id)
         elif args.action == "validate":
@@ -128,6 +158,8 @@ def main(argv=None):
                           "checkout": str(handle.checkout),
                           "state": json.loads((handle.root / "owner.json").read_text(encoding="utf-8"))["state"]}
         print(json.dumps(result, ensure_ascii=False))
-    except (TaskSpecError, RepositoryError, OSError, UnicodeError, StorageError, StateConflict, EvidenceError) as error:
-        print(json.dumps({"error": type(error).__name__, "message": str(error) if isinstance(error, ValueError) else "local I/O failed"}))
+    except (TaskSpecError, RepositoryError, OSError, UnicodeError, StorageError, StateConflict, EvidenceError, ExecutionUnavailable) as error:
+        message = ('trusted Docker observation unavailable' if isinstance(error, ExecutionUnavailable)
+                   else str(error) if isinstance(error, ValueError) else 'local I/O failed')
+        print(json.dumps({"error": type(error).__name__, "message": message}))
         raise SystemExit(2) from None

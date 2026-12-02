@@ -469,16 +469,18 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "PENDING",
+      "status": "REVIEW_REQUIRED",
       "acceptance": "非法迁移不改状态；单owner；unknown不重放；DB失败阻止副作用；真实恢复后置",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
-      "evidence": [],
-      "checkpoint": null,
+      "evidence": [
+        "docs/development/F003-state.md"
+      ],
+      "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
       "commit_sha": null,
       "backup_status": "NOT_COMMITTED",
       "ci_status": "NOT_RUN",
       "docker_verification": "PENDING_DOCKER_VERIFICATION",
-      "stop_reason": "Real F007/F008 backend integration and Docker verification deferred; foundation consumers may continue after foundation acceptance"
+      "stop_reason": null
     },
     {
       "id": "F004.1",

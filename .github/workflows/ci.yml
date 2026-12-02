@@ -152,6 +152,7 @@ jobs:
           tests/integration/test_controlled_run_cli.py tests/integration/test_repair_interruptions.py
           tests/integration/test_verification_negative.py tests/integration/test_repair_demo.py
           tests/integration/test_docker_promotion_fencing.py
+          tests/integration/test_task_backend_recovery.py
           -q --require-docker --docker-endpoint unix:///var/run/docker.sock
           --docker-image-id ${{ steps.image.outputs.image_id }}
 
