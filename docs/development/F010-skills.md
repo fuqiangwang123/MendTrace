@@ -14,3 +14,7 @@ SkillMetadata/SkillContent为冻结数据，来源/限定名/path/hash与untrust
 ## F010.3：名称、冲突与候选
 
 SkillRegistry只复用discover_skills的元数据，不缓存或注入正文。user:name与project:name均保留；同源重复即错误，无限定名存在多个候选则报ambiguous。按关键词交集降序、qualified_name字典序打破平局，明示project/user字典序不是权限或信任优先级；没有后台自动激活。查询最多8192字符、1—20个候选，非法名称/查询类型和布尔数量拒绝。36项相关软件测试覆盖明确正/负路径，不调用模型。
+
+## F010.4：显式加载与CLI
+
+`mendtrace skills --user-root <登记根> list [--query <词>]`只显示元数据；`... show user:name [--expected-hash <64位hash>]`显式读取正文并返回版本。加载API必须提供预期raw hash；CLI未指定历史hash时是本次明确请求当前版本，不是旧选择自动升级。资源路径与资源hash单独传入load_resource，并拒绝敏感控制路径/链接/大小/无效UTF8。注册表只委托统一loader；所有结果保持untrusted_guidance，execution_started=false，绝不运行同目录脚本。Task预算与事件尚待F010.5。41项软件测试包括真正python -m入口、篡改、越界和不执行脚本标记；CLI返回整数，避免dict进入sys.exit造成假失败。

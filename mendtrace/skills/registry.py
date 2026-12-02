@@ -20,6 +20,14 @@ class SkillRegistry:
             raise SkillError('skill name missing or ambiguous; use source-qualified name')
         return candidates[0]
 
+    def load_skill(self, name, expected_hash):
+        from .loader import load_skill
+        return load_skill(self, name, expected_hash)
+
+    def load_resource(self, name, expected_hash, resource_path, resource_hash):
+        from .loader import load_resource
+        return load_resource(self, name, expected_hash, resource_path, resource_hash)
+
     def keyword_candidates(self, query, *, limit=5):
         if not isinstance(query, str) or len(query) > 8192 or type(limit) is not int or not 1 <= limit <= 20:
             raise SkillError('bounded query and result limit required')
