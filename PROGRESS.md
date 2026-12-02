@@ -321,3 +321,11 @@ F005.4局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F005.5局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): export deterministic verified local evidence reports。
 
 F005.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。test(evidence): cover quota disk crash redaction and bounded-memory failures。
+
+## F005集中验收进行中（2026-12-02）
+
+F005.1–.6本地提交 b21e159、55d3cd5、e22a0d7、b3bd259、47f0392、1b40e8e；SQLite事件、事务审计、限额工件、双流脱敏捕获、报告/CLI及故障测试已实现，42项功能测试通过。学习与实际设计见docs/development/F005-evidence.md。
+真实Docker Linux合成输出各1MiB，捕获总量64KiB且不完整标记/hash正确，容器已清理；这不等于F003恢复/F007隔离/F008独立验证通过。
+首次全量994通过/1失败（源码统计文档滞后）/2跳过/1付费测试未选；更新统计后单项通过，完整第二轮进行中。构建、Twine、分发、60源码一致的独立wheel及43通过/1跳过资源回归通过。不删测试、不降低断言、不用付费模型；CI待验不标完整功能完成。
+
+F005第二轮全量实际995 passed、2 skipped、1 deselected（319.81秒）；Ruff/compileall/pip check/工程门禁/离线Demo通过，证据保存在本地verification/run-7gfv0czh。下一步正常Push develop并核验精确SHA对应CI；F006设计已保存、实现须待F005远端门禁通过。
