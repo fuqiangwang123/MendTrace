@@ -12,6 +12,7 @@ EVENT_TYPES = frozenset({
     'lease.acquired', 'lease.heartbeat', 'lease.released', 'checkpoint.created', 'artifact.captured',
     'run.started', 'run.stopped', 'run.cancelled', 'model.attempt_started', 'model.attempt_finished',
     'execution.started', 'execution.finished', 'execution.timed_out', 'resource.released', 'hook.proposed',
+    'model.attempt_reserved', 'model.attempt_released', 'budget.stopped',
 })
 
 

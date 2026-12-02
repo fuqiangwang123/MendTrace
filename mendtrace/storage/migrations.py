@@ -56,7 +56,18 @@ EVIDENCE_SCHEMA = (
         id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), reserved_bytes INTEGER NOT NULL CHECK(reserved_bytes>=0),
         created_at REAL NOT NULL)""",
 )
-MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA))
+MODEL_SCHEMA = (
+    """CREATE TABLE budget_usage (
+        task_id TEXT PRIMARY KEY REFERENCES tasks(id), limits_json TEXT NOT NULL, prices_json TEXT NOT NULL,
+        started_at REAL NOT NULL, rounds INTEGER NOT NULL CHECK(rounds>=0), stop_reason TEXT)""",
+    """CREATE TABLE llm_attempts (
+        id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), purpose TEXT NOT NULL, model TEXT NOT NULL,
+        state TEXT NOT NULL CHECK(state IN ('reserved','running','succeeded','failed','unknown','cancelled','released')),
+        estimated_input INTEGER NOT NULL CHECK(estimated_input>=0), output_reserved INTEGER NOT NULL CHECK(output_reserved>0),
+        reserved_cost REAL, started_at REAL NOT NULL, finished_at REAL, prompt_tokens INTEGER, completion_tokens INTEGER,
+        usage_known INTEGER NOT NULL CHECK(usage_known IN (0,1)), duration_ms REAL, cost REAL, error TEXT)""",
+)
+MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA))
 
 
 def checksum(statements):

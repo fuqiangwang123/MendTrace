@@ -337,3 +337,7 @@ F005最终路径修复818baa1后，全量实际996 passed、2 skipped、1 desele
 F005完整功能远端验收：a84d818ad41742b629c745079030edf46828d5ed，[CI 46802942755](https://github.com/fuqiangwang123/MendTrace/actions/runs/46802942755)，15/15 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。
 
 F006.1局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(model): define finite controlled budgets and single-attempt capabilities。
+
+用户进一步授权本次连续推进F006–F012，并保留F003.6恢复收尾。软件/环境阻塞集中记录，继续不依赖阻塞项的任务；不据此跳过安全门禁或伪造完成、不安装全局软件、不操作桌面定时任务、不增加任何付费额度/API。
+
+F006.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(budget): persist every reserved model attempt and conservative unknown usage。

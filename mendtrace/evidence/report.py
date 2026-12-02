@@ -86,6 +86,8 @@ class ReportBuilder:
                 'artifacts': ('SELECT * FROM artifacts WHERE task_id=? ORDER BY id', (task_id,)),
                 'approvals': ('SELECT * FROM approval_requests WHERE task_id=? ORDER BY id', (task_id,)),
                 'decisions': ('SELECT d.* FROM approval_decisions d JOIN approval_requests r ON d.request_id=r.id WHERE r.task_id=? ORDER BY d.request_id', (task_id,)),
+                'budget_usage': ('SELECT * FROM budget_usage WHERE task_id=?', (task_id,)),
+                'model_attempts': ('SELECT * FROM llm_attempts WHERE task_id=? ORDER BY started_at,id', (task_id,)),
             }
             for name, (query, parameters) in queries.items():
                 rows = connection.execute(query, parameters).fetchmany(10001)

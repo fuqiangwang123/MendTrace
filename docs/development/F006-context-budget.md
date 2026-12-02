@@ -14,6 +14,8 @@ TaskFactsProvider 每轮从 SQLite 重建固定 Commit、输入 hash、写范围
 
 F006.1：BudgetLimits、ModelCapabilities 和单次 ModelClient Protocol 已实现。Frozen TaskSpec 预算只能降低可信 ceiling；拒绝 bool/非有限数/未知字段/输出预留超过总量。13 项局部测试与 Ruff 通过。其他 F006 子任务尚待实现，不声称已有完整预算治理。
 
+F006.2：追加 v3 budget_usage/llm_attempts，不改 v1/v2 SQL。预留/开始/结算/未开始释放与事件共用事务；重启不重置配置、轮数或已用额度；未决尝试阻止新请求。缺 usage 保持 null 并保守占用预估输入+输出，缺可信价格时金额约束模式直接停止，已知零价与未知价格区分。实际 usage 超过估算时保存真实数值并阻止后续超量请求，不把估算冒充供应商硬账单。报告增加账本快照，不保存模型私密推理。开始时重新计算剩余任务超时，原冻结输入仍可降低显式可信限额。
+
 ## 预先核对的接口与测试计划
 
 既有 LLM.chat 同时包含创建流重试、400 参数适配、流中断重试和模型 fallback，因此不能在它外面简单包一层次数计数。新的单次入口必须绕开这些循环，并在 finally 关闭实际 stream；旧 chat 的断流、reasoning passthrough、LiteLLM 回归保留。

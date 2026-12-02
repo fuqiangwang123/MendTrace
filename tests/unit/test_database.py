@@ -4,10 +4,10 @@ import sqlite3
 import pytest
 
 from mendtrace.storage.database import Database, StorageError
-from mendtrace.storage.migrations import BASE_SCHEMA, EVIDENCE_SCHEMA, checksum
+from mendtrace.storage.migrations import BASE_SCHEMA, EVIDENCE_SCHEMA, MODEL_SCHEMA, checksum
 
 
-@pytest.mark.parametrize('version,tables', [(1, 9), (2, 12)])
+@pytest.mark.parametrize('version,tables', [(1, 9), (2, 12), (3, 14)])
 def test_real_file_reopens_with_foreign_keys_and_version(tmp_path, monkeypatch, version, tables):
     from mendtrace.storage import database
     from mendtrace.storage.migrations import MIGRATIONS
@@ -100,4 +100,4 @@ def test_independent_processes_initialize_one_consistent_schema(tmp_path):
         assert process.returncode == 0, error.decode(errors="replace")
     with Database(path).transaction() as connection:
         assert [tuple(row) for row in connection.execute('SELECT version,checksum FROM schema_migrations ORDER BY version')] == [
-            (1, checksum(BASE_SCHEMA)), (2, checksum(EVIDENCE_SCHEMA))]
+            (1, checksum(BASE_SCHEMA)), (2, checksum(EVIDENCE_SCHEMA)), (3, checksum(MODEL_SCHEMA))]
