@@ -35,7 +35,8 @@ class PolicyEngine:
         if plan_mode and (binding.write or binding.external):
             raise PolicyDenied('plan_read_only')
         operation = normalize_operation(spec=spec, input_version=task['current_version'], binding=binding,
-                                        arguments=arguments, mapper=mapper, policy_version=self.version)
+                                        arguments=arguments, mapper=mapper, policy_version=self.version,
+                                        command_id=arguments.get('command_id') if binding.tool.name == 'run_command' else None)
         return PolicyDecision('ask' if binding.write or binding.external else 'allow',
                               'approval_required' if binding.write or binding.external else 'read_allowed',
                               operation.operation_hash, operation.scope)

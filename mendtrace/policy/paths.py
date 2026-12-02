@@ -56,6 +56,10 @@ class PathMapper:
             return {'sha256': digest(target.read_bytes()), 'mode': target.stat().st_mode & 0o777 if os.name != 'nt' else None}
         return {'sha256': None, 'mode': None}
 
+    def tree_precondition(self):
+        from ..execution.paths import tree_fingerprint
+        return {'sha256': tree_fingerprint(self.handle)}
+
 
 def check_glob(pattern):
     if (not isinstance(pattern, str) or not pattern or pattern.startswith('/')

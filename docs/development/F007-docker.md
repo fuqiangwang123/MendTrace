@@ -25,3 +25,9 @@ F007.2：ExecutionProfile/RegisteredCommand冻结镜像ID、资源和固定argv�
 提供最小构建上下文的build_executor脚本、固定基础镜像Dockerfile与协议握手Worker。实际镜像sha256:e4e41a0fe4c022536a0a3d2f4580fd7592ae88c7d9fb640bb5a2a44007fc0342在非root/禁网/只读根下返回protocol=1、package=0.1.0；此时只实现握手和idle，不声称已有工具后端。构建依赖实际OpenAI3.62.2，宿主3.60.0；执行时镜像ID冻结，安装包不等于调用模型。
 
 35项Profile/迁移/事件组合及33项模型故障/原TaskSpec回归通过，Ruff通过。容器首轮误纳入控制面Doctor假可执行文件夹具，因/tmp noexec得到7 failed/99 passed；保留原测试与断言，不放宽生产限制。按分层范围重验：Worker镜像内SDK/预算/配置/SQLite/Profile 94 passed，控制面Doctor另验通过；这些是实际容器环境证据，不代替F007.7完整限制验收。
+
+F007.3：MountPlan从已核验Git基线构造只读执行树，排除控制目录/.git/.env和已知凭据值；允许路径使用新建独立副本覆盖，容器从不取得canonical Worktree的可写挂载。写回复用F002 apply_changes的hash/EOL/undo，用户并发修改、只读动作改源码、保护路径/硬链接等异常不回传，保留现场。空新文件与未写占位符区分；当前文件后端不自动回传删除。固定命令审批增加整个候选树hash前置条件，仍使用原Operation字段与唯一策略入口。
+
+33项挂载/操作快照测试通过；真实Windows Docker的中文/逗号目录挂载、UID1000写允许副本、测试只读、.git不可见、F002带undo的回传均通过，原源码保持原字节。初始权限仅调整新建副本，使Linux UID差异不需要修改用户Worktree模式。未实现Worker操作/超时/恢复前仍不称完整后端完成。
+
+后续执行采用每操作一个短生命周期容器，避免测试遗留后台子进程跨动作存活；Backend.start负责可信会话准入，execute登记实际CID并运行，close/取消只清理归属匹配的实际资源。不新增第二后端，不在宿主运行目标代码；代价是容器启动开销，整体依赖与独立Verifier边界保持。

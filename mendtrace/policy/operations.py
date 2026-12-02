@@ -51,6 +51,8 @@ def normalize_operation(*, spec, input_version: int, binding, arguments: dict, m
     except (ValueError, TypeError, OverflowError):
         raise ValueError('operation arguments must be finite JSON') from None
     paths, preconditions = {}, {}
+    if command_id is not None:
+        preconditions['.'] = mapper.tree_precondition()
     if binding.path_parameter:
         parameter = identifier(binding.path_parameter)
         name = copied.get(parameter, '.' if binding.directory else None)
