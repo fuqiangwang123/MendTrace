@@ -96,3 +96,5 @@ scripts/verify.py --demo：1068 passed、2 skipped（Windows POSIX mode/resource
 离线验收计划包含：摘要与主请求共享次数、失败请求和 fallback 分别计数、重启保留预算、未知 usage/价格、取消优先、429 Retry-After、认证/400 不重试、SDK 单次请求与 finally close、超长 System/Schema/必需事实停止、多轮压缩事实保真、工具调用配对及原 chat 兼容。真实模型修复率不在离线结果中声称。
 
 2026-12-02核对 [LiteLLM 官方 routing 文档](https://docs.litellm.ai/docs/routing)：num_retries 与 provider SDK 的 max_retries 是不同层级。受控适配不能只关闭其中一层，也不能默认继承 Router 或服务端的自动 fallback；不支持可核验单次语义的配置须明确拒绝，不能假装完整计数。资料核对没有发起模型 API 请求。
+
+远端验收：源提交`cc397f2953f830860261a8a3525697f2924c2ad8`，[CI 46808278597](https://github.com/fuqiangwang123/MendTrace/actions/runs/46808278597)全15项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。
