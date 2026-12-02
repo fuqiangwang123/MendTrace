@@ -11,32 +11,15 @@ from ..execution.docker import DockerBackend
 from ..execution.paths import tree_fingerprint
 from ..policy.operations import normalize_operation
 from ..policy.paths import PathMapper
-from ..repository.git import git, unlinked_path
-from ..repository.workspace import prepare_frozen_workspace, verify_handle
+from ..repository.git import git
+from ..repository.workspace import prepare_frozen_workspace
 from ..runtime.contracts import ToolErrorCode, ToolResult, ToolStatus
 from ..runtime.dispatcher import native_bindings
 from ..tasks.lifecycle import StateConflict
-from ..tasks.spec import ProfileCatalog, _unique_object, canonical_json, digest
+from ..tasks.spec import ProfileCatalog, _unique_object, canonical_json
 from .contracts import TestOutcome, judge_verdict
+from .integrity import check_assets
 from .junit import parse_junit
-from .runner import config_hash, runner_hash
-
-
-def check_assets(handle, profile):
-    spec, _ = verify_handle(handle)
-    if (spec.verification_profile_id != profile.id or profile.runner_hash != runner_hash()
-            or profile.config_hash != config_hash()):
-        raise StateConflict('trusted verification contract changed')
-    snapshot = json.loads((handle.root / 'snapshot.json').read_text(encoding='utf-8'))
-    baseline = {entry['path']: entry for entry in snapshot['tree']}
-    for asset in profile.assets:
-        target = handle.checkout / asset.path
-        unlinked_path(target)
-        if (spec.allows(asset.path) or asset.path not in baseline
-                or digest(git(handle.cache, 'cat-file', 'blob', baseline[asset.path]['blob'])) != asset.sha256
-                or not target.is_file() or target.stat().st_nlink != 1
-                or target.stat().st_size != baseline[asset.path]['size'] or digest(target.read_bytes()) != asset.sha256):
-            raise StateConflict('verification asset is writable, changed or absent from frozen input')
 
 
 def bind_verification_profile(store, handle, profile):

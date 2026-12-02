@@ -34,3 +34,9 @@ F008.2当前实现：F002导入流程抽出共享_import_snapshot，新增prepar
 路径复测补充：原task拥有目录的短v/随机目录仍出现真实EIO（1 failed/2 deselected），没有把首次通过当永久修复。当前改用明确控制DB同级verification/随机目录，并检查不得进入原source仓库，保持输入源码不变；实际挂载文件路径从192/204（字符/UTF8字节）降至188/200后，基线再次1 passed/2 deselected（6.55秒）。这只是实测位置差异，不断言通用MAX_PATH根因；Docker专项后续仍要完整复验。每次验证在资源记录及结果中保存不含绝对个人路径的workspace ID，可由受控状态根恢复。
 
 F008.2最终当前控制状态位置组合验证65 passed（14.73秒，含真实Docker失败基线）；本轮专门复核并修正Profile绑定跨输入、非有限JSON、资产链接/硬链接/大小、成功提交前资源/动作事实、资源恢复workspace ID记录等边界。真实基线判为reproduced且原通过项保持、任务回到running，容器removed，重复run_baseline明确拒绝重放。准备本地子任务Commit；整体F008尚待.3–.8及完整远端验收。
+
+F008.3设计：把资产检查集中到Integrity模块；从冻结Git树自动枚举测试/runner/config及显式protected范围，不允许Profile遗漏关键资产。检查新增/删除/链接/硬链接/内容hash/可写重叠，固定runner/config哈希不变；只作字节和Git对象检查，不在宿主导入目标代码。
+
+F008.3实现集中IntegrityChecker函数：所有测试/runner/config与显式protected资产均须声明；freeze_profile从固定Git对象自动枚举、冻结并立即检查，Profile不可遗漏配置或把资产声明为可写。candidate_files统一拒绝链接/硬链接，额外测试/config、删除/改hash/内容均失败。测试夹具迁入已有integration/conftest复用，未建第二套夹具队列。首轮10通过1 Docker选测跳过；扩展配置遗漏/可写负向测试后重测。
+
+F008.3扩展后10项资产负向检查通过（28.47秒），包含配置遗漏/声明可写、测试篡改/删除/新增、hash错、硬链接和runner/config变化；原有效断言未放宽。实际基线再次验证后本地提交，不Push完整功能。

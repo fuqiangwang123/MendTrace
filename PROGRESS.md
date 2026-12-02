@@ -375,3 +375,5 @@ F007完整功能远端验收：4730ad7bbc09d97e14c63ef97dd1022093743bba，[CI 46
 F008.1局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): define frozen profiles and deny incomplete or inconsistent verdicts。
 
 F008.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): reproduce frozen failed baselines through independent Docker runners and SQLite facts。
+
+F008.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): freeze all protected tests configuration and runner assets from Git objects。
