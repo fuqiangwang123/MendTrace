@@ -74,6 +74,8 @@ class ProfileCatalog:
     def __post_init__(self):
         for name in ("execution", "verification"):
             values = getattr(self, name)
+            if isinstance(values, Mapping):
+                values = list(values)
             if not isinstance(values, (set, frozenset, list, tuple)):
                 raise TaskSpecError("profile catalog must contain ID lists")
             object.__setattr__(self, name, frozenset(identifier(item) for item in values))

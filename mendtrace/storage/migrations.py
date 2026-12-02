@@ -67,7 +67,13 @@ MODEL_SCHEMA = (
         reserved_cost REAL, started_at REAL NOT NULL, finished_at REAL, prompt_tokens INTEGER, completion_tokens INTEGER,
         usage_known INTEGER NOT NULL CHECK(usage_known IN (0,1)), duration_ms REAL, cost REAL, error TEXT)""",
 )
-MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA))
+PROFILE_SCHEMA = (
+    """CREATE TABLE task_profiles (
+        task_id TEXT NOT NULL REFERENCES tasks(id), kind TEXT NOT NULL CHECK(kind IN ('execution','verification')),
+        profile_id TEXT NOT NULL, profile_json TEXT NOT NULL, sha256 TEXT NOT NULL CHECK(length(sha256)=64),
+        created_at REAL NOT NULL, PRIMARY KEY(task_id,kind))""",
+)
+MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA))
 
 
 def checksum(statements):

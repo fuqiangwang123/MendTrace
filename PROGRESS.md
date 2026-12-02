@@ -355,3 +355,5 @@ F006集中验收：全部六子任务本地实现，1068 passed、2 skipped、1 
 F006完整功能远端验收：cc397f2953f830860261a8a3525697f2924c2ad8，[CI 46808278597](https://github.com/fuqiangwang123/MendTrace/actions/runs/46808278597)，15/15 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。
 
 F007.1局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(execution): add read-only local Docker Linux admission without host fallback。
+
+F007.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(execution): freeze trusted worker images resources and command profiles。

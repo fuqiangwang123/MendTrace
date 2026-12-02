@@ -61,7 +61,7 @@ def test_result_audit_failure_retains_intent_and_never_retries_network(owned_wor
     assert model.calls == 1
 
 
-def test_v2_evidence_rows_and_bytes_survive_v3_upgrade(owned_workspace, tmp_path, monkeypatch):
+def test_v2_evidence_rows_and_bytes_survive_later_upgrade(owned_workspace, tmp_path, monkeypatch):
     from mendtrace.storage import database as module
     from mendtrace.storage.migrations import BASE_SCHEMA, EVIDENCE_SCHEMA
 

@@ -13,6 +13,7 @@ EVENT_TYPES = frozenset({
     'run.started', 'run.stopped', 'run.cancelled', 'model.attempt_started', 'model.attempt_finished',
     'execution.started', 'execution.finished', 'execution.timed_out', 'resource.released', 'hook.proposed',
     'model.attempt_reserved', 'model.attempt_released', 'budget.stopped',
+    'profile.bound',
 })
 
 

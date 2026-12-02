@@ -19,3 +19,9 @@ Worker安装到固定镜像可信目录，用python -I启动，候选目录不�
 F007.1：DockerCLI显式查PATH绝对目录或可信exe，不使用Windows隐式cwd搜索；只接受本地unix/npipe端点并固定实际endpoint，不继承模型Key或DOCKER_HOST。doctor只读context/version/image inspect，拒绝远端或Windows引擎、可变镜像tag、缺镜像和坏元数据；不安装、不pull、不启动容器。isolation_verified固定false，不能把doctor成功写成限制验收。
 
 doctor/原CLI组合91 passed，Ruff通过；真实python -m mendtrace doctor返回desktop-linux、Linux 29.10.1、available=true、isolation_verified=false。修正__main__传播main返回码，缺Docker时模块与console同为exit2，不虚假exit0；旧CLI/Session回归保持。实际受控文件/命令后端尚待后续子任务实现。
+
+F007.2：ExecutionProfile/RegisteredCommand冻结镜像ID、资源和固定argv，SQLite v4登记profile内容hash，不改旧DDL；新任务仍只引用既有profile ID。复用原两键catalog，既兼容旧ID列表，也可接ID→定义map；旧列表只作准入，不能冒充运行时定义。profile变更/未知命令/敏感值/不支持镜像契约拒绝，事件与绑定同事务。
+
+提供最小构建上下文的build_executor脚本、固定基础镜像Dockerfile与协议握手Worker。实际镜像sha256:e4e41a0fe4c022536a0a3d2f4580fd7592ae88c7d9fb640bb5a2a44007fc0342在非root/禁网/只读根下返回protocol=1、package=0.1.0；此时只实现握手和idle，不声称已有工具后端。构建依赖实际OpenAI3.62.2，宿主3.60.0；执行时镜像ID冻结，安装包不等于调用模型。
+
+35项Profile/迁移/事件组合及33项模型故障/原TaskSpec回归通过，Ruff通过。容器首轮误纳入控制面Doctor假可执行文件夹具，因/tmp noexec得到7 failed/99 passed；保留原测试与断言，不放宽生产限制。按分层范围重验：Worker镜像内SDK/预算/配置/SQLite/Profile 94 passed，控制面Doctor另验通过；这些是实际容器环境证据，不代替F007.7完整限制验收。
