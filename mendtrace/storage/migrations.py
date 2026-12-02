@@ -40,7 +40,23 @@ BASE_SCHEMA = (
         task_id TEXT NOT NULL REFERENCES tasks(id), session_id TEXT NOT NULL,
         PRIMARY KEY(task_id,session_id))""",
 )
-MIGRATIONS = ((1, BASE_SCHEMA),)
+EVIDENCE_SCHEMA = (
+    """CREATE TABLE events (
+        task_id TEXT NOT NULL REFERENCES tasks(id), sequence INTEGER NOT NULL CHECK(sequence > 0),
+        schema_version INTEGER NOT NULL CHECK(schema_version=1), type TEXT NOT NULL, at REAL NOT NULL,
+        action_id TEXT REFERENCES actions(id), run_id TEXT, session_id TEXT, tool_call_id TEXT, parent_id TEXT,
+        payload_json TEXT NOT NULL CHECK(length(payload_json)<=65536), PRIMARY KEY(task_id,sequence))""",
+    """CREATE TABLE artifacts (
+        id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), action_id TEXT REFERENCES actions(id),
+        relative_path TEXT NOT NULL UNIQUE, sha256 TEXT NOT NULL CHECK(length(sha256)=64),
+        bytes INTEGER NOT NULL CHECK(bytes>=0), media_type TEXT NOT NULL, complete INTEGER NOT NULL CHECK(complete IN (0,1)),
+        observed_bytes INTEGER NOT NULL CHECK(observed_bytes>=0), preview TEXT NOT NULL,
+        preview_truncated INTEGER NOT NULL CHECK(preview_truncated IN (0,1)), error TEXT, created_at REAL NOT NULL)""",
+    """CREATE TABLE artifact_reservations (
+        id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), reserved_bytes INTEGER NOT NULL CHECK(reserved_bytes>=0),
+        created_at REAL NOT NULL)""",
+)
+MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA))
 
 
 def checksum(statements):

@@ -4,17 +4,23 @@ import sqlite3
 import pytest
 
 from mendtrace.storage.database import Database, StorageError
-from mendtrace.storage.migrations import BASE_SCHEMA, checksum
+from mendtrace.storage.migrations import BASE_SCHEMA, EVIDENCE_SCHEMA, checksum
 
 
-def test_real_file_reopens_with_foreign_keys_and_version(tmp_path):
+@pytest.mark.parametrize('version,tables', [(1, 9), (2, 12)])
+def test_real_file_reopens_with_foreign_keys_and_version(tmp_path, monkeypatch, version, tables):
+    from mendtrace.storage import database
+    from mendtrace.storage.migrations import MIGRATIONS
+
     path = tmp_path / "tasks.sqlite"
-    Database(path)
-    with Database(path).transaction() as connection:
-        assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
-        assert connection.execute("SELECT checksum FROM schema_migrations").fetchone()[0] == checksum(BASE_SCHEMA)
-        assert len(connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()) == 9
+    with monkeypatch.context() as context:
+        context.setattr(database, 'MIGRATIONS', MIGRATIONS[:version])
+        Database(path)
+        with Database(path).transaction() as connection:
+            assert connection.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+            assert connection.execute("PRAGMA user_version").fetchone()[0] == version
+            assert connection.execute("SELECT checksum FROM schema_migrations WHERE version=1").fetchone()[0] == checksum(BASE_SCHEMA)
+            assert len(connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()) == tables
 
 
 def test_failure_rolls_back_and_connection_is_reusable(tmp_path):
@@ -93,4 +99,5 @@ def test_independent_processes_initialize_one_consistent_schema(tmp_path):
         _, error = process.communicate(timeout=20)
         assert process.returncode == 0, error.decode(errors="replace")
     with Database(path).transaction() as connection:
-        assert connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 1
+        assert [tuple(row) for row in connection.execute('SELECT version,checksum FROM schema_migrations ORDER BY version')] == [
+            (1, checksum(BASE_SCHEMA)), (2, checksum(EVIDENCE_SCHEMA))]
