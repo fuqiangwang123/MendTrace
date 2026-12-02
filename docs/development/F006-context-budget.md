@@ -81,6 +81,12 @@ python scripts/verify.py --demo
 5. 为什么关闭两层retry？SDK和外层同时重试会乘法放大，账本只见一次函数调用无法解释真实请求。
 6. token估算是否为费用硬限？不是；必须区分输入估算、provider usage、可信价格和未知账单，并报告实际超量。
 
+## 集中验收（2026-12-02）
+
+scripts/verify.py --demo：1068 passed、2 skipped（Windows POSIX mode/resource）、1 deselected（付费live），345.72秒。Ruff/compileall/pip check/工程门禁/离线Demo均通过；sdist/wheel、Twine、分发隐私排除、独立安装69源码一致和43通过1跳过资源回归通过。所有真实SDK验证均为本地HTTP/SSE，不调用外部付费模型；原HTTP夹具stderr及anyio告警保留。
+
+本功能为控制面预算/上下文，不依赖尚未实现的F007容器后端来通过自身逻辑验收，避免反向循环依赖；F007/F008和F003恢复的真实Docker门禁继续独立执行，不降低标准。专门自审/测试质量/安全检查已完成，新提交历史敏感扫描通过；远端CI待验，尚不标完整功能COMPLETED。
+
 ## 预先核对的接口与测试计划
 
 既有 LLM.chat 同时包含创建流重试、400 参数适配、流中断重试和模型 fallback，因此不能在它外面简单包一层次数计数。新的单次入口必须绕开这些循环，并在 finally 关闭实际 stream；旧 chat 的断流、reasoning passthrough、LiteLLM 回归保留。

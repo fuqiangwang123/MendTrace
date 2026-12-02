@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-02（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F003基础、F004/F005完整门禁已通过；继续F006及用户追加的F007/F008/F009。F003恢复联调仍按原依赖在F007/F008后完成。定时任务未操作。权威状态见
+当前阶段：F003基础、F004/F005完整门禁已通过；F006本地集中验收通过、远端CI待验，继续F007–F012及F003恢复联调。用户已授权连续推进，环境阻塞集中记录后继续无依赖项。定时任务未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -349,3 +349,5 @@ F006.4局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F006.5局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(model): bound every retry and fallback with persistent shared budgets。
 
 F006.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。test(model): verify durable audit failures SDK deadlines and authority-preserving context evaluation。
+
+F006集中验收：全部六子任务本地实现，1068 passed、2 skipped、1 deselected（345.72秒），verify所有门禁通过。本地证据verification/run-meuafuuy；69源码一致、43通过1跳过独立wheel及构建/Twine/分发检查通过。学习/源码/故障与评测见docs/development/F006-context-budget.md；只用本地脚本/HTTP/SSE，无外部付费模型。下一步普通Push并核对精确SHA CI，暂不标COMPLETED；之后继续F007及原依赖队列。
