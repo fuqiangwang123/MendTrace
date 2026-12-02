@@ -395,3 +395,5 @@ F008.8集中本地验收：全量1213 passed/44 skipped/1 deselected（633.00秒
 F008.8局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。test(repair): validate false success and complete independent Docker repair acceptance。
 
 F008全部8子任务已真实本地提交，最终本地子任务878a38762c2ef27e7ad8abcd7824a1aa77d70f75；集中本地验收通过，功能门禁REVIEW_REQUIRED，待普通Push develop及对应16项远端CI，不提前放行F003.6/F009。
+
+F008 macOS CI修复：默认state_home只规范化可信HOME父目录，应用状态/session/文件链接检查保持严格；真实目录alias正向和应用子目录链接拒绝负向共3项测试，连同原品牌/Session/目录策略/失败checkpoint集共149 passed、1 Windows resource skipped（20.31秒）。未降低断言，原失败CI46866228360保留；待新提交对应完整CI复核，F008仍REVIEW_REQUIRED。

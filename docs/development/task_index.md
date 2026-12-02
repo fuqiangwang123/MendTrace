@@ -2010,11 +2010,12 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
     "F008": {
       "status": "REVIEW_REQUIRED",
       "evidence": [
-        "docs/development/F008-verification.md"
+        "docs/development/F008-verification.md",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/46866228360"
       ],
-      "commit_sha": "878a38762c2ef27e7ad8abcd7824a1aa77d70f75",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "commit_sha": "20d0dcd483c0cb0f5e76990dc0348e0d0c4139dc",
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "FAILED"
     },
     "F009": {
       "status": "PENDING",

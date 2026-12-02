@@ -118,3 +118,7 @@ Python知识与取舍：frozen dataclass使Profile不可变，MappingProxyType�
 隔离构建/Twine/分发隐私检查通过（259项sdist、96项wheel）；91个Python源码/安装字节一致，安装wheel资源43 passed、1 skipped（16.15秒）。非隔离构建曾因未安装hatchling失败，改用pyproject声明的隔离构建后通过，未修改系统环境或业务依赖。Ruff、compileall、pip check、工程12功能/38依赖/74子任务及离线demo通过。修复后全量回归仍待真实结果。
 
 修复后最终软件全量：1213 passed、44 skipped、1 deselected，633.00秒；JUnit `.local/continuous-batch/F008-full-after-review.xml`。44跳过逐项核对为42项显式Docker门禁（已分别指定真实镜像运行），以及2项Windows POSIX/resource限制；1项付费live未选。保留HTTP测试服务ConnectionAbortedError stderr，实际pytest退出0；未删除测试、降低断言或关闭CI。最终代码与测试质量审查完成，额外发现的候选提升竞争已修复并有先失败后通过的真实Docker测试。完整远端门禁尚待实际Push/CI，不提前标记COMPLETED。
+
+远端首轮CI46866228360真实失败：macOS/Python3.10两项checkpoint测试被EvidenceError拒绝（日志已取回.local并去ANSI）；默认state_home采用未resolve的Path.home，与macOS临时HOME别名冲突。修正方案只resolve可信HOME父根，保持应用状态/session/工件路径链接与hardlink检查；新增真实目录别名正向与状态目录链接拒绝负向测试，再复核原checkpoint/Session及远端矩阵。功能仍REVIEW_REQUIRED，不以Windows通过替代macOS。
+
+F008 macOS CI修复：默认state_home只规范化可信HOME父目录，应用状态/session/文件链接检查保持严格；真实目录alias正向和应用子目录链接拒绝负向共3项测试，连同原品牌/Session/目录策略/失败checkpoint集共149 passed、1 Windows resource skipped（20.31秒）。未降低断言，原失败CI46866228360保留；待新提交对应完整CI复核，F008仍REVIEW_REQUIRED。
