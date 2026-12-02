@@ -53,6 +53,8 @@ class ToolDispatcher:
         self.hook_results = []
         self.context = context
         self.backend = backend
+        if backend is not None and getattr(backend, 'kind', None) == 'verification':
+            raise PolicyDenied('verification_backend_is_not_agent_callable')
         if backend is not None and (backend.store is not context.store or backend.handle != context.handle or backend.lease != context.lease):
             raise PolicyDenied('execution_backend_context_mismatch')
         self.policy = policy or PolicyEngine()
@@ -141,6 +143,9 @@ class ToolDispatcher:
             return rejected('invalid_resource')
         # The intent is committed before external execution. Unknown results are never replayed.
         identity = {'tool_call_id': identifier, 'task_id': spec.task_id, 'action_id': action}
+        if self.backend is not None:
+            identity['operation_hash'] = decision.operation_hash
+            identity['operation_scope'] = decision.scope
         if binding.write and binding.path_parameter:
             approved = json.loads(decision.scope)
             identity['expected_sha256'] = approved['preconditions'][arguments[binding.path_parameter]]['sha256']
@@ -168,11 +173,12 @@ class ToolDispatcher:
             result = ToolResult(identifier, name, task_id=spec.task_id, action_id=action, status=ToolStatus.UNKNOWN,
                                 error_code=ToolErrorCode.TOOL_EXCEPTION, summary='backend_failed_result_unconfirmed')
         result = context.store.finish_action(context.lease, action, result)
-        if self.backend is not None and result.status in {ToolStatus.UNKNOWN, ToolStatus.TIMEOUT, ToolStatus.CANCELLED}:
+        if self.backend is not None and (result.status in {ToolStatus.UNKNOWN, ToolStatus.TIMEOUT, ToolStatus.CANCELLED}
+                                        or result.error_code == ToolErrorCode.INTERNAL_ERROR):
             task = context.store.get(spec.task_id)
             if task['state'] == 'running':
                 cancelled = bool(task['cancel_requested'])
-                state = 'cancelled' if cancelled else 'blocked' if result.status == ToolStatus.UNKNOWN else 'stopped'
+                state = 'cancelled' if cancelled else 'blocked' if result.status == ToolStatus.UNKNOWN or result.error_code == ToolErrorCode.INTERNAL_ERROR else 'stopped'
                 reason = 'cancellation_requested' if cancelled else 'backend_result_unconfirmed' if state == 'blocked' else 'execution_stopped'
                 context.store.transition(spec.task_id, task['row_version'], state, lease=context.lease, stop_reason=reason)
         if self.hooks is not None and _hook_depth == 0 and result.status == ToolStatus.OK:

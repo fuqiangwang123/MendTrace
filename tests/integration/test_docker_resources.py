@@ -1,0 +1,81 @@
+"""Real SQLite resource fencing; no Docker isolation claim in these tests."""
+import json
+from dataclasses import replace
+
+import pytest
+
+from mendtrace.execution.resources import ResourceStore
+from mendtrace.storage.database import Database
+from mendtrace.tasks.lifecycle import StateConflict
+from mendtrace.tasks.store import TaskStore
+
+
+def resource_context(owned_workspace, tmp_path):
+    _, spec, handle = owned_workspace
+    store = TaskStore(Database(tmp_path / 'facts.sqlite'))
+    store.create(spec)
+    store.transition(spec.task_id, 0, 'preparing')
+    store.transition(spec.task_id, 1, 'ready')
+    lease = store.acquire_lease(spec.task_id, 'worker', ttl=300)
+    store.transition(spec.task_id, 2, 'running', lease=lease)
+    action = store.begin_action(lease, 'call', 'a' * 64)
+    identity = {'task_id': spec.task_id, 'action_id': action, 'tool_call_id': 'call', 'operation_hash': 'a' * 64}
+    return store, handle, lease, identity
+
+
+def test_committed_intent_cannot_be_replayed_or_relabelled(owned_workspace, tmp_path):
+    store, _, lease, identity = resource_context(owned_workspace, tmp_path)
+    resources = ResourceStore(store, lease)
+    resource = resources.plan(identity, 'b' * 64, {'input_hash': store.spec(lease.task_id).input_hash})
+    assert resource['state'] == 'planned' and resource['container_id'] is None
+    with pytest.raises(StateConflict, match='never replay'):
+        resources.plan(identity, 'b' * 64, {})
+    foreign = ResourceStore(store, replace(lease, generation=lease.generation + 1))
+    with pytest.raises(StateConflict, match='fencing'):
+        foreign.update(resource, 'removed')
+    actual = {**resource, 'container_id': 'c' * 64}
+    info = {'Id': 'c' * 64, 'Config': {'Labels': resources.labels(resource)}}
+    resources.verify(actual, info)
+    info['Config']['Labels']['io.mendtrace.owner'] = 'foreign'
+    with pytest.raises(StateConflict, match='cleanup refused'):
+        resources.verify(actual, info)
+    assert resources.get(resource['id'])['state'] == 'planned'
+    bound = resources.update(resource, 'created', container_id='c' * 64)
+    with pytest.raises(StateConflict, match='identity or state'):
+        resources.update(bound, 'created', container_id='d' * 64)
+    removed = resources.update(bound, 'removed')
+    with pytest.raises(StateConflict, match='identity or state'):
+        resources.update(removed, 'running')
+
+
+def test_cancelled_task_never_creates_resource_intent(owned_workspace, tmp_path):
+    store, _, lease, identity = resource_context(owned_workspace, tmp_path)
+    store.request_cancel(lease.task_id)
+    with pytest.raises(StateConflict):
+        ResourceStore(store, lease).plan(identity, 'b' * 64, {})
+    assert ResourceStore(store, lease).all() == []
+
+
+def test_resource_event_failure_rolls_back_intent(owned_workspace, tmp_path, monkeypatch):
+    store, _, lease, identity = resource_context(owned_workspace, tmp_path)
+    def fail(*args, **kwargs):
+        raise RuntimeError('injected audit failure')
+    monkeypatch.setattr(store.events, 'emit', fail)
+    with pytest.raises(RuntimeError, match='audit failure'):
+        ResourceStore(store, lease).plan(identity, 'b' * 64, {})
+    assert ResourceStore(store, lease).all() == []
+
+
+def test_container_argv_contains_only_owned_scoped_mounts(owned_workspace, tmp_path):
+    from mendtrace.execution.docker import DockerBackend
+    from mendtrace.execution.paths import MountPlan
+    from mendtrace.execution.profiles import ExecutionProfile
+    store, handle, lease, identity = resource_context(owned_workspace, tmp_path)
+    profile = ExecutionProfile('exec', 'sha256:' + 'b' * 64)
+    backend = DockerBackend(store, handle, lease, profile, cli=object())
+    resource = backend.resources.plan(identity, profile.sha256, {'input_hash': handle.input_hash})
+    argv = backend.create_argv(MountPlan.prepare(handle), resource)
+    assert argv[0] == 'create' and argv[-2:] == [profile.image_id, '--operation']
+    for required in ['--pull=never', '--read-only', '--cap-drop', 'ALL', 'no-new-privileges', 'none', '1000:1000']:
+        assert required in argv
+    assert not any(value in json.dumps(argv) for value in ['docker.sock', str(store.database.path), '.env'])

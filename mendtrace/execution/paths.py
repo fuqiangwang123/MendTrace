@@ -158,10 +158,10 @@ class MountPlan:
             raise ExecutionUnavailable('concurrent_candidate_change_during_preparation')
         return cls(handle, spec, area, base, tuple(overlays), before_hashes, initial_hash, token)
 
-    def mount_args(self):
+    def mount_args(self, *, readonly_overlays=False):
         result = ['--mount', mount_argument(self.baseline, '/workspace', readonly=True)]
         for overlay in self.overlays:
-            result += ['--mount', mount_argument(overlay.source, to_container(overlay.virtual_path), readonly=False)]
+            result += ['--mount', mount_argument(overlay.source, to_container(overlay.virtual_path), readonly=readonly_overlays)]
         return result
 
     def resulting_files(self):

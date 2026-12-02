@@ -20,6 +20,30 @@ from mendtrace import llm as llm_module
 from mendtrace.tools import ALL_TOOLS
 
 
+def pytest_addoption(parser):
+    parser.addoption('--docker-image-id', default=None)
+    parser.addoption('--docker-endpoint', default=None)
+    parser.addoption('--docker-executable', default=None)
+    parser.addoption('--require-docker', action='store_true', default=False)
+
+
+@pytest.fixture
+def docker_image(request):
+    image = request.config.getoption('--docker-image-id')
+    if not image:
+        if request.config.getoption('--require-docker'):
+            pytest.fail('designated Docker acceptance requires an explicit immutable image ID')
+        pytest.skip('opt-in Docker acceptance; not evidence of isolation')
+    return image
+
+
+@pytest.fixture
+def docker_cli(request, docker_image):
+    from mendtrace.execution.doctor import DockerCLI
+    return DockerCLI(executable=request.config.getoption('--docker-executable'),
+                     endpoint=request.config.getoption('--docker-endpoint'))
+
+
 @pytest.fixture(autouse=True)
 def _checkpoints_isolated(tmp_path, monkeypatch):
     """Checkpoint persistence must never touch the real ~/.mendtrace."""

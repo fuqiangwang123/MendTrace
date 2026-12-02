@@ -73,7 +73,15 @@ PROFILE_SCHEMA = (
         profile_id TEXT NOT NULL, profile_json TEXT NOT NULL, sha256 TEXT NOT NULL CHECK(length(sha256)=64),
         created_at REAL NOT NULL, PRIMARY KEY(task_id,kind))""",
 )
-MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA))
+RESOURCE_SCHEMA = (
+    """CREATE TABLE execution_resources (
+        id TEXT PRIMARY KEY, task_id TEXT NOT NULL REFERENCES tasks(id), action_id TEXT NOT NULL UNIQUE REFERENCES actions(id),
+        lease_owner TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0), owner_token TEXT NOT NULL,
+        container_name TEXT NOT NULL UNIQUE, container_id TEXT UNIQUE, profile_hash TEXT NOT NULL,
+        state TEXT NOT NULL CHECK(state IN ('planned','created','running','stopped','removed','unknown')),
+        operation_json TEXT NOT NULL, inspection_json TEXT, created_at REAL NOT NULL, updated_at REAL NOT NULL)""",
+)
+MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA), (5, RESOURCE_SCHEMA))
 
 
 def checksum(statements):

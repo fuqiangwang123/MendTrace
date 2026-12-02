@@ -44,11 +44,16 @@ def locate_docker(*, executable=None, search_path=None, denied_roots=()):
 
 
 class DockerCLI:
-    def __init__(self, *, executable=None, search_path=None, denied_roots=(), run=subprocess.run):
+    def __init__(self, *, executable=None, search_path=None, denied_roots=(), run=subprocess.run, endpoint=None):
         self.executable = locate_docker(executable=executable, search_path=search_path, denied_roots=denied_roots)
         self.env = {key: value for key, value in os.environ.items() if key.upper() in SAFE_ENV}
         self._run = run
         self.endpoint = None
+        if endpoint is not None:
+            if not local_endpoint(endpoint):
+                raise ExecutionUnavailable('remote_or_unsupported_docker_endpoint')
+            self.endpoint, self.context = endpoint, 'explicit-local-endpoint'
+            return
         self.context = self.metadata(['context', 'show']).decode().strip()
         identifier(self.context)
         contexts = self.json(['context', 'inspect', self.context])
