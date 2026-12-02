@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-02（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F003基础门禁已通过；F004全部子任务本地完成，集中验收通过、CI待验；F005/F006未开始。定时任务未操作。权威状态见
+当前阶段：F003基础、F004完整门禁已通过；F005全部子任务已实现，最终路径修复正在重新集中验收；F006设计已保存、实现尚未开始。F003恢复联调仍按原依赖后置。定时任务未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -331,3 +331,5 @@ F005.1–.6本地提交 b21e159、55d3cd5、e22a0d7、b3bd259、47f0392、1b40e8
 F005第二轮全量实际995 passed、2 skipped、1 deselected（319.81秒）；Ruff/compileall/pip check/工程门禁/离线Demo通过，证据保存在本地verification/run-7gfv0czh。下一步正常Push develop并核验精确SHA对应CI；F006设计已保存、实现须待F005远端门禁通过。
 
 F005.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。fix(evidence): derive export filenames from hashes instead of artifact identifiers。
+
+F005最终路径修复818baa1后，全量实际996 passed、2 skipped、1 deselected（299.21秒）；所有verify门禁、重新打包/Twine/分发检查、60源码一致及43通过1跳过独立安装验证通过。原源码6aeaef1远端CI已15/15通过，修复后的源码仍须新的远端CI，暂不标功能COMPLETED。真实Docker超时证据保留、所属容器已按ID/owner核验清理。Windows只读基线+单文件可写覆盖预检通过，基础Python镜像摘要已记录，仅环境准备，不改变F007任务状态。

@@ -24,6 +24,8 @@ commit_sha只记录已存在提交，不在同一提交中伪造自引用；后�
 真实隔离/Verifier/冻结分母等技术验收保持；由Codex执行，不逐项请求人工审核。Memory产品中的人工确认语义仍保留，开发流程不以人工代码审查为门槛。
 没有授权或实际强度不满足时不选任务。工程准备不计入业务功能完成数。
 
+下表“现有证据/缺口”保留需求导入时的源码基线分析，不表示当前完成状态；实时状态与验收证据仅以本文queue JSON及feature_acceptance为准。
+
 | 功能 | 直接依赖 | 优先级 | 现有证据/缺口 | 核心验收 |
 |---|---|---|---|---|
 | F001 结构化工具结果与参数校验 | G0 | P0 | tools/base.py、agent.py、llm.py；test_core.py、test_tools.py、test_litellm.py；完整目标未实现 | 无效参数执行0次；状态由真实结果决定；JSON往返与旧文本接口通过 |
@@ -781,14 +783,14 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "动作/事件关联；输出有界；hash和完整性可验证；跨分块秘密不泄露",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F005-evidence.md"
       ],
       "checkpoint": ".local/development/checkpoints/finish-f003-f006-20261202.json",
-      "commit_sha": "1b40e8eb512b117f47e5e9cac21ed4a49f19af33",
+      "commit_sha": "818baa1178f9e0d87ace30cce646d8882a5c3930",
       "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
