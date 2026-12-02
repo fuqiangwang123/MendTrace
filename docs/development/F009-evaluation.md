@@ -9,3 +9,11 @@ RunSpec冻结数据/准入/引擎与控制面运行环境、模型模式/脚本�
 输出既有JSON/CSV派生数据，不取代SQLite任务事实；真实修复成功只能由F008独立Verifier产生。当前仅F009.1开发，不提前标记其他子任务完成。
 
 F009.1实际测试：指标/RunSpec22 passed（0.23秒），覆盖固定分母、全部状态、未知/零值、重复ID、非法数值、受控单变量与API模式不能冒充真实效果；原内核及源码指标回归另行通过。代码/测试质量审查确认只做纯协议与汇总，不调用模型或改任务状态。
+
+## F009.2：八题及标准补丁
+
+包内data/synthetic-v1.json固定4个SYN-D开发题与4个SYN-H公开评估题，含目标失败、已通过回归、原源码、标准源码、MIT来源及逐题/全集规范化SHA；不是秘密盲测或真实仓库benchmark。另有完整合成夹具MIT许可。内容变化即使重算JSON内hash也不能沿用v1固定指纹。
+
+admit_case只在新的应用自有合成目录建立真实当前Git基线，作者明确为fixture@example.invalid测试身份，不伪造开发历史或操作用户目标仓库；复用F002 TextChange四字段写允许源码，复用F008 Verifier执行真实Docker基线与标准patch，SQLite、工件和报告保留。原始合成source字节不变，标准答案不加入Agent上下文，模型调用为0。
+
+实际验收：指标/夹具/序列化共36 passed（0.44秒）；8/8正式题分别reproduced→verified，准入指纹bdaae3609520718560ccf4a8e83850747e833d21673bb9705818f8536ad05470，使用固定镜像sha256:c8696631c49175d4d88fb46e45afb4ac0a02d275008f0ec1a962d015b2733869。真实Commit/Profile与标准patch工件在.local/continuous-batch/F009-formal-admission持久保存，仅本地，不上传Public；未专门采集本轮准入总耗时，不编造性能。完整F009尚未验收。
