@@ -83,3 +83,5 @@ sdist/wheel 构建、Twine 元数据、分发隐私排除检查通过；独立�
 路径修复提交 818baa1178f9e0d87ace30cce646d8882a5c3930：相关负向组合23 passed；最终完整回归996 passed、2 skipped、1 deselected（299.21秒），全部verify检查通过。重建sdist/wheel及独立安装60源码一致/43通过1跳过再次通过。此前6aeaef1的CI 46801674721已15/15成功，但最终门禁以包含本修复的新源码CI为准。
 
 额外真实Docker超时捕获：2秒超时、stdout中的秘密夹具脱敏，两个输出工件完整且hash有效；exit_code仍null、timed_out=true，按实际ID和owner标签核验后删除所属容器，确认不存在。完整输出不代表执行成功。
+
+远端验收：源提交`a84d818ad41742b629c745079030edf46828d5ed`，[CI 46802942755](https://github.com/fuqiangwang123/MendTrace/actions/runs/46802942755)全15项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。
