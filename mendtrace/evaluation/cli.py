@@ -18,8 +18,15 @@ def main(argv=None):
     execute.add_argument('--model', choices=['scripted'], default='scripted')
     summary = commands.add_parser('summary', help='Recompute metrics from original case records and report evidence')
     summary.add_argument('output', type=Path)
+    comparison = commands.add_parser('compare', help='Compare frozen runs changing exactly one enhancement')
+    comparison.add_argument('baseline', type=Path)
+    comparison.add_argument('enhanced', type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.action == 'compare':
+            from .comparison import compare_outputs
+            print(json.dumps(compare_outputs(args.baseline, args.enhanced), ensure_ascii=False, allow_nan=False))
+            return
         from .runner import EvaluationRunner, summarize_run
         if args.action == 'run':
             from ..execution.doctor import DockerCLI

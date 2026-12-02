@@ -36,3 +36,5 @@ F009.4实际恢复验证：41软件单测、独立候选53 passed/2 skipped，�
 
 
 F009.5命令：`mendtrace eval run --admission <已冻结准入.json> --output <新目录> --model scripted [--case SYN-D01]`；`mendtrace eval summary <已有结果目录>`只读重算JSON/CSV及逐题报告。summary.json可重新派生，不能覆盖真实结果；删除行/改变选择/CSV漂移拒绝，缺独立报告的verified降为unknown。成功/未全成功/输入错误退出码分别0/1/2。CLI没有付费模型入口，不要求API Key。
+
+F009.6入口：`mendtrace eval compare <baseline目录> <enhanced目录>`。先分别重算证据，再要求同一有序分母和其他全部RunSpec字段，仅比较none到一个增强，输出缺证据问题、差值和已知答案合成局限。当前未执行P1效果实验；实际增强provider在F010—F012实现后接入，不能凭修改结果标签冒充收益。

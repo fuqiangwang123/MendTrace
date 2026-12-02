@@ -429,3 +429,8 @@ Docker version/info/compose实际通过，Linux Engine可用。复用未提交ru
 F009.5继续执行：新增mendtrace eval run/summary公共路由，默认且仅允许scripted，显式冻结准入、新输出及单题选择；summary只读重算原记录/报告，不初始化Docker或模型。
 失败/阻塞/空分母退出1，输入/证据错误退出2，成功退出0。6项summary漂移/缺证据/投影测试及5项CLI测试通过；真实8题报告经命令summary再验，保持150.11秒原始测量与null usage，不声称实时模型效果。
 实际命令发现sys.exit(main())收到dict会输出对象并退出1；改为成功返回None并新增真实python -m入口测试，保留异常退出与JSON断言，未降测试标准。Ruff导入/返回风格问题修复后重验。
+
+
+F009.6继续执行：新增eval compare，两侧先复核原始行与独立报告，再复用RunSpec/compare_runs固定数据、准入、引擎、模型、脚本、预算、镜像和有序分母，仅允许none→单一增强变化。
+软件36项通过，未运行任何真实P1增强或模型，不宣称Skills/RepoMap/Memory收益。比较输出包含两侧证据问题及公开合成局限；同样无增强的两个结果不能冒充消融。
+完整F009仍需集中回归、独立故障集逐项映射、Docker测试接CI、完整审查与远端核验；本地子任务完成不会放行完整功能依赖。
