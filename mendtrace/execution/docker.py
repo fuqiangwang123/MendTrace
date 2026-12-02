@@ -59,6 +59,7 @@ def selected_inspection(info):
             'network_mode': host.get('NetworkMode'), 'readonly_root': host.get('ReadonlyRootfs'),
             'memory_bytes': host.get('Memory'), 'nano_cpus': host.get('NanoCpus'), 'pids': host.get('PidsLimit'),
             'cap_drop': host.get('CapDrop'), 'security_opt': host.get('SecurityOpt'), 'tmpfs': host.get('Tmpfs'),
+            'argv_hash': digest(canonical_json({'entrypoint': config.get('Entrypoint'), 'cmd': config.get('Cmd')}).encode()),
             'mounts': [{'destination': mount.get('Destination'), 'rw': mount.get('RW')} for mount in info.get('Mounts', [])]}
 
 
@@ -141,12 +142,15 @@ class DockerBackend:
         ResourceStore.verify(resource, values[0])
         return values[0]
 
-    def _validate_limits(self, info):
+    def _validate_limits(self, info, command=None):
         value = selected_inspection(info)
+        expected = {'entrypoint': [command[0]] if command else ['python', '-I', '-m', 'mendtrace.execution.worker'],
+                    'cmd': list(command[1:]) if command else ['--operation']}
         if (value['user'] != '1000:1000' or value['network_mode'] != 'none' or value['readonly_root'] is not True
                 or value['memory_bytes'] != self.profile.memory_bytes or value['pids'] != self.profile.pids
                 or value['nano_cpus'] != int(self.profile.cpus * 10 ** 9) or 'ALL' not in (value['cap_drop'] or [])
-                or not any(option.startswith('no-new-privileges') for option in value['security_opt'] or [])):
+                or not any(option.startswith('no-new-privileges') for option in value['security_opt'] or [])
+                or value['argv_hash'] != digest(canonical_json(expected).encode())):
             raise ExecutionUnavailable('effective_container_constraints_mismatch')
         return value
 
@@ -289,7 +293,7 @@ class DockerBackend:
                 raise ExecutionUnavailable('container_creation_identity_invalid')
             tentative = {**resource, 'container_id': cid}
             info = self._inspect_owned(tentative)
-            self._validate_limits(info)
+            self._validate_limits(info, command)
             resource = self.resources.update(resource, 'created', container_id=cid, event_type='resource.created')
             self.current = resource
             self.resources.update(resource, 'created', event_type='execution.start_requested')

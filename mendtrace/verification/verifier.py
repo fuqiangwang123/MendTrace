@@ -19,10 +19,10 @@ from ..repository.workspace import prepare_frozen_workspace
 from ..runtime.contracts import ArtifactRef, ToolErrorCode, ToolResult, ToolStatus
 from ..runtime.dispatcher import native_bindings
 from ..tasks.lifecycle import StateConflict
-from ..tasks.spec import ProfileCatalog, _unique_object, canonical_json, digest
+from ..tasks.spec import ProfileCatalog, canonical_json, digest
 from .contracts import TestOutcome, judge_verdict
 from .integrity import check_assets, protected_asset
-from .junit import parse_junit
+from .protocol import VerificationProtocolError, parse_runner_output
 
 
 def bind_verification_profile(store, handle, profile):
@@ -151,29 +151,21 @@ class Verifier:
                                      status=ToolStatus.UNKNOWN, error_code=ToolErrorCode.TOOL_EXCEPTION,
                                      summary='independent_execution_unconfirmed', artifact_refs=backend._artifact_refs(action))
         tool_result = self.store.finish_action(self.lease, action, tool_result)
-        frame, outcomes, complete = {}, (), False
+        frame, outcomes, complete, protocol_error = {}, (), False, None
+        capture = backend.last_capture
         try:
-            capture = backend.last_capture
             if tool_result.status != ToolStatus.OK or capture is None or not capture.evidence_complete:
-                raise ValueError('execution or capture not complete')
-            path = backend.artifacts.verify(capture.stdout.ref, task_id=spec.task_id)
+                raise EvidenceError('execution or capture not complete')
+            paths = {ref.id: self.artifacts.verify(ref, task_id=spec.task_id) for ref in tool_result.artifact_refs}
+            path = paths[capture.stdout.ref.id]
             if path.stat().st_size > 1024 * 1024:
-                raise ValueError('runner output exceeds limit')
-            frame = json.loads(path.read_bytes(), object_pairs_hook=_unique_object)
-            canonical_json(frame)  # Reject NaN/Infinity before any fact persistence.
-            if (set(frame) != {'schema_version', 'profile_hash', 'runner_hash', 'config_hash', 'collected_ids',
-                              'reported_outcomes', 'junit', 'pytest_exit_code', 'integrity', 'log', 'log_complete'}
-                    or type(frame['schema_version']) is not int or frame['schema_version'] != 1
-                    or frame['profile_hash'] != self.profile.sha256 or frame['integrity'] is not True
-                    or frame['log_complete'] is not True):
-                raise ValueError('invalid runner frame')
-            outcomes = parse_junit(frame['junit'].encode())
-            reported = tuple(TestOutcome(**item) for item in frame['reported_outcomes'])
-            if sorted((item.case_id, item.outcome) for item in outcomes) != sorted((item.case_id, item.outcome) for item in reported):
-                raise ValueError('JUnit and trusted observations disagree')
+                raise VerificationProtocolError('runner_output_exceeds_limit')
+            frame, outcomes = parse_runner_output(path.read_bytes(), self.profile)
             complete = True
-        except (ValueError, TypeError, KeyError, AttributeError):
-            frame, outcomes, complete = {}, (), False
+        except VerificationProtocolError as error:
+            frame, outcomes, complete, protocol_error = {}, (), False, error.code
+        except (ValueError, TypeError, KeyError, AttributeError, EvidenceError, OSError):
+            frame, outcomes, complete, protocol_error = {}, (), False, 'verification_evidence_unavailable'
         integrity = False
         try:
             check_assets(self.handle, self.profile)
@@ -187,10 +179,14 @@ class Verifier:
                                         runner_hash=frame.get('runner_hash'), config_hash=frame.get('config_hash'),
                                         patch_hash=patch.sha256 if patch else None,
                                         cancelled=bool(self.store.get(spec.task_id)['cancel_requested']))
+        if protocol_error and verdict == 'blocked':
+            reason = protocol_error
         result = {'schema_version': 1, 'id': uuid.uuid4().hex, 'task_id': spec.task_id, 'action_id': action,
                   'input_hash': spec.input_hash, 'base_commit': spec.base_commit, 'phase': phase,
                   'profile_hash': self.profile.sha256, 'image_id': backend.profile.image_id,
                   'verification_workspace_id': manager.name,
+                  'stdout_artifact_id': capture.stdout.ref.id if capture and capture.stdout.ref else None,
+                  'stderr_artifact_id': capture.stderr.ref.id if capture and capture.stderr.ref else None,
                   'runner_hash': frame.get('runner_hash'), 'config_hash': frame.get('config_hash'),
                   'patch_hash': patch.sha256 if patch else None, 'candidate_hash': original_hash,
                   'patch_artifact': asdict(patch_ref) if patch_ref else None,

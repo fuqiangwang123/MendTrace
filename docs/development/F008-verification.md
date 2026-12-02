@@ -48,3 +48,7 @@ F008.4真实Docker三项通过（52.45秒）：同一失败基线后空patch拒�
 工件损坏负向首轮1 failed/3 deselected（8.05秒）：实际EvidenceError已拒绝损坏工件，测试错期望ValueError；这是测试类型错误。97124b9保留，F008.4退回待审，修正为精确EvidenceError且保留hash mismatch及无新执行断言，整体重测后再本地验收。
 
 F008.4修复类型断言后四项真实Docker补丁测试全部通过（66.12秒），JUnit持久化到F008-patch-final.xml；保留空/错/正确/新增源码/并发修改/损坏工件全部断言。只有此轮重测通过后恢复LOCAL_COMPLETED，追加独立修复提交，不改写97124b9历史。
+
+F008.5设计：集中严格解析Frame与JUnit，覆盖UTF8/DTD/实体/重复case/xfail/集合及退出码异常、坏JSON/NaN/递归/额外字段/日志截断与零收集；错误仅固定reason code，不把不可信body写状态。记录实际Entrypoint/Cmd的hash并核对固定命令，不输出完整敏感argv。保持同一runner/Profile/image和单真实Backend，更新涉及runner哈希的文件后构建新固定镜像实测。
+
+F008.5当前验证：64项JUnit/Frame/verdict单测通过（0.52秒），涵盖UTF16实体绕过、非UTF8声明、重复属性/集合、aggregate统计造假、NaN/递归/重复JSON字段/假bool/额外字段/日志超限、零收集与逐项报告不一致。完整新固定镜像sha256:bc6354c072d3f9d4148911ec0abd9c8e7b7ad2ac893363cbefaa7b123d066280（wheel SHA 84bb15adb4d1746b8bd0609cdf7c0c682e1f53b5607557c35962bc7596c5c071）真实组合19 passed（131.15秒），包含原F007全部12项与F008基线/patch等回归；所有资源仍按实际ID/owner清理。核验实际Entrypoint/Cmd hash，但不把完整argv放入报告；输出每个引用（含stderr/patch）都重新核对文件hash/完整性。失败仅保存固定reason code，坏payload不成为SQLite事实。Ruff通过，准备独立本地Commit，不提前标整个F008完成。

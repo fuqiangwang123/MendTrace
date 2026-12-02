@@ -22,3 +22,14 @@ def test_pass_and_failure_require_actual_case_properties_and_summary():
 def test_corrupt_empty_forged_or_oversized_results_rejected(raw):
     with pytest.raises(ValueError):
         parse_junit(raw)
+
+
+@pytest.mark.parametrize('raw', [
+    ('<?xml version="1.0" encoding="utf-16"?><!DOCTYPE x [<!ENTITY a "value">]><testsuite/>').encode('utf-16'),
+    b'<?xml version="1.0" encoding="ISO-8859-1"?><testsuite/>',
+    xml().replace(b'<testsuites>', b'<testsuites tests="0">'),
+    xml().replace(b'</properties>', b'<property name="mendtrace_case_id" value="tests/test_app.py::test_bug"/></properties>'),
+])
+def test_encoding_bypass_aggregate_lies_and_duplicate_properties_rejected(raw):
+    with pytest.raises(ValueError):
+        parse_junit(raw)

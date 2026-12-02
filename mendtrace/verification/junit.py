@@ -1,4 +1,5 @@
 """Bounded JUnit parsing with exact IDs and independently checked suite counts."""
+import re
 import xml.etree.ElementTree as ET
 
 from .contracts import TestOutcome
@@ -7,11 +8,18 @@ MAX_JUNIT_BYTES = 512 * 1024
 
 
 def parse_junit(raw):
-    if (not isinstance(raw, bytes) or len(raw) > MAX_JUNIT_BYTES
-            or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper()):
+    if not isinstance(raw, bytes) or len(raw) > MAX_JUNIT_BYTES:
         raise ValueError('bounded JUnit without DTD/entities required')
     try:
-        root = ET.fromstring(raw)
+        text = raw.decode('utf-8')
+    except UnicodeError:
+        raise ValueError('UTF-8 JUnit required') from None
+    declaration = re.search(r'<\?xml[^>]*\bencoding\s*=\s*["\x27]([^"\x27]+)', text[:256], re.IGNORECASE)
+    if ('\0' in text or '<!DOCTYPE' in text.upper() or '<!ENTITY' in text.upper()
+            or declaration and declaration[1].casefold().replace('-', '') != 'utf8'):
+        raise ValueError('UTF-8 JUnit without DTD/entities required')
+    try:
+        root = ET.fromstring(text)
     except ET.ParseError:
         raise ValueError('invalid JUnit XML') from None
     suites = [root] if root.tag == 'testsuite' else list(root) if root.tag == 'testsuites' else []
@@ -20,6 +28,7 @@ def parse_junit(raw):
     if sum(1 for _ in root.iter()) > 16000:
         raise ValueError('JUnit element limit exceeded')
     result = []
+    totals = {'tests': 0, 'failures': 0, 'errors': 0, 'skipped': 0}
     for suite in suites:
         cases = suite.findall('testcase')
         counts = {'tests': len(cases), 'failures': 0, 'errors': 0, 'skipped': 0}
@@ -42,6 +51,9 @@ def parse_junit(raw):
         for key, count in counts.items():
             if suite.get(key) != str(count):
                 raise ValueError('JUnit suite summary disagrees with test outcomes')
+            totals[key] += count
+    if root.tag == 'testsuites' and any(root.get(key) is not None and root.get(key) != str(count) for key, count in totals.items()):
+        raise ValueError('JUnit aggregate summary disagrees with suites')
     if not result or len({item.case_id for item in result}) != len(result):
         raise ValueError('nonempty unique JUnit cases required')
     return tuple(result)
