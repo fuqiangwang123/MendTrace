@@ -3,8 +3,9 @@ import json
 import math
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from ..evidence.events import Event, EventSink
 from ..runtime.contracts import ToolResult
 from .lifecycle import TERMINAL, TRANSITIONS, StateConflict
 from .spec import TaskSpec, canonical_json, identifier
@@ -18,9 +19,15 @@ class Lease:
 
 
 class TaskStore:
-    def __init__(self, database, *, clock=time.time):
+    def __init__(self, database, *, clock=time.time, events=None):
         self.database = database
         self.clock = clock
+        self.events = events or EventSink(database, clock=clock)
+        if self.events.database is not database:
+            raise ValueError('audit sink must share the fact database')
+
+    def _event(self, connection, task_id, event_type, payload=None, **links):
+        self.events.emit(Event(task_id, event_type, payload or {}, **links), connection=connection)
 
     def create(self, spec: TaskSpec):
         now = self.clock()
@@ -41,6 +48,7 @@ class TaskStore:
                                (spec.task_id, spec.repository_id, 'created', now, now))
             connection.execute('INSERT INTO task_versions VALUES (?,1,?,?)',
                                (spec.task_id, canonical_json(spec.to_dict()), spec.input_hash))
+            self._event(connection, spec.task_id, 'task.created', {'input_hash': spec.input_hash, 'input_version': 1})
 
     def get(self, task_id):
         identifier(task_id)
@@ -72,6 +80,7 @@ class TaskStore:
                 self._lease(connection, task_id, lease)
             connection.execute('UPDATE tasks SET state=?,row_version=row_version+1,updated_at=? WHERE id=? AND row_version=?',
                                (new_state, self.clock(), task_id, expected_version))
+            self._event(connection, task_id, 'task.transitioned', {'from': task['state'], 'to': new_state, 'row_version': expected_version + 1})
         return self.get(task_id)
 
     def request_cancel(self, task_id):
@@ -82,13 +91,16 @@ class TaskStore:
             if not task['cancel_requested']:
                 connection.execute('UPDATE tasks SET cancel_requested=1,row_version=row_version+1,updated_at=? WHERE id=?',
                                    (self.clock(), task_id))
+                self._event(connection, task_id, 'task.cancel_requested')
             return 'cancel_requested'
 
     def link_session(self, task_id, session_id):
         identifier(session_id)
         with self.database.transaction() as connection:
             self._get(connection, task_id)
-            connection.execute('INSERT OR IGNORE INTO session_links VALUES (?,?)', (task_id, session_id))
+            inserted = connection.execute('INSERT OR IGNORE INTO session_links VALUES (?,?)', (task_id, session_id)).rowcount
+            if inserted:
+                self._event(connection, task_id, 'task.session_linked', session_id=session_id)
 
     def acquire_lease(self, task_id, owner, *, ttl=30):
         identifier(owner)
@@ -105,6 +117,7 @@ class TaskStore:
             generation = old['generation'] + 1 if old else 1
             connection.execute('INSERT INTO execution_leases VALUES (?,?,?,?,?) ON CONFLICT(task_id) DO UPDATE SET owner=excluded.owner,generation=excluded.generation,heartbeat=excluded.heartbeat,expires_at=excluded.expires_at',
                                (task_id, owner, generation, now, now + ttl))
+            self._event(connection, task_id, 'lease.acquired', {'owner': owner, 'generation': generation, 'expires_at': now + ttl})
             return Lease(task_id, owner, generation)
 
     def _lease(self, connection, task_id, lease):
@@ -120,6 +133,7 @@ class TaskStore:
             self._lease(connection, lease.task_id, lease)
             now = self.clock()
             connection.execute('UPDATE execution_leases SET heartbeat=?,expires_at=? WHERE task_id=?', (now, now + ttl, lease.task_id))
+            self._event(connection, lease.task_id, 'lease.heartbeat', {'generation': lease.generation, 'expires_at': now + ttl})
 
     def validate_lease(self, lease):
         with self.database.transaction() as connection:
@@ -131,6 +145,7 @@ class TaskStore:
             if connection.execute("SELECT 1 FROM actions WHERE task_id=? AND state IN ('planned','running','unknown')", (lease.task_id,)).fetchone():
                 raise StateConflict('unfinished action prevents ownership release')
             connection.execute("UPDATE execution_leases SET owner='',heartbeat=0,expires_at=0 WHERE task_id=?", (lease.task_id,))
+            self._event(connection, lease.task_id, 'lease.released', {'generation': lease.generation})
 
     def begin_action(self, lease, tool_call_id, args_hash, *, before_hash=None):
         identifier(tool_call_id)
@@ -150,9 +165,18 @@ class TaskStore:
             now = self.clock()
             connection.execute('INSERT INTO actions VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                                (action_id, lease.task_id, tool_call_id, ordinal, 'running', args_hash, before_hash, None, None, now, now))
+            self._event(connection, lease.task_id, 'action.started', {'args_hash': args_hash, 'ordinal': ordinal},
+                        action_id=action_id, tool_call_id=tool_call_id)
             return action_id
 
     def finish_action(self, lease, action_id, result: ToolResult):
+        texts = {}
+        truncated = result.truncated
+        for name in ('summary', 'stdout_preview', 'stderr_preview'):
+            data = self.events.redactor.text(getattr(result, name)).encode('utf-8')
+            texts[name] = data[:16384].decode('utf-8', errors='ignore')
+            truncated = truncated or len(data) > 16384
+        result = replace(result, **texts, truncated=truncated)
         encoded = result.to_json()
         states = {'ok': 'succeeded', 'error': 'failed', 'denied': 'denied', 'timeout': 'timed_out',
                   'cancelled': 'cancelled', 'unknown': 'unknown'}
@@ -163,10 +187,15 @@ class TaskStore:
                 raise StateConflict('action/result identity mismatch')
             if row['result_json'] is not None:
                 if row['result_json'] == encoded:
-                    return
+                    return result
                 raise StateConflict('conflicting duplicate result')
             connection.execute('UPDATE actions SET state=?,result_json=?,updated_at=? WHERE id=?',
                                (states[result.status.value], encoded, self.clock(), action_id))
+            self._event(connection, lease.task_id, 'action.finished',
+                        {'status': result.status.value, 'error_code': result.error_code.value if result.error_code else None,
+                         'duration_ms': result.duration_ms, 'artifact_ids': [ref.id for ref in result.artifact_refs]},
+                        action_id=action_id, tool_call_id=result.tool_call_id)
+        return result
 
     def actions(self, task_id):
         with self.database.transaction() as connection:

@@ -315,3 +315,5 @@ F005.1局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F005.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): capture bounded hashed artifacts with transactional quotas。
 
 F005.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): drain concurrent output streams within shared capture budgets。
+
+F005.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): commit action facts and mandatory audit events atomically。

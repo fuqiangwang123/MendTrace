@@ -3,6 +3,7 @@ import json
 import threading
 from dataclasses import dataclass, replace
 
+from ..evidence.events import Event
 from ..policy.approvals import ApprovalService
 from ..policy.engine import PolicyEngine, ToolBinding
 from ..policy.files import GuardedFileTool
@@ -49,7 +50,7 @@ class ToolDispatcher:
         self.hook_results = []
         self.context = context
         self.policy = policy or PolicyEngine()
-        self.approvals = approvals or ApprovalService(context.store.database)
+        self.approvals = approvals or ApprovalService(context.store.database, events=context.store.events)
         self.bindings = {}
         self.schemas = SchemaRegistry()
         self._calls = set()
@@ -92,6 +93,9 @@ class ToolDispatcher:
         name = call.name if isinstance(call.name, str) and call.name else 'invalid_tool'
 
         def rejected(reason, *, code=ToolErrorCode.POLICY_DENIED, status=ToolStatus.DENIED):
+            context.store.events.emit(Event(context.lease.task_id, 'policy.denied',
+                                             {'reason_code': reason, 'tool_name': name, 'status': status.value},
+                                             tool_call_id=identifier if isinstance(identifier, str) else None))
             return ToolResult(identifier if isinstance(identifier, str) and identifier.strip() else 'invalid_call', name, task_id=context.lease.task_id,
                               status=status, error_code=code, summary=reason)
 
@@ -151,9 +155,11 @@ class ToolDispatcher:
         except Exception:  # noqa: BLE001
             result = ToolResult(identifier, name, task_id=spec.task_id, action_id=action, status=ToolStatus.UNKNOWN,
                                 error_code=ToolErrorCode.TOOL_EXCEPTION, summary='backend_failed_result_unconfirmed')
-        context.store.finish_action(context.lease, action, result)
+        result = context.store.finish_action(context.lease, action, result)
         if self.hooks is not None and _hook_depth == 0 and result.status == ToolStatus.OK:
             for hook_name, proposal in self.hooks.proposals(name):
+                context.store.events.emit(Event(spec.task_id, 'hook.proposed', {'hook_name': hook_name, 'tool_name': proposal.name},
+                                                action_id=action, tool_call_id=proposal.id, parent_id=action))
                 child = self._dispatch(proposal, plan_mode=plan_mode, _hook_depth=1)
                 self.hook_results.append((action, hook_name, child))
         return result

@@ -3,15 +3,19 @@ import json
 import time
 import uuid
 
+from ..evidence.events import Event, EventSink
 from ..tasks.lifecycle import StateConflict
 from ..tasks.spec import canonical_json
 
 
 class ApprovalService:
-    def __init__(self, database, *, clock=time.time, ttl=300):
+    def __init__(self, database, *, clock=time.time, ttl=300, events=None):
         if type(ttl) not in (int, float) or not 0 < ttl <= 3600:
             raise ValueError('invalid approval lifetime')
         self.database, self.clock, self.ttl = database, clock, ttl
+        self.events = events or EventSink(database, clock=clock)
+        if self.events.database is not database:
+            raise ValueError('approval audit must share the fact database')
 
     def request(self, task_id, decision, policy_version):
         if decision.effect != 'ask':
@@ -28,6 +32,8 @@ class ApprovalService:
             scope = canonical_json({'operation': decision.scope, 'expires_at': self.clock() + self.ttl})
             connection.execute("INSERT INTO approval_requests VALUES (?,?,?,?,?,'pending')",
                                (request_id, task_id, decision.operation_hash, policy_version, scope))
+            self.events.emit(Event(task_id, 'approval.requested', {'request_id': request_id,
+                                   'operation_hash': decision.operation_hash, 'policy_version': policy_version}), connection=connection)
             return request_id
 
     def decide(self, request_id, *, approve):
@@ -40,6 +46,7 @@ class ApprovalService:
             decision = 'approved' if approve else 'denied'
             connection.execute('INSERT INTO approval_decisions VALUES (?,?,?,?)', (request_id, decision, row['scope'], self.clock()))
             connection.execute('UPDATE approval_requests SET state=? WHERE id=?', (decision, request_id))
+            self.events.emit(Event(row['task_id'], 'approval.decided', {'request_id': request_id, 'decision': decision}), connection=connection)
 
     def approved(self, task_id, decision, policy_version):
         if decision.effect != 'ask':
