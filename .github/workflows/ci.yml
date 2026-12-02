@@ -119,6 +119,37 @@ jobs:
           python -m pip install dist/*.whl pytest
           python -I tests/check_installed_wheel.py dist/*.whl
 
+  docker:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install build and test dependencies
+        run: python -m pip install -e ".[dev]" build
+      - name: Build trusted immutable executor
+        run: python scripts/build_executor.py --result-file .local/docker-ci.json
+      - name: Read actual image ID
+        id: image
+        shell: python
+        run: |
+          import json, os
+          from pathlib import Path
+          image = json.loads(Path('.local/docker-ci.json').read_text())['image_id']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'image_id={image}\n')
+      - name: Real Linux isolation and resource verification (missing Docker fails)
+        run: >-
+          python -m pytest tests/integration/test_docker_execution.py
+          tests/integration/test_docker_inspection.py tests/integration/test_docker_limits.py
+          -q --require-docker --docker-endpoint unix:///var/run/docker.sock
+          --docker-image-id ${{ steps.image.outputs.image_id }}
+
   lint:
     needs: scope
     if: needs.scope.outputs.runtime == 'true'

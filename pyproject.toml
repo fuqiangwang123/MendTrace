@@ -43,7 +43,7 @@ packages = ["mendtrace"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/mendtrace/**", "/tests/**", "/examples/**", "/scripts/**",
-    "/docs/**", "/evals/**", "/requirements/**", "/.agents/**",
+    "/docs/**", "/evals/**", "/requirements/**", "/.agents/**", "/docker/**",
     "/.github/**", "/.vscode/**", "/*.md", "/pyproject.toml",
     "/LICENSE", "/.env.example", "/.gitignore",
 ]

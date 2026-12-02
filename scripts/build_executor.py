@@ -12,7 +12,8 @@ from pathlib import Path
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args(argv)
+    parser.add_argument('--result-file', help='Write build metadata to a new explicit file')
+    args = parser.parse_args(argv)
     root = Path(__file__).resolve().parent.parent
     sys.path.insert(0, str(root))
     from mendtrace.evidence.artifacts import checked_path
@@ -40,6 +41,10 @@ def main(argv=None):
               'pyproject_sha256': hashlib.sha256((context / 'pyproject.toml').read_bytes()).hexdigest(),
               'note': 'Build only; runtime isolation and worker operation acceptance are separate.'}
     (context / 'build.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+    if args.result_file:
+        output = checked_path(Path(args.result_file).absolute())
+        with output.open('x', encoding='utf-8') as stream:
+            json.dump(result, stream, indent=2)
     print(json.dumps(result))
 
 

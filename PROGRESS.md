@@ -365,3 +365,5 @@ F007.4局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F007.5局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(execution): capture owned Docker operations with durable resource intents and cancellation。
 
 F007.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(execution): inspect real owned resources and safely clean expired containers without replay。
+
+F007.7局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。test(execution): verify real Linux isolation OOM quotas and mandatory Docker CI。

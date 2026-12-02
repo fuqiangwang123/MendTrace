@@ -10,7 +10,8 @@ def main():
     if not archives:
         raise SystemExit("Build distributions before checking their contents")
     private_parts = {".local", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".mendtrace", ".corecoder"}
-    required = {"scripts/check_engineering.py", "scripts/check_distribution.py", "requirements/dev-windows-py311.txt", "PROGRESS.md"}
+    required = {"scripts/check_engineering.py", "scripts/check_distribution.py", "requirements/dev-windows-py311.txt", "PROGRESS.md",
+                "docker/Dockerfile.executor"}
     for path in archives:
         if path.suffix == ".whl":
             with zipfile.ZipFile(path) as archive:
