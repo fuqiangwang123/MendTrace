@@ -30,6 +30,57 @@ F006.5：RetryPolicy对每请求总尝试/同模型重试/显式fallback、等�
 
 ControlledConfig只读取显式可信env文件和指定MENDTRACE进程键，CLI式overrides优先、不插值、不扫描cwd父目录、不收集完整环境；API key不进入repr，带凭据/query的endpoint拒绝。58项重试/账本/单次入口/配置测试通过。专门审查补充“摘要401被旧压缩器降级吞掉后又请求主模型”的负向场景：认证/非法请求持久停预算，后续主请求零新增调用；数字配置错误不回显其私密原值。
 
+F006.6：71项限额/单次入口/重试/配置/上下文/故障组合通过。真实本地SSE持续输出被有限deadline关闭，只收到一次SDK请求；结束审计失败保留running尝试，不网络重试，原请求错误类型与审计失败都保留为安全元数据。v2真实事件/工件字节及hash升级到v3不变；报告包含实际模型尝试、未知usage/cost仍null，私密推理不入报告。
+
+离线F006-SYN-CONTEXT夹具记录：完整输入估算86830→425 token，8/8固定事实检查保持，2次脚本摘要与2条账本尝试一致，费用null。它不测真实模型修复率，不能仅凭token下降宣称任务能力提高。完整功能集中回归、打包和远端门禁另记。
+
+## 学习背景、原理与数据流
+
+旧内核的max_rounds仅限制外层Loop；摘要、创建流重试、SDK重试和fallback可能各自发请求。因此“每轮扣一次”不能限制实际调用。F006把最小预算单位放在一次provider尝试，保留旧chat兼容，受控任务才走新入口。
+
+调用链是Agent.chat → ContextAssembler.build → TaskFactsProvider.snapshot → BudgetedModelClient.chat → BudgetManager.reserve/start → SingleAttemptModel.chat_once → BudgetManager.record。压缩使用同一客户端的summary_client，不创建不受约束的LLM。重试/fallback回到reserve，不能复用旧预留。
+
+输入包括冻结TaskSpec预算、可信模型能力/价格、System/Schema/历史和可选增强；输出是LLMResponse及独立SQLite账本。模型结果不修改授权；动作仍由原Dispatcher检查，只有后续独立Verifier才可认定修复完成。
+
+SQLite v3保存budget_usage的冻结配置/起始时间/逻辑轮数/停止原因，llm_attempts保存预留、实际开始、结果、usage和费用。事件与账本同事务。网络不放事务里；开始记录与真实请求之间仍有崩溃窗口，所以未决记录不能证明请求没有发送，也不能随意释放/重放。
+
+已知usage用provider实际返回值结算，未知时保存null并保守占用估算输入+最大输出。输入token只是旧估算器的估计，实际返回可能更大：保存真实超量并阻止后续调用，而不改小结果使预算好看。价格未提供时费用unknown；显式可信零价与缺价格不同。金额约束缺价格直接拒绝。这不是查询ChatGPT Plus/Codex剩余额度的能力，也不是供应商精确账单硬限。
+
+## 核心源码与Python知识
+
+- BudgetLimits/ModelCapabilities为frozen dataclass，校验bool不充当int、非有限数、上下界和输出预留。frozen只限制属性重新赋值，不自动深度冻结嵌套容器；权威状态仍重新查询数据库。
+- ModelClient是结构化Protocol：实现同名单次接口即可；offline夹具明确network_enabled=False，真实适配默认需要allow_api。开发测试不提供真实Key或访问付费端点。
+- BudgetManager用短事务串行检查总量和未决尝试；reserve→start→record有各自明确状态，release只允许未开始。关闭进程或清空消息不会把账本归零。
+- request_tokens把完整消息字段和Schema序列化后复用原估算器，另加framing和输出空间；不能只数可见对话正文。
+- ContextAssembler先丢可选项，再复用ContextManager压缩，并以assistant/tool完整块裁剪。当前请求、固定事实和最后调用配对不可随意拆开。Agent写回压缩历史防止下轮重复付费摘要。
+- SingleAttemptModel显式选择max_tokens或max_completion_tokens，不通过未计费的400适配循环猜参数；SDK创建有有限timeout，流阶段watchdog关闭所属stream。取消受SDK关闭和超时边界限制，不承诺瞬时杀线程或控制远端网关内部重试。
+- RetryPolicy只按异常类型/status分类，不根据错误文本猜“500”；认证/非法请求停止，429等待有上限，过长Retry-After不提前重试。摘要认证失败即使被旧压缩器降级为本地提取，也不能再发主请求。
+
+## 真实开发问题与取舍
+
+先发现仅压缩请求副本会重复摘要，改为显式返回压缩历史写回Agent；再补三轮与重复装配测试。遇到SDK已经改用httpx2，选择公开DefaultHttpxClient适配实际安装版本，未盲目添加另一套HTTP依赖。源码统计随真实文件重算，原指标断言保留。
+
+审计结束失败时不能把成功响应先交给Agent执行工具；必须保留未决意图并停止新请求。请求和审计同时失败时AttemptAuditError保留原异常类型，避免丢失主错误或把私密provider文本写入日志。
+
+## 运行、断点与练习
+
+```text
+python -m pytest tests/unit/test_budget.py tests/unit/test_model_client.py tests/unit/test_model_retry.py tests/unit/test_controlled_config.py tests/integration/test_budget_context.py tests/integration/test_model_budget_faults.py -q
+python -m pytest tests/integration/test_budget_context.py::test_offline_context_evaluation_records_size_and_fact_correctness -q -s
+python scripts/verify.py --demo
+```
+
+在BudgetManager.reserve/start/record、ContextAssembler.build、Agent._full_messages、SingleAttemptModel.chat_once打断点，查看请求前的预留、真实usage/null、父尝试事件和每轮SQL事实。单测中的本地HTTP/SSE不是外部模型API。低请求额度的真实TaskStore/Dispatcher脚本夹具可观察task.state=stopped、stop_reason=request_limit和导出的尝试，原始源码/测试不改。
+
+## 面试问答
+
+1. 为什么max_rounds不够？摘要和多层重试不一定对应新Loop轮次，必须在实际尝试边界记账。
+2. 为什么unknown不能填0？失败/断流可能已经收费，0代表已知没有消耗；混写会放大请求和误导评测。
+3. 摘要如何不扩大权限？只压缩对话，固定Commit、写范围和保护事实每轮从SQLite重建，工具仍走策略分发。
+4. 为什么先裁可选增强？RepoMap/Skill/Memory不能挤掉授权和验证事实；能本地裁剪时不必先花请求摘要。
+5. 为什么关闭两层retry？SDK和外层同时重试会乘法放大，账本只见一次函数调用无法解释真实请求。
+6. token估算是否为费用硬限？不是；必须区分输入估算、provider usage、可信价格和未知账单，并报告实际超量。
+
 ## 预先核对的接口与测试计划
 
 既有 LLM.chat 同时包含创建流重试、400 参数适配、流中断重试和模型 fallback，因此不能在它外面简单包一层次数计数。新的单次入口必须绕开这些循环，并在 finally 关闭实际 stream；旧 chat 的断流、reasoning passthrough、LiteLLM 回归保留。

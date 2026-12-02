@@ -215,3 +215,13 @@ def test_finite_stream_watchdog_closes_owned_stream_and_leaves_no_timer():
                                                            max_output_tokens=20, timeout=0.05)
     assert stream.closed
     assert {thread.ident for thread in threading.enumerate()} == before
+
+
+def test_output_parameter_is_explicit_instead_of_an_unaccounted_400_retry():
+    stream = Stream([chunk('done', finish='stop')])
+    provider = provider_with(stream)
+    SingleAttemptModel(provider, output_parameter='max_completion_tokens').chat_once(messages=[], tools=None, model='fixture',
+                                                                                   max_output_tokens=20, timeout=2)
+    create = provider.client.with_options.return_value.chat.completions.create
+    assert create.call_count == 1 and create.call_args.kwargs['max_completion_tokens'] == 20
+    assert 'max_tokens' not in create.call_args.kwargs

@@ -52,6 +52,8 @@ class BudgetedModelClient:
         return bool(task['cancel_requested']) or task['state'] != 'running'
 
     def chat(self, messages, tools=None, on_token=None, on_reasoning=None, *, purpose='reasoning'):
+        if purpose not in {'reasoning', 'summary'}:
+            raise ValueError('public model request purpose must be reasoning or summary')
         estimated = request_tokens(messages, tools)
         if estimated + self.manager.limits.max_output_tokens > self.capabilities.context_window:
             raise BudgetStop('required_context_exceeds_window')

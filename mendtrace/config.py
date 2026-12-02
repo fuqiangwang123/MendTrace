@@ -70,10 +70,12 @@ class ControlledConfig:
     max_context_tokens: int = 128000
     fallback_models: tuple[str, ...] = ()
     source_names: tuple[str, ...] = ()
+    output_parameter: str = 'max_tokens'
 
     def __post_init__(self):
         if (not isinstance(self.model, str) or not self.model.strip() or len(self.model) > 128
-                or self.provider not in {'openai', 'litellm'} or not isinstance(self.api_key, str)
+                or self.provider not in {'openai', 'litellm'} or self.output_parameter not in {'max_tokens', 'max_completion_tokens'}
+                or not isinstance(self.api_key, str)
                 or len(self.api_key) > 8192 or any(ord(c) < 32 for c in self.api_key)):
             raise ValueError('invalid explicit controlled model configuration')
         if type(self.max_context_tokens) is not int or not 0 < self.max_context_tokens <= 10 ** 7:
@@ -96,7 +98,7 @@ class ControlledConfig:
 
         keys = {'model': 'MENDTRACE_MODEL', 'api_key': 'MENDTRACE_API_KEY', 'base_url': 'MENDTRACE_BASE_URL',
                 'provider': 'MENDTRACE_PROVIDER', 'max_context_tokens': 'MENDTRACE_MAX_CONTEXT',
-                'fallback_models': 'MENDTRACE_FALLBACK_MODELS'}
+                'fallback_models': 'MENDTRACE_FALLBACK_MODELS', 'output_parameter': 'MENDTRACE_OUTPUT_PARAMETER'}
         values = {}
         if env_file is not None:
             path = Path(env_file).absolute()

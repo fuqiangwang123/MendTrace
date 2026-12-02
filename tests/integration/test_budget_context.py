@@ -7,7 +7,7 @@ from mendtrace.agent import Agent
 from mendtrace.contextual.assembly import ContextAddition, ContextAssembler, paired_blocks
 from mendtrace.contextual.facts import TaskFactsProvider
 from mendtrace.llm import LLMResponse, ToolCall
-from mendtrace.models.client import BudgetedModelClient
+from mendtrace.models.client import BudgetedModelClient, request_tokens
 from mendtrace.models.protocol import ModelCapabilities
 from mendtrace.runtime.budget import BudgetLimits, BudgetManager, BudgetStop
 from mendtrace.runtime.dispatcher import DispatchContext, ToolDispatcher, native_bindings
@@ -124,3 +124,28 @@ def test_persistent_cancel_prevents_all_model_and_summary_calls(owned_workspace,
     store.request_cancel(spec.task_id)
     assert agent.chat('continue') == 'Task cancellation requested.'
     assert model.calls == []
+
+
+def test_offline_context_evaluation_records_size_and_fact_correctness(owned_workspace, tmp_path):
+    spec, _, store, _, manager, model, _, assembler = setup_context(owned_workspace, tmp_path)
+    history = [{'role': 'system', 'content': 'trusted system'}]
+    for _ in range(12):
+        history.extend([{'role': 'user', 'content': 'source observations ' * 500},
+                        {'role': 'assistant', 'content': 'untrusted proposed diagnosis ' * 500}])
+    history.append({'role': 'user', 'content': 'current request'})
+    original = TaskFactsProvider(store).snapshot(spec.task_id)
+    result = assembler.build(spec.task_id, history)
+    facts = facts_from(result)
+    keys = ['base_commit', 'input_hash', 'allowed_write_files', 'allowed_write_dirs', 'protected_paths',
+            'execution_profile_id', 'verification_profile_id', 'independent_verification']
+    checks = {key: facts[key] == original[key] for key in keys}
+    metrics = {'case': 'F006-SYN-CONTEXT', 'kind': 'offline scripted protocol, not real model repair',
+               'estimated_before': request_tokens(history), 'estimated_after': result.estimated_tokens,
+               'authority_checks': len(checks), 'authority_passed': sum(checks.values()),
+               'actual_fixture_calls': len(model.calls), 'ledger_attempts': manager.snapshot()['requests'],
+               'cost': manager.snapshot()['cost']}
+    assert metrics['estimated_after'] < metrics['estimated_before'] and all(checks.values())
+    assert metrics['actual_fixture_calls'] == metrics['ledger_attempts'] and metrics['cost'] is None
+    assert store.spec(spec.task_id).input_hash == spec.input_hash
+    (tmp_path / 'evaluation.json').write_text(json.dumps(metrics, indent=2), encoding='utf-8')
+    print(json.dumps(metrics))

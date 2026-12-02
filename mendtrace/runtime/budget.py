@@ -127,7 +127,8 @@ class BudgetManager:
 
     def reserve(self, model, input_tokens, *, purpose='reasoning', parent_id=None, request_purpose=None):
         if (not isinstance(model, str) or not model or len(model) > 128 or purpose not in {'reasoning', 'summary', 'retry', 'fallback'}
-                or type(input_tokens) is not int or not 0 <= input_tokens <= 10 ** 9):
+                or type(input_tokens) is not int or not 0 <= input_tokens <= 10 ** 9
+                or request_purpose is not None and request_purpose not in {'reasoning', 'summary'}):
             raise ValueError('bounded model attempt metadata required')
         prices = json.loads(self._prices_json)
         rates = prices.get(model)

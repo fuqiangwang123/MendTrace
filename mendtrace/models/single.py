@@ -14,10 +14,13 @@ class ModelProtocolError(RuntimeError):
 class SingleAttemptModel:
     network_enabled = True
 
-    def __init__(self, provider):
+    def __init__(self, provider, *, output_parameter='max_tokens'):
         if type(provider) not in (LLM, LiteLLM):
             raise TypeError('a supported explicit provider is required')
         self.provider = provider
+        if output_parameter not in {'max_tokens', 'max_completion_tokens'}:
+            raise ValueError('explicit supported output token parameter required')
+        self.output_parameter = output_parameter
 
     def chat_once(self, *, messages, tools, model, max_output_tokens, timeout,
                   on_token=None, on_reasoning=None, cancelled=None):
@@ -27,8 +30,9 @@ class SingleAttemptModel:
         # Provider configuration is trusted, but must not reintroduce another retry
         # loop, override the selected model, or remove the finite output reservation.
         extra = {key: value for key, value in self.provider.extra.items() if key in {'temperature', 'top_p', 'seed'}}
-        params = dict(extra, model=model, messages=messages, stream=True, max_tokens=max_output_tokens,
+        params = dict(extra, model=model, messages=messages, stream=True,
                       stream_options={'include_usage': True})
+        params[self.output_parameter] = max_output_tokens
         if tools:
             params['tools'] = tools
         if isinstance(self.provider, LiteLLM):
