@@ -371,3 +371,5 @@ F007.7局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F007七个子任务已本地提交，完整本地1124 passed/14 skipped/1 deselected；最新固定镜像另行真实Docker12 passed（56.51秒），80源码一致wheel及43通过1跳过资源回归、构建/Twine/分发/安全审查与待推历史7个提交gitleaks通过。证据verification/run-g50dug7l，学习见docs/development/F007-docker.md。准备普通Push及远端16项门禁，尚不标完整COMPLETED。F008/Skills设计暂存本地，未并入此次功能提交；无付费模型调用。
 
 F007完整功能远端验收：4730ad7bbc09d97e14c63ef97dd1022093743bba，[CI 46819431712](https://github.com/fuqiangwang123/MendTrace/actions/runs/46819431712)，16/16 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。
+
+F008.1局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): define frozen profiles and deny incomplete or inconsistent verdicts。
