@@ -121,6 +121,10 @@ class TaskStore:
             now = self.clock()
             connection.execute('UPDATE execution_leases SET heartbeat=?,expires_at=? WHERE task_id=?', (now, now + ttl, lease.task_id))
 
+    def validate_lease(self, lease):
+        with self.database.transaction() as connection:
+            self._lease(connection, lease.task_id, lease)
+
     def release_lease(self, lease):
         with self.database.transaction() as connection:
             self._lease(connection, lease.task_id, lease)

@@ -12,7 +12,7 @@ from ..runtime.validation import ArgumentsError, SchemaRegistry
 
 # File-mutating tools (write_file/edit_file) serialize on this, so a parallel
 # batch can't interleave read-modify-write on the same file and lose an edit.
-FILE_MUTATION_LOCK = threading.Lock()
+FILE_MUTATION_LOCK = threading.RLock()
 
 
 class Tool(ABC):

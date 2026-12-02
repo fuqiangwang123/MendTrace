@@ -37,7 +37,20 @@ class Agent:
         hooks=None,
         task_store=None,
         task_id=None,
+        dispatcher=None,
     ):
+        self.dispatcher = dispatcher
+        if dispatcher is not None:
+            if hooks is not None:
+                raise ValueError("controlled hooks must be registered through the dispatcher")
+            if task_store is not None and task_store is not dispatcher.context.store:
+                raise ValueError("controlled task store mismatch")
+            if task_id is not None and task_id != dispatcher.context.lease.task_id:
+                raise ValueError("controlled task identity mismatch")
+            task_store, task_id = dispatcher.context.store, dispatcher.context.lease.task_id
+            if tools is not None and tuple(tools) != dispatcher.tools:
+                raise ValueError("controlled tools must match dispatcher registry")
+            tools = list(dispatcher.tools)
         if (task_store is None) != (task_id is None):
             raise ValueError("task store and task ID must be supplied together")
         self.task_store = task_store
@@ -109,7 +122,7 @@ class Agent:
             # StreamingToolExecutor which runs independent tools concurrently)
             ids = [tc.id for tc in resp.tool_calls]
             historical = {message.get("tool_call_id") for message in self.messages if message.get("role") == "tool"}
-            if (any(not isinstance(identifier, str) or not identifier for identifier in ids)
+            if (any(not isinstance(identifier, str) or not identifier.strip() for identifier in ids)
                     or len(set(ids)) != len(ids) or any(identifier in self._claimed_calls or identifier in historical for identifier in ids)
                     or any(not isinstance(tc.name, str) or not tc.name for tc in resp.tool_calls)):
                 raise ValueError("invalid or reused tool call identities")
@@ -152,6 +165,8 @@ class Agent:
             # compress if tool outputs are big
             if self._task_cancelled():
                 return "Task cancellation requested."
+            if self.dispatcher is not None and self.task_store.get(self.task_id)['state'] == 'blocked':
+                return "Task blocked; inspect pending approvals before continuing."
             self.context.maybe_compress(self.messages, self.llm)
 
         return "(reached maximum tool-call rounds)"
@@ -172,6 +187,8 @@ class Agent:
             self.hooks.run_post(tc.name, tc.arguments, result)
 
     def _check_consent(self, tc):
+        if self.dispatcher is not None:
+            return None  # Controlled policy owns consent; never invoke legacy hooks/Permission twice.
         if self._task_cancelled():
             return "Task cancellation requested."
         blocked = self._pre_hooks(tc)
@@ -206,12 +223,14 @@ class Agent:
     def _prepare_call(self, tc):
         error = None
         with self._results_lock:
-            if not isinstance(tc.id, str) or not tc.id or tc.id in self._claimed_calls:
+            if not isinstance(tc.id, str) or not tc.id.strip() or tc.id in self._claimed_calls:
                 error = self._error_result(tc, ToolErrorCode.INVALID_ARGUMENTS, "Error: duplicate or invalid tool call ID")
             else:
                 self._claimed_calls.add(tc.id)
         if error is not None:
             return error  # Preserve any earlier real result for this ID.
+        if self.dispatcher is not None:
+            return None  # Schema, capabilities, paths and approval have one controlled boundary.
         if not isinstance(tc.name, str) or not tc.name:
             return self._save_result(self._error_result(tc, ToolErrorCode.INVALID_ARGUMENTS, "Error: invalid tool name"))
         if tc.name not in self._tool_by_name:
@@ -231,6 +250,8 @@ class Agent:
             error = self._prepare_call(tc)
             if error is not None:
                 return error
+        if self.dispatcher is not None:
+            return self._save_result(self.dispatcher.dispatch(tc, plan_mode=self.plan_mode))
         if self._task_cancelled():
             return self._save_result(self._error_result(tc, ToolErrorCode.CANCELLED,
                                                        "Task cancellation requested.", ToolStatus.CANCELLED))
@@ -258,6 +279,13 @@ class Agent:
         executing tools while the model is still generating.  We simplify to:
         when the model returns N tool calls at once, run them in parallel.
         """
+        if self.dispatcher is not None:
+            outputs = []
+            for call in tool_calls:
+                if on_tool:
+                    on_tool(call.name, call.arguments)
+                outputs.append(self._exec_tool(call))
+            return outputs
         from .tools.bash import get_tracked_cwd, set_tracked_cwd
 
         for tc in tool_calls:
