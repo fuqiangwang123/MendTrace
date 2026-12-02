@@ -313,3 +313,5 @@ F004正式远端验收：源码b5351715dc749f03f19c257db5de07fa62a87320，[CI 46
 F005.1局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): persist versioned SQLite audit events and redaction。
 
 F005.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): capture bounded hashed artifacts with transactional quotas。
+
+F005.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(evidence): drain concurrent output streams within shared capture budgets。
