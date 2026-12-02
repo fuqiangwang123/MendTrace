@@ -397,3 +397,5 @@ F008.8局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F008全部8子任务已真实本地提交，最终本地子任务878a38762c2ef27e7ad8abcd7824a1aa77d70f75；集中本地验收通过，功能门禁REVIEW_REQUIRED，待普通Push develop及对应16项远端CI，不提前放行F003.6/F009。
 
 F008 macOS CI修复：默认state_home只规范化可信HOME父目录，应用状态/session/文件链接检查保持严格；真实目录alias正向和应用子目录链接拒绝负向共3项测试，连同原品牌/Session/目录策略/失败checkpoint集共149 passed、1 Windows resource skipped（20.31秒）。未降低断言，原失败CI46866228360保留；待新提交对应完整CI复核，F008仍REVIEW_REQUIRED。
+
+F008完整功能远端验收：d018d65c59e0ee0e73867c0c349d5b8fedc85dc0，[CI 46867842120](https://github.com/fuqiangwang123/MendTrace/actions/runs/46867842120)，16/16 jobs success；远端develop SHA已一致核验。全部子任务及完整功能门禁现为COMPLETED。

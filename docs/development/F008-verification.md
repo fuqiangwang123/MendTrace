@@ -122,3 +122,9 @@ Python知识与取舍：frozen dataclass使Profile不可变，MappingProxyType�
 远端首轮CI46866228360真实失败：macOS/Python3.10两项checkpoint测试被EvidenceError拒绝（日志已取回.local并去ANSI）；默认state_home采用未resolve的Path.home，与macOS临时HOME别名冲突。修正方案只resolve可信HOME父根，保持应用状态/session/工件路径链接与hardlink检查；新增真实目录别名正向与状态目录链接拒绝负向测试，再复核原checkpoint/Session及远端矩阵。功能仍REVIEW_REQUIRED，不以Windows通过替代macOS。
 
 F008 macOS CI修复：默认state_home只规范化可信HOME父目录，应用状态/session/文件链接检查保持严格；真实目录alias正向和应用子目录链接拒绝负向共3项测试，连同原品牌/Session/目录策略/失败checkpoint集共149 passed、1 Windows resource skipped（20.31秒）。未降低断言，原失败CI46866228360保留；待新提交对应完整CI复核，F008仍REVIEW_REQUIRED。
+
+远端验收：源提交`d018d65c59e0ee0e73867c0c349d5b8fedc85dc0`，[CI 46867842120](https://github.com/fuqiangwang123/MendTrace/actions/runs/46867842120)全16项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。
+
+最终兼容性补测：更新镜像sha256:60fa4f22ae35866f2aa7f8082c70ca95d77d75e34125330e2df5af1731caf7a7；Linux容器目录alias/状态链接正反3 passed（1.30秒），受控demo1 passed（21.90秒）；新wheel91源码一致、资源43 passed1 skipped（15.83秒），构建/Twine/分发通过（260项sdist/96项wheel）。
+
+源提交d018d65的CI46867842120：首轮15成功/1 cancelled；最后一项macOS3.13未获取hosted runner，无执行步骤，GitHub注释明确arm64容量限制。仅重跑该作业，attempt2实际执行成功，保留同源同run其余15项真实成功；最终16/16 success。未关闭/删除/放宽任何检查，不跨不同源提交拼接证据，不购买额度或额外runner。
