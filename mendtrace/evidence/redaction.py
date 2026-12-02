@@ -31,7 +31,7 @@ class Redactor:
                 normalized = key.casefold().replace('-', '_')
                 if normalized in REASONING_FIELDS:
                     continue
-                result[self.text(key)] = '[REDACTED]' if normalized in PRIVATE_FIELDS else self.sanitize(item)
+                result[self.text(key)] = self.marker.decode() if normalized in PRIVATE_FIELDS else self.sanitize(item)
             return result
         if isinstance(value, (list, tuple)):
             return [self.sanitize(item) for item in value]
