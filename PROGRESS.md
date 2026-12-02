@@ -434,3 +434,14 @@ F009.5继续执行：新增mendtrace eval run/summary公共路由，默认且仅
 F009.6继续执行：新增eval compare，两侧先复核原始行与独立报告，再复用RunSpec/compare_runs固定数据、准入、引擎、模型、脚本、预算、镜像和有序分母，仅允许none→单一增强变化。
 软件36项通过，未运行任何真实P1增强或模型，不宣称Skills/RepoMap/Memory收益。比较输出包含两侧证据问题及公开合成局限；同样无增强的两个结果不能冒充消融。
 完整F009仍需集中回归、独立故障集逐项映射、Docker测试接CI、完整审查与远端核验；本地子任务完成不会放行完整功能依赖。
+
+
+## F009完整功能本地集中验收（2026-12-03）
+
+本次连续恢复F009.4/.5/.6，实现提交0995c1a、2608992、1fc608f均为真实本地Conventional Commit。
+完整软件回归1283 passed、62 skipped、1 deselected（446.66秒）；62项包含指定Docker默认未启用及Windows平台限制，不能计为通过。
+scripts/verify.py已实际运行：首次重名模块收集失败，改为唯一test_eval_docker_smoke文件名；随后深层候选目录的临时路径导致17项工件失败（1266通过）。同样17项在项目短独立临时目录全部通过；最终全量用相同选择/断言及短私有TEMP/--basetemp全部通过。未改系统长路径、安全或测试断言，原失败与HTTP夹具stderr异常均保留，不声称Windows任意深度路径可用。
+Ruff/compileall/pip check/工程门禁通过；独立六类故障与准入损坏集15 passed（83.46秒），不混入8题修复分母。新Docker CI smoke真实1 passed（41.62秒），含重新准入/独立修复/损坏报告降级，CI加上该门禁及准入测试。
+实际8题已知答案脚本8/8 verified，报告复核与CLI summary一致；仅工程协议结果，Token/价格null，没有真实模型效果或P1收益声明。
+构建先无隔离缺Hatchling而失败，使用既定1.27.0隔离构建后wheel/sdist、Twine、分发隐私通过；安装wheel首次缺本进程PATH的console入口，纠正仅进程PATH后101源码完全一致、资源43 passed/1 skipped，警告保留。未改全局环境或增装付费服务。
+专门全功能代码/测试质量/安全审查与中文架构/源码/数据流/问题及面试问答已保存。本地验收通过，远端SHA/CI仍须核验；F009门禁保持REVIEW_REQUIRED。

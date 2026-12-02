@@ -38,3 +38,31 @@ F009.4实际恢复验证：41软件单测、独立候选53 passed/2 skipped，�
 F009.5命令：`mendtrace eval run --admission <已冻结准入.json> --output <新目录> --model scripted [--case SYN-D01]`；`mendtrace eval summary <已有结果目录>`只读重算JSON/CSV及逐题报告。summary.json可重新派生，不能覆盖真实结果；删除行/改变选择/CSV漂移拒绝，缺独立报告的verified降为unknown。成功/未全成功/输入错误退出码分别0/1/2。CLI没有付费模型入口，不要求API Key。
 
 F009.6入口：`mendtrace eval compare <baseline目录> <enhanced目录>`。先分别重算证据，再要求同一有序分母和其他全部RunSpec字段，仅比较none到一个增强，输出缺证据问题、差值和已知答案合成局限。当前未执行P1效果实验；实际增强provider在F010—F012实现后接入，不能凭修改结果标签冒充收益。
+
+
+## 架构、调用链和数据流
+
+控制面顺序为load_frozen_dataset→load_admission（重新检查SQLite与工件）→EvaluationRunner.run→run_case→BudgetManager/BudgetedModelClient→原TaskController/Agent→受控Docker工具→全新Verifier→ReportBuilder→逐题JSON/CSV→summarize_run/compare_outputs。
+独立验证而不是模型文字决定verified；标准答案脚本只测试工程链路。SQLite仍是单题动作/预算/验证真源，评测JSON是冻结运行及导出索引，不替代任务数据库。
+
+RunSpec冻结数据、准入、引擎文件及Python/平台、脚本、预算、镜像、选中分母和增强版本。run.json先保存身份，再保存全体pending行；每题开始为unknown/in_progress，结束原子写结果；崩溃不盲目重放。普通异常保留安全类型，不保存异常payload。取消保留未执行题为not_run，分母不缩小。输出目录必须新建且位于源仓库之外。
+
+Operation/工具失败、LLM请求数、已测usage及独立报告hash逐题保留。没有Token/价格数据时JSON null、CSV空字段，不能补0。results.csv必须和原JSON重算相同；summary.json属于可重建缓存，读取时不作为成功真源。报告缺失或被改写会把原verified降为unknown并列出evidence_issues。
+
+## 故障集与局限
+
+六类故障与八题修复分母分开：permission_denial对应test_real_fake_success_approval_and_budget_cannot_be_bypassed；timeout对应test_real_timeout_stops_child_processes；cancellation对应test_real_persistent_cancel_closes_owned_container；crash_before_result对应test_real_unknown_write_is_preserved_and_never_replayed；asset_tampering对应test_tampered_or_missing_assets_never_pass；environment_blocked对应test_resume_cli_missing_docker_is_structured_and_never_falls_back。实际运行状态另记进度及JUnit，不把名称映射当作已通过。
+Docker CI加入test_eval_admission和单题test_eval_runner，实际复现→标准patch准入→原Agent脚本修复→独立报告→损坏报告降级；不依赖开发机已有准入工件，不启用付费模型。软件回归默认未启用的Docker用例必须在指定Docker门禁另验，不能将skip计为通过。
+公开8题不是秘密盲测或真实仓库benchmark；脚本含已知答案。P1增强入口仅作受控单变量比较，未实测收益；产品API factory草稿尚未纳入本功能提交或调用。本轮CLI明确只支持scripted。
+
+## Python与面试问答
+
+1. 为什么不用成功样例数作分母？执行前冻结的选中合格ID才是分母，运行后遇环境失败、取消和unknown也必须保留。
+2. frozen dataclass能保证所有数据不可变吗？RunSpec仅含标量hash，冻结字段有效；嵌套结果仍需复制、原子写并验证，不把注解当权限控制。
+3. 为什么脚本8/8不等于模型修复率？脚本直接给已知标准答案，只验原Agent/策略/容器/Verifier及证据链，不评估自主推理。
+4. JSON和CSV如何一致？CSV只投影声明的数字/状态字段，缺失留空；两边compute_metrics按相同ID重算并比较，未知usage不默认0。
+5. 如何公平比较Skills/Map/Memory？先验证两份原报告，再固定版本、数据、准入、引擎、模型/脚本、预算、镜像和分母，只改变一个增强及其hash；没有实测就不写提升。
+
+调试可在EvaluationRunner.run逐题原子写前、TaskController.run、Verifier.verify_candidate、summarize_run证据重算处设断点；先用CLI summary只读体验，再在可信合成源和固定Docker镜像上运行单题。练习：复制结果目录并删除一份report/patch.diff，验证summary降为unknown且分母保持不变；不要改原始验收工件。
+
+集中验收本轮实际结果：软件全量1283 passed/62 skipped/1 deselected（短私有临时目录；原17项路径深度失败保留）；独立故障/准入损坏15 passed；新Docker评测smoke1 passed；8题已知答案脚本8/8且报告复核一致。六类故障中的crash_before_result复核已落SQLite意图但未确认结果的恢复边界，不宣称模拟了宿主断电。构建/分发及101源码一致安装wheel、43资源测试通过；尚须等待正式Push的精确SHA远端CI。
