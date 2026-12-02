@@ -73,3 +73,10 @@ stdio FakeServer检查最小环境、未知服务不启动、Schema/重名失败
 6. MCP readOnlyHint能否成为权限证明？不能，它是远端声明；显式信任、最小环境、精确批准和后端隔离分别承担不同职责。
 
 练习：在临时任务请求写入src/app.py，取得pending请求后更改文件或策略版本，观察旧批准失效；开启Plan再次调用，确认零写入。
+
+## 子任务审查记录
+
+F004.2策略独立测试31 passed；审批/策略组合34 passed；扩展与旧MCP兼容回归45 passed；随后权限/Hook/Plan/安全矩阵组合53 passed。
+扩展审查修复关闭流时对GatedStdout包装器的兼容问题，保留全部重连与迟到响应断言。补上审批过期/跨任务失效、Hook冻结提案、CRLF保持、意图提交后用户改文件不覆盖、旧yes不能覆盖Plan等负向测试。
+新增task approvals --task-id <ID> --database <控制面SQLite>查看精确请求，task approve --request-id <ID> --decision approved或denied --database <同一SQLite>只记录决定；不会自动将blocked改为running或重放动作。
+Agent在blocked/终态下不再发起模型请求；资源恢复与F007/F008真实验证仍按原依赖执行。

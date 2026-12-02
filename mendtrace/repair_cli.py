@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from .paths import state_home
+from .policy.approvals import ApprovalService
 from .repository.git import RepositoryError, inspect_repository
 from .repository.patch import build_patch
 from .repository.workspace import cleanup_workspace, load_workspace, prepare_workspace, verify_handle
@@ -29,20 +30,24 @@ def main(argv=None):
     create.add_argument("--repo", type=Path, required=True)
     create.add_argument("--profiles", type=Path, required=True, help="Explicit trusted control-plane catalog, never target policy")
     create.add_argument("--ignore-dirty", action="store_true")
-    for name in ("create", "show", "export", "cleanup", "register", "cancel", "resume"):
+    approve = actions.add_parser('approve', help='Record an explicit scoped decision; never starts execution')
+    approve.add_argument('--request-id', required=True)
+    approve.add_argument('--decision', choices=['approved', 'denied'], required=True)
+    approve.add_argument('--database', type=Path, required=True)
+    for name in ("create", "show", "export", "cleanup", "register", "cancel", "resume", "approvals"):
         sub = create if name == "create" else actions.add_parser(name)
         sub.add_argument("--managed-root", type=Path, default=state_home() / "tasks")
         if name != "create":
             sub.add_argument("--task-id", required=True)
         if name == "export":
             sub.add_argument("--preview", action="store_true", help="Print full patch after exporting its hashed artifact")
-        if name in ("register", "cancel", "resume", "show"):
+        if name in ("register", "cancel", "resume", "show", "approvals"):
             sub.add_argument("--database", type=Path, required=name != "show", help="Explicit trusted control-plane SQLite file")
         if name == "resume":
             sub.add_argument("--inspect", action="store_true", required=True, help="Inspect only; never replay an unconfirmed action")
     args = parser.parse_args(argv)
     try:
-        if args.action in {"register", "cancel", "resume"} or (args.action == "show" and args.database):
+        if args.action in {"register", "cancel", "resume", "approve", "approvals"} or (args.action == "show" and args.database):
             handle = None
             if args.action in {"register", "resume"}:
                 handle = load_workspace(args.managed_root, args.task_id)
@@ -51,7 +56,16 @@ def main(argv=None):
             if args.action != "register" and not args.database.is_file():
                 raise StateConflict("task database does not exist; register the frozen task explicitly")
             store = TaskStore(Database(args.database))
-            if args.action == "register":
+            if args.action == 'approve':
+                ApprovalService(store.database).decide(args.request_id, approve=args.decision == 'approved')
+                result = {'request_id': args.request_id, 'decision': args.decision, 'execution_started': False}
+            elif args.action == 'approvals':
+                store.get(args.task_id)
+                with store.database.transaction() as connection:
+                    result = {'task_id': args.task_id, 'requests': [dict(row) for row in connection.execute(
+                        'SELECT id,operation_hash,policy_version,scope,state FROM approval_requests WHERE task_id=? ORDER BY id',
+                        (args.task_id,))]}
+            elif args.action == "register":
                 spec, _ = verify_handle(handle)
                 store.create(spec)
                 result = store.get(args.task_id)

@@ -284,3 +284,70 @@ def test_invalid_native_capability_metadata_is_refused(controlled):
     dispatcher, _, _ = controlled
     with pytest.raises(PolicyDenied):
         ToolDispatcher(dispatcher.context, [ToolBinding(WriteFileTool())])
+
+
+def test_user_edit_after_intent_is_not_overwritten(controlled, monkeypatch):
+    dispatcher, spec, handle = controlled
+    args = {'file_path': 'src/app.py', 'content': 'approved content'}
+    dispatcher.dispatch(ToolCall('ask', 'write_file', args))
+    approve_pending(dispatcher)
+    store = dispatcher.context.store
+    real_begin = store.begin_action
+
+    def edit_after_intent(*arguments, **kwargs):
+        action = real_begin(*arguments, **kwargs)
+        (handle.checkout / 'src/app.py').write_bytes(b'user draft\n')
+        return action
+
+    monkeypatch.setattr(store, 'begin_action', edit_after_intent)
+    result = dispatcher.dispatch(ToolCall('conflict', 'write_file', args))
+    assert result.status == ToolStatus.DENIED
+    assert (handle.checkout / 'src/app.py').read_bytes() == b'user draft\n'
+    assert store.actions(spec.task_id)[0]['state'] == 'denied'
+
+
+def test_legacy_yes_permission_does_not_bypass_controlled_plan(controlled):
+    dispatcher, _, handle = controlled
+
+    class LegacyPermission:
+        def check(self, *args):
+            pytest.fail('controlled calls must not consult the legacy yes gate')
+
+    model = ScriptedLLM([LLMResponse(tool_calls=[ToolCall('plan-write', 'write_file',
+                          {'file_path': 'src/app.py', 'content': 'bad'})]), LLMResponse(content='done')])
+    agent = Agent(model, dispatcher=dispatcher, permission=LegacyPermission())
+    agent.plan_mode = True
+    assert agent.chat('try') == 'done'
+    assert agent.tool_results['plan-write'].status == ToolStatus.DENIED
+    assert (handle.checkout / 'src/app.py').read_bytes() == b'value = 1\n'
+
+
+def test_cli_lists_and_records_exact_approval_without_starting_execution(controlled, capsys):
+    import json
+
+    from mendtrace import cli
+
+    dispatcher, spec, handle = controlled
+    denied = dispatcher.dispatch(ToolCall('ask', 'write_file', {'file_path': 'src/app.py', 'content': 'approved'}))
+    assert denied.status == ToolStatus.DENIED
+    database = str(dispatcher.context.store.database.path)
+    cli.main(['task', 'approvals', '--task-id', spec.task_id, '--database', database])
+    requests = json.loads(capsys.readouterr().out)['requests']
+    assert len(requests) == 1 and requests[0]['state'] == 'pending'
+    cli.main(['task', 'approve', '--request-id', requests[0]['id'], '--decision', 'approved', '--database', database])
+    result = json.loads(capsys.readouterr().out)
+    assert result['decision'] == 'approved' and result['execution_started'] is False
+    assert dispatcher.context.store.get(spec.task_id)['state'] == 'blocked'
+    assert (handle.checkout / 'src/app.py').read_bytes() == b'value = 1\n'
+
+
+def test_blocked_task_does_not_start_another_model_request(controlled):
+    dispatcher, _, _ = controlled
+    dispatcher.dispatch(ToolCall('ask', 'write_file', {'file_path': 'src/app.py', 'content': 'proposal'}))
+
+    class Model:
+        def chat(self, **kwargs):
+            pytest.fail('blocked task made another model request')
+
+    agent = Agent(Model(), dispatcher=dispatcher)
+    assert agent.chat('continue').startswith('Task is not executable')

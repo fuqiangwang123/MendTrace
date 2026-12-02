@@ -98,14 +98,16 @@ class Agent:
 
     def chat(self, user_input: str, on_token=None, on_tool=None, on_reasoning=None) -> str:
         """Process one user message. May involve multiple LLM/tool rounds."""
-        if self._task_cancelled():
-            return "Task cancellation requested."
+        stop = self._task_stop_message()
+        if stop is not None:
+            return stop
         self.messages.append({"role": "user", "content": user_input})
         self.context.maybe_compress(self.messages, self.llm)
 
         for _ in range(self.max_rounds):
-            if self._task_cancelled():
-                return "Task cancellation requested."
+            stop = self._task_stop_message()
+            if stop is not None:
+                return stop
             resp = self.llm.chat(
                 messages=self._full_messages(),
                 tools=self._tool_schemas(),
@@ -163,16 +165,25 @@ class Agent:
                 raise
 
             # compress if tool outputs are big
-            if self._task_cancelled():
-                return "Task cancellation requested."
-            if self.dispatcher is not None and self.task_store.get(self.task_id)['state'] == 'blocked':
-                return "Task blocked; inspect pending approvals before continuing."
+            stop = self._task_stop_message()
+            if stop is not None:
+                return stop
             self.context.maybe_compress(self.messages, self.llm)
 
         return "(reached maximum tool-call rounds)"
 
     def _task_cancelled(self):
         return self.task_store is not None and bool(self.task_store.get(self.task_id)['cancel_requested'])
+
+    def _task_stop_message(self):
+        if self.task_store is None:
+            return None
+        task = self.task_store.get(self.task_id)
+        if task['cancel_requested']:
+            return 'Task cancellation requested.'
+        if task['state'] != 'running':
+            return 'Task is not executable; inspect its persisted state before continuing.'
+        return None
 
     def _pre_hooks(self, tc) -> str | None:
         """PreToolUse hooks, fired before consent. A string return blocks the
