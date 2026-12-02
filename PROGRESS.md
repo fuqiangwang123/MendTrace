@@ -377,3 +377,5 @@ F008.1局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F008.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): reproduce frozen failed baselines through independent Docker runners and SQLite facts。
 
 F008.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): freeze all protected tests configuration and runner assets from Git objects。
+
+F008.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): rebuild allowed patches in fresh baselines and preserve verified patch evidence。

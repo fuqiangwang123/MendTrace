@@ -1,6 +1,6 @@
 # F008 受控修复与独立验证
 
-## 实施设计（尚未实现）
+## 实施设计与分阶段实现
 
 沿用同步Agent.chat，TaskController负责准入、失败基线、有限修复反馈和终止；没有第二个推理Loop。SQLite为唯一任务与验证事实源，模型文本不能写verified。前置F007完整远端门禁通过后实施，F003.6依赖本功能的恢复收尾不提前完成。
 
@@ -40,3 +40,7 @@ F008.3设计：把资产检查集中到Integrity模块；从冻结Git树自动�
 F008.3实现集中IntegrityChecker函数：所有测试/runner/config与显式protected资产均须声明；freeze_profile从固定Git对象自动枚举、冻结并立即检查，Profile不可遗漏配置或把资产声明为可写。candidate_files统一拒绝链接/硬链接，额外测试/config、删除/改hash/内容均失败。测试夹具迁入已有integration/conftest复用，未建第二套夹具队列。首轮10通过1 Docker选测跳过；扩展配置遗漏/可写负向测试后重测。
 
 F008.3扩展后10项资产负向检查通过（28.47秒），包含配置遗漏/声明可写、测试篡改/删除/新增、hash错、硬链接和runner/config变化；原有效断言未放宽。实际基线再次验证后本地提交，不Push完整功能。
+
+F008.4设计：要求已持久化且工件完整的reproduced基线；F002生成允许patch并冻结候选hash，空patch/保护路径拒绝；新基线用可信Git apply重建，重新导出的patch SHA及完整候选树hash必须一致。patch加入同任务F005工件并校验原始SHA，避免预览截断或候选缓存成为裁判；用户并发修改保留并阻塞，verified只引用确实验证的固定patch。
+
+F008.4真实Docker三项通过（52.45秒）：同一失败基线后空patch拒绝、错误patch判failed并保留running、正确标准patch独立verified；允许新增源码从新Git基线重建并通过；提交判定前用户并发改动被保留且blocked。fresh重导出的patch SHA与完整候选hash均匹配，结果引用F005完整原始patch工件。首轮缺verify_patch方法产生真实TDD失败，未删断言。基线工件损坏会在新动作前失败，另行补测。

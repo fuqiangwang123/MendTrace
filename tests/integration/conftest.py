@@ -36,7 +36,7 @@ def repair_input(tmp_path):
     git(source, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'baseline')
     sha = git(source, 'rev-parse', 'HEAD').decode().strip()
     snapshot = inspect_repository(source, sha)
-    spec = TaskSpec('repair', 'local_issue', 'repair add', snapshot.repository_id, sha, ('src/app.py',), (), ('tests',), 'exec', 'verify')
+    spec = TaskSpec('repair', 'local_issue', 'repair add', snapshot.repository_id, sha, ('src/app.py', 'src/new.py'), (), ('tests',), 'exec', 'verify')
     handle = prepare_workspace(snapshot, spec, tmp_path / 'managed', profiles=ProfileCatalog(['exec'], ['verify']))
     store = TaskStore(Database(tmp_path / 'facts.sqlite'))
     store.create(spec)

@@ -1,10 +1,12 @@
 """Baseline coordinator: fresh Git objects, trusted Docker runner and SQLite facts."""
+import io
 import json
 import time
 import uuid
 from dataclasses import asdict
 from pathlib import Path
 
+from ..evidence.artifacts import ArtifactStore, EvidenceError
 from ..evidence.events import Event
 from ..execution.commands import RunCommandTool
 from ..execution.docker import DockerBackend
@@ -12,13 +14,14 @@ from ..execution.paths import tree_fingerprint
 from ..policy.operations import normalize_operation
 from ..policy.paths import PathMapper
 from ..repository.git import git
+from ..repository.patch import build_patch
 from ..repository.workspace import prepare_frozen_workspace
-from ..runtime.contracts import ToolErrorCode, ToolResult, ToolStatus
+from ..runtime.contracts import ArtifactRef, ToolErrorCode, ToolResult, ToolStatus
 from ..runtime.dispatcher import native_bindings
 from ..tasks.lifecycle import StateConflict
-from ..tasks.spec import ProfileCatalog, _unique_object, canonical_json
+from ..tasks.spec import ProfileCatalog, _unique_object, canonical_json, digest
 from .contracts import TestOutcome, judge_verdict
-from .integrity import check_assets
+from .integrity import check_assets, protected_asset
 from .junit import parse_junit
 
 
@@ -44,6 +47,8 @@ class Verifier:
         if handle.task_id != lease.task_id or store.spec(lease.task_id).input_hash != handle.input_hash:
             raise StateConflict('verification task identity differs')
         self.last_backend = self.last_workspace = None
+        self.artifacts = ArtifactStore(store.database, store.database.path.parent / 'artifacts', events=store.events,
+                                       redactor=store.events.redactor)
 
     def run_baseline(self):
         with self.store.database.transaction() as connection:
@@ -51,25 +56,73 @@ class Verifier:
                 raise StateConflict('baseline already recorded; inspect persisted evidence instead of replaying')
         return self._execute('baseline')
 
-    def _execute(self, phase, patch=None):
+    def baseline(self):
+        with self.store.database.transaction() as connection:
+            rows = connection.execute("SELECT * FROM verifications WHERE task_id=? AND phase='baseline'", (self.lease.task_id,)).fetchall()
+            if len(rows) != 1:
+                raise StateConflict('one persisted reproduced baseline required')
+            result = json.loads(rows[0]['result_json'])
+            action = connection.execute('SELECT result_json FROM actions WHERE id=? AND task_id=?',
+                                         (rows[0]['action_id'], self.lease.task_id)).fetchone()
+        if (result['profile_hash'] != self.profile.sha256 or result['input_hash'] != self.handle.input_hash
+                or result['verdict'] != 'reproduced' or result['evidence_complete'] is not True or action is None):
+            raise StateConflict('matching reproduced baseline evidence required')
+        tool_result = ToolResult.from_dict(json.loads(action['result_json']))
+        refs = tuple(ArtifactRef(**item) for item in result['artifact_refs'])
+        if tool_result.status != ToolStatus.OK or refs != tool_result.artifact_refs or len(refs) < 2:
+            raise StateConflict('baseline action and artifact references disagree')
+        for ref in refs:
+            self.artifacts.verify(ref, task_id=self.lease.task_id)
+        judged, _ = judge_verdict(self.profile, phase='baseline', exit_code=result['pytest_exit_code'],
+                                  collected_ids=result['collected_ids'], outcomes=tuple(TestOutcome(**item) for item in result['outcomes']),
+                                  integrity=result['integrity'], evidence_complete=True, image_id=result['image_id'],
+                                  runner_hash=result['runner_hash'], config_hash=result['config_hash'])
+        if judged != 'reproduced':
+            raise StateConflict('baseline facts no longer reproduce the declared failures')
+        return result
+
+    def verify_patch(self):
+        bind_verification_profile(self.store, self.handle, self.profile)
+        self.baseline()
+        before = tree_fingerprint(self.handle)
+        patch = build_patch(self.handle)
+        spec = self.store.spec(self.lease.task_id)
+        if not patch.changed_paths:
+            raise StateConflict('empty patch cannot establish a repair')
+        if any(protected_asset(name, spec) for name in patch.changed_paths):
+            raise StateConflict('patch changed protected verification assets')
+        if before != tree_fingerprint(self.handle):
+            raise StateConflict('candidate changed while freezing patch')
+        return self._execute('candidate', patch, expected_candidate_hash=before)
+
+    def _execute(self, phase, patch=None, *, expected_candidate_hash=None):
         bind_verification_profile(self.store, self.handle, self.profile)
         original_hash = tree_fingerprint(self.handle)
+        if expected_candidate_hash is not None and expected_candidate_hash != original_hash:
+            raise StateConflict('candidate changed after patch freeze')
         current = self.store.get(self.lease.task_id)
-        self.store.transition(self.lease.task_id, current['row_version'], 'verifying', lease=self.lease)
-        expected_version = self.store.get(self.lease.task_id)['row_version']
         spec = self.store.spec(self.lease.task_id)
         manager = self.store.database.path.parent / 'verification' / uuid.uuid4().hex[:16]
         source = Path(git(self.handle.cache, 'config', '--get', 'remote.origin.url').decode('utf-8').strip()).absolute()
         if manager.is_relative_to(source):
             raise StateConflict('verification state area must remain outside the original source repository')
+        self.store.transition(self.lease.task_id, current['row_version'], 'verifying', lease=self.lease)
+        expected_version = self.store.get(self.lease.task_id)['row_version']
         fresh = prepare_frozen_workspace(self.handle, manager,
                                          profiles=ProfileCatalog([spec.execution_profile_id], [spec.verification_profile_id]))
         self.last_workspace = fresh
         if patch is not None:
-            raise StateConflict('candidate patch reconstruction not implemented yet')
+            if digest(patch.path.read_bytes()) != patch.sha256:
+                raise StateConflict('frozen patch bytes changed')
+            git(fresh.checkout, 'apply', '--check', '--whitespace=nowarn', '--', str(patch.path))
+            git(fresh.checkout, 'apply', '--whitespace=nowarn', '--', str(patch.path))
+            reconstructed = build_patch(fresh)
+            if (reconstructed.sha256 != patch.sha256 or reconstructed.changed_paths != patch.changed_paths
+                    or tree_fingerprint(fresh) != original_hash):
+                raise StateConflict('reconstructed baseline plus patch differs from frozen candidate')
         check_assets(fresh, self.profile)
         backend = DockerBackend(self.store, fresh, self.lease, self.profile.execution, cli=self.cli,
-                                 kind='verification', verification_profile=self.profile)
+                                 kind='verification', verification_profile=self.profile, artifacts=self.artifacts)
         self.last_backend = backend
         backend.start()
         args = {'command_id': 'verify_frozen'}
@@ -82,7 +135,16 @@ class Verifier:
                     'operation_hash': operation.operation_hash, 'operation_scope': operation.scope,
                     'verification_phase': phase, 'patch_hash': patch.sha256 if patch else None,
                     'original_candidate_hash': original_hash, 'verification_workspace_id': manager.name}
+        patch_ref = None
         try:
+            if patch is not None:
+                raw = patch.path.read_bytes()
+                if digest(raw) != patch.sha256:
+                    raise EvidenceError('frozen patch bytes changed before capture')
+                captured = self.artifacts.capture_output(io.BytesIO(raw), task_id=spec.task_id, action_id=action, media_type='text/x-diff')
+                patch_ref = captured.ref
+                if patch_ref is None or not patch_ref.complete or patch_ref.sha256 != patch.sha256:
+                    raise EvidenceError('patch evidence incomplete or redacted; cannot verify')
             tool_result = backend.invoke('run_command', identity, args)
         except Exception:  # noqa: BLE001
             tool_result = ToolResult(call_id, 'run_command', task_id=spec.task_id, action_id=action,
@@ -131,6 +193,7 @@ class Verifier:
                   'verification_workspace_id': manager.name,
                   'runner_hash': frame.get('runner_hash'), 'config_hash': frame.get('config_hash'),
                   'patch_hash': patch.sha256 if patch else None, 'candidate_hash': original_hash,
+                  'patch_artifact': asdict(patch_ref) if patch_ref else None,
                   'outcomes': [asdict(item) for item in outcomes], 'collected_ids': frame.get('collected_ids', []),
                   'pytest_exit_code': frame.get('pytest_exit_code'), 'verdict': verdict, 'reason': reason,
                   'execution_status': tool_result.status.value, 'container': backend.last_inspection,
@@ -139,6 +202,8 @@ class Verifier:
         return self._persist(result, expected_version)
 
     def _persist(self, result, expected_version):
+        if result['integrity'] and tree_fingerprint(self.handle) != result['candidate_hash']:
+            result = {**result, 'integrity': False, 'verdict': 'blocked', 'reason': 'candidate_changed_before_verdict'}
         with self.store.database.transaction() as connection:
             self.store._lease(connection, self.lease.task_id, self.lease)
             task = self.store._get(connection, self.lease.task_id)
