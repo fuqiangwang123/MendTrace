@@ -359,3 +359,5 @@ F007.1局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F007.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(execution): freeze trusted worker images resources and command profiles。
 
 F007.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(execution): isolate read-only baselines and hash-guarded candidate overlays。
+
+F007.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(execution): route controlled file tools through strict isolated worker protocol。

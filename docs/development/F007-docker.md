@@ -31,3 +31,7 @@ F007.3：MountPlan从已核验Git基线构造只读执行树，排除控制目�
 33项挂载/操作快照测试通过；真实Windows Docker的中文/逗号目录挂载、UID1000写允许副本、测试只读、.git不可见、F002带undo的回传均通过，原源码保持原字节。初始权限仅调整新建副本，使Linux UID差异不需要修改用户Worktree模式。未实现Worker操作/超时/恢复前仍不称完整后端完成。
 
 后续执行采用每操作一个短生命周期容器，避免测试遗留后台子进程跨动作存活；Backend.start负责可信会话准入，execute登记实际CID并运行，close/取消只清理归属匹配的实际资源。不新增第二后端，不在宿主运行目标代码；代价是容器启动开销，整体依赖与独立Verifier边界保持。
+
+F007.4：Worker协议固定字段/版本/ID/Scope/长度，拒绝未知操作与额外字段；文件读/搜索复用原算法，写/编辑复用F002唯一匹配/UTF8/EOL替换函数，在独立覆盖副本内写入，回传前校验。BackendTool将原Dispatcher的受控文件操作转交后端；run_command只接受登记ID，审批还绑定候选树hash，原raw bash/agent仍拒绝。未决/超时/取消后端结果使任务停止继续调用模型。Fake Backend只证明分发逻辑，不充当真实Docker证据。
+
+首轮组合4 failed/46 passed，定位为Worker路径异常未转结构化denied和Windows搜索路径分隔符；实现修复后Worker/后端分发16 passed，Ruff通过，原断言保留。新固定镜像sha256:f92aa9adb8ddad5887218c3c60cb8c4a7dfd7fe39b0a9957179b0459166d3d78实际执行读取、编辑、CRLF保持、前后hash、测试写入拒绝、仓库mendtrace.py不shadow可信模块及F002回传，均通过。此时实际DockerBackend流捕获/资源恢复还待.5/.6实现，不能提前视为完整后端。

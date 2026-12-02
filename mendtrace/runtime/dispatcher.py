@@ -4,6 +4,7 @@ import threading
 from dataclasses import dataclass, replace
 
 from ..evidence.events import Event
+from ..execution.commands import BackendTool
 from ..policy.approvals import ApprovalService
 from ..policy.engine import PolicyEngine, ToolBinding
 from ..policy.files import GuardedFileTool
@@ -17,7 +18,7 @@ from ..tools.base import FILE_MUTATION_LOCK
 from .contracts import ToolErrorCode, ToolResult, ToolStatus
 from .validation import ArgumentsError, SchemaRegistry
 
-NATIVE = {'read_file', 'write_file', 'edit_file', 'glob', 'grep', 'todo_write'}
+NATIVE = {'read_file', 'write_file', 'edit_file', 'glob', 'grep', 'todo_write', 'run_command'}
 
 
 @dataclass(frozen=True)
@@ -37,18 +38,23 @@ def native_bindings(tools):
             bindings.append(ToolBinding(tool, write=name != 'read_file', path_parameter='file_path'))
         elif name in {'glob', 'grep'}:
             bindings.append(ToolBinding(tool, path_parameter='path', directory=True, allow_file=name == 'grep'))
+        elif name == 'run_command':
+            bindings.append(ToolBinding(tool, write=True, external=True))
         else:
             bindings.append(ToolBinding(tool))
     return bindings
 
 
 class ToolDispatcher:
-    def __init__(self, context, bindings, *, policy=None, approvals=None, hooks=None):
+    def __init__(self, context, bindings, *, policy=None, approvals=None, hooks=None, backend=None):
         if hooks is not None and not isinstance(hooks, TrustedHooks):
             raise TypeError('controlled hooks must be trusted declarative proposals')
         self.hooks = hooks
         self.hook_results = []
         self.context = context
+        self.backend = backend
+        if backend is not None and (backend.store is not context.store or backend.handle != context.handle or backend.lease != context.lease):
+            raise PolicyDenied('execution_backend_context_mismatch')
         self.policy = policy or PolicyEngine()
         self.approvals = approvals or ApprovalService(context.store.database, events=context.store.events)
         self.bindings = {}
@@ -66,7 +72,11 @@ class ToolDispatcher:
                 if (binding.write, binding.path_parameter, binding.directory, binding.allow_file, binding.external) != (
                         expected.write, expected.path_parameter, expected.directory, expected.allow_file, expected.external):
                     raise PolicyDenied('native_capability_metadata_mismatch')
-            if name in {'write_file', 'edit_file'}:
+            if name == 'run_command' and backend is None:
+                raise PolicyDenied('registered_command_backend_required')
+            if backend is not None and name in {'read_file', 'write_file', 'edit_file', 'glob', 'grep', 'run_command'}:
+                binding = replace(binding, tool=BackendTool(binding.tool, backend))
+            elif name in {'write_file', 'edit_file'}:
                 binding = replace(binding, tool=GuardedFileTool(binding.tool, context.handle))
             self.schemas.register(name, binding.tool.parameters, binding.tool.argument_signature)
             self.bindings[name] = binding
@@ -113,6 +123,8 @@ class ToolDispatcher:
         binding = self.bindings[name]
         try:
             spec, task, mapper = self._facts()
+            if name == 'run_command':
+                self.backend.resolve_command(arguments['command_id'])
             if task['cancel_requested']:
                 return rejected('cancellation_requested', code=ToolErrorCode.CANCELLED, status=ToolStatus.CANCELLED)
             decision = self.policy.evaluate(task, spec, binding, arguments, mapper, plan_mode=plan_mode)
@@ -139,7 +151,7 @@ class ToolDispatcher:
                 if current.operation_hash != decision.operation_hash or not self.approvals.approved(spec.task_id, current, self.policy.version):
                     raise PolicyDenied('approved_operation_changed')
                 execution = json.loads(json.dumps(arguments))
-                if binding.path_parameter:
+                if binding.path_parameter and self.backend is None:
                     parameter = binding.path_parameter
                     virtual = execution.get(parameter, '.' if binding.directory else None)
                     execution[parameter] = str(current_mapper.resolve(virtual, write=binding.write,
@@ -156,6 +168,13 @@ class ToolDispatcher:
             result = ToolResult(identifier, name, task_id=spec.task_id, action_id=action, status=ToolStatus.UNKNOWN,
                                 error_code=ToolErrorCode.TOOL_EXCEPTION, summary='backend_failed_result_unconfirmed')
         result = context.store.finish_action(context.lease, action, result)
+        if self.backend is not None and result.status in {ToolStatus.UNKNOWN, ToolStatus.TIMEOUT, ToolStatus.CANCELLED}:
+            task = context.store.get(spec.task_id)
+            if task['state'] == 'running':
+                cancelled = bool(task['cancel_requested'])
+                state = 'cancelled' if cancelled else 'blocked' if result.status == ToolStatus.UNKNOWN else 'stopped'
+                reason = 'cancellation_requested' if cancelled else 'backend_result_unconfirmed' if state == 'blocked' else 'execution_stopped'
+                context.store.transition(spec.task_id, task['row_version'], state, lease=context.lease, stop_reason=reason)
         if self.hooks is not None and _hook_depth == 0 and result.status == ToolStatus.OK:
             for hook_name, proposal in self.hooks.proposals(name):
                 context.store.events.emit(Event(spec.task_id, 'hook.proposed', {'hook_name': hook_name, 'tool_name': proposal.name},
