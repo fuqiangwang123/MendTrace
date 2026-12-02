@@ -393,3 +393,5 @@ F008.7局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F008.8集中本地验收：全量1213 passed/44 skipped/1 deselected（633.00秒）；指定Docker门禁55 passed，提升竞争先2 failed后2 passed，修复后最终镜像6项复核passed；91Python源码wheel一致/资源43 passed1 skipped；构建/Twine/分发、Ruff/compileall/pip check/工程门禁与demo通过。修复容器完成至候选提升之间lease/取消竞争，短事务复核后才允许写回。远端CI待验，F008未COMPLETED。额度/真实模型效果未查询或测量，无额外付费调用，Desktop定时任务未改。
 
 F008.8局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。test(repair): validate false success and complete independent Docker repair acceptance。
+
+F008全部8子任务已真实本地提交，最终本地子任务878a38762c2ef27e7ad8abcd7824a1aa77d70f75；集中本地验收通过，功能门禁REVIEW_REQUIRED，待普通Push develop及对应16项远端CI，不提前放行F003.6/F009。
