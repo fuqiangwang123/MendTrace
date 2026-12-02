@@ -23,7 +23,8 @@ def main(argv=None):
     if arguments and arguments[0] == 'run':
         from .tasks.run_cli import main as run_main
         return run_main(arguments[1:])
-    parser = argparse.ArgumentParser(prog="mendtrace task", description="Offline task inputs and owned Git workspaces")
+    parser = argparse.ArgumentParser(prog="mendtrace task", description="Task inputs and owned Git workspaces",
+                                     epilog="Controlled repair: mendtrace task run --help; requires fixed Docker profiles and explicit model mode.")
     actions = parser.add_subparsers(dest="action", required=True)
     validate = actions.add_parser("validate", help="Validate the task contract; optionally resolve trusted profile IDs")
     validate.add_argument("--spec", type=Path, required=True)

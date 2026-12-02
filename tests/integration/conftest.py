@@ -1,6 +1,7 @@
 """Small real-Git fixtures for task ownership and command-line lifecycle tests."""
 import pytest
 
+from mendtrace.repair_demo import SOURCE, TESTS
 from mendtrace.repository.git import git, inspect_repository
 from mendtrace.repository.workspace import prepare_workspace
 from mendtrace.storage.database import Database
@@ -25,12 +26,16 @@ def owned_workspace(tmp_path):
 
 @pytest.fixture
 def repair_input(tmp_path):
+    return make_repair_input(tmp_path)
+
+
+def make_repair_input(tmp_path, *, tests_override=None, source_override=None):
     source = tmp_path / 'source'
     git(None, 'init', str(source))
     (source / 'src').mkdir()
     (source / 'tests').mkdir()
-    (source / 'src/app.py').write_bytes(b'def add(a, b):\n    return a - b\n')
-    tests = b'from src.app import add\n\ndef test_bug():\n    assert add(2, 3) == 5\n\ndef test_regression():\n    assert add(0, 0) == 0\n'
+    (source / 'src/app.py').write_bytes(source_override if source_override is not None else SOURCE)
+    tests = tests_override if tests_override is not None else TESTS
     (source / 'tests/test_app.py').write_bytes(tests)
     git(source, 'add', '.')
     git(source, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'baseline')

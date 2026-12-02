@@ -149,7 +149,8 @@ class DockerBackend:
         if (value['user'] != '1000:1000' or value['network_mode'] != 'none' or value['readonly_root'] is not True
                 or value['memory_bytes'] != self.profile.memory_bytes or value['pids'] != self.profile.pids
                 or value['nano_cpus'] != int(self.profile.cpus * 10 ** 9) or 'ALL' not in (value['cap_drop'] or [])
-                or not any(option.startswith('no-new-privileges') for option in value['security_opt'] or [])
+                or not any(option in {'no-new-privileges', 'no-new-privileges=true'} for option in value['security_opt'] or [])
+                or value['tmpfs'] != {'/tmp': f'rw,noexec,nosuid,size={self.profile.tmpfs_bytes},mode=1777'}
                 or value['argv_hash'] != digest(canonical_json(expected).encode())):
             raise ExecutionUnavailable('effective_container_constraints_mismatch')
         return value
@@ -391,7 +392,17 @@ class DockerBackend:
                         if (output is None or frame['before_sha256'] != identity.get('expected_sha256')
                                 or frame['after_sha256'] != digest(output.read_bytes())):
                             raise ExecutionUnavailable('worker_write_hash_not_confirmed')
-                    plan.promote(target_path=write_target, readonly=write_target is None)
+                    # Filesystem promotion is a short control-plane operation.
+                    # Fence it together with ownership/cancellation observation:
+                    # a late worker cannot publish after recovery or cancellation.
+                    with self.store.database.transaction() as connection:
+                        self.store._lease(connection, self.lease.task_id, self.lease)
+                        task = self.store._get(connection, self.lease.task_id)
+                        if task['cancel_requested']:
+                            raise _Cancelled
+                        if task['state'] != 'running':
+                            raise StateConflict('task stopped before candidate promotion')
+                        plan.promote(target_path=write_target, readonly=write_target is None)
                 summary_capture = self.artifacts.capture_output(io.BytesIO(result.summary.encode()), task_id=self.lease.task_id,
                                                                 action_id=identity['action_id'], media_type='text/plain')
                 refs = self._artifact_refs(identity['action_id'])

@@ -92,3 +92,24 @@ def test_known_credentials_in_new_arguments_never_reach_docker(owned_workspace, 
     with pytest.raises(PolicyDenied, match='known_credential'):
         backend.invoke('write_file', identity, {'file_path': 'src/app.py', 'content': 'fixture-private-value'})
     assert backend.inspect() == [] and (handle.checkout / 'src/app.py').read_bytes() == b'value = 1\n'
+
+
+def test_effective_false_privilege_or_unbounded_tmpfs_is_refused(owned_workspace, tmp_path):
+    from copy import deepcopy
+
+    from mendtrace.execution.docker import DockerBackend
+    from mendtrace.execution.doctor import ExecutionUnavailable
+    from mendtrace.execution.profiles import ExecutionProfile
+    store, handle, lease, _ = resource_context(owned_workspace, tmp_path)
+    profile = ExecutionProfile('exec', 'sha256:' + 'b' * 64)
+    backend = DockerBackend(store, handle, lease, profile, cli=object())
+    info = {'Config': {'User': '1000:1000', 'Entrypoint': ['python', '-I', '-m', 'mendtrace.execution.worker'], 'Cmd': ['--operation']},
+            'HostConfig': {'NetworkMode': 'none', 'ReadonlyRootfs': True, 'Memory': profile.memory_bytes,
+                           'PidsLimit': profile.pids, 'NanoCpus': 10 ** 9, 'CapDrop': ['ALL'], 'SecurityOpt': ['no-new-privileges'],
+                           'Tmpfs': {'/tmp': f'rw,noexec,nosuid,size={profile.tmpfs_bytes},mode=1777'}}}
+    backend._validate_limits(info)
+    for field, value in [('SecurityOpt', ['no-new-privileges=false']), ('Tmpfs', {'/tmp': 'rw,exec,size=1g'})]:
+        changed = deepcopy(info)
+        changed['HostConfig'][field] = value
+        with pytest.raises(ExecutionUnavailable, match='constraints_mismatch'):
+            backend._validate_limits(changed)

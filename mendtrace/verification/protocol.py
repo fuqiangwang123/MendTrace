@@ -33,7 +33,7 @@ def parse_runner_output(raw, profile):
         for case in frame['collected_ids']:
             case_path(case)
         if not frame['collected_ids']:
-            raise VerificationProtocolError('zero_test_collection')
+            raise VerificationProtocolError('zero_test_collection' if frame['pytest_exit_code'] in {0, 5} else 'pytest_collection_or_infrastructure_failed')
         if len(set(frame['collected_ids'])) != len(frame['collected_ids']):
             raise VerificationProtocolError('duplicate_collected_case')
         try:

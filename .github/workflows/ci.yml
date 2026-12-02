@@ -147,6 +147,11 @@ jobs:
         run: >-
           python -m pytest tests/integration/test_docker_execution.py
           tests/integration/test_docker_inspection.py tests/integration/test_docker_limits.py
+          tests/integration/test_verification_baseline.py tests/integration/test_verification_integrity.py
+          tests/integration/test_verification_patch.py tests/integration/test_repair_workflow.py
+          tests/integration/test_controlled_run_cli.py tests/integration/test_repair_interruptions.py
+          tests/integration/test_verification_negative.py tests/integration/test_repair_demo.py
+          tests/integration/test_docker_promotion_fencing.py
           -q --require-docker --docker-endpoint unix:///var/run/docker.sock
           --docker-image-id ${{ steps.image.outputs.image_id }}
 

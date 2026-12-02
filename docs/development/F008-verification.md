@@ -71,3 +71,50 @@ F008.7设计：增加只读Session checkpoint完整性检查和TaskController.re
 F008.7验证：真实Docker四项通过（64.06秒）：Session保存失败保留已成功patch且停止后续模型；Session篡改不加载不删除；取消后返回的模型工具调用不执行；候选验证审计事务故障回滚verdict/状态且检查不重放。额外真实三项通过（49.81秒）：所有独立测试通过后取消仍先赢、Session文件已写而SQLite receipt失败时文件保留但不恢复、stderr工件损坏阻止verified。纯SQLite/文件checkpoint模型与角色绑定1 passed（2.44秒），未运行模型或Docker；非平衡/system角色和模型标签篡改明确UNVERIFIED，不据会话数据自行切换模型。新增receipt绑定input hash/model/generation，旧receipt缺model时仅标模型未知，不伪造确认。Ruff通过。
 
 TaskController.resume现在只做真实Docker资源/Session/SQLite评估并标execution_started=false；实际接管与已完成动作/验证的有限恢复仍依原F003.6后置联调，不因过期owner或checkpoint文件存在直接重跑写动作。暂停和失败成果均保留，未删除用户修改、未修改定时任务或系统配置。
+
+F008.8集中验收设计：再加入真实基线全绿/零收集/skip/xfail/xpass/错误回归/缺依赖与越权假成功场景，原断言保留；复用现有合成夹具构造器和原Demo入口扩展受控repair示例，正式评测冻结4+4在F009另行执行不提前宣称。Docker CI必须纳入全部验证/Controller/中断负向文件，指定缺Docker应fail。完成后完整回归、打包/wheel、完整审查/安全及学习文档，再Push精确源码并验证16项CI。
+
+
+## 中文学习：为什么模型完成不等于修复完成
+
+背景与用途：模型可以输出完成话术，测试也可能因零收集、skip/xfail、被修改的配置或缓存误导。这个模块把“产生候选”和“独立判定”拆开：Agent读改代码，Verifier对固定版本的允许patch作证；SQLite保存真实输入、动作、测试及最终状态，导出的JSON/Markdown/patch只作为这些事实的可核对副本。
+
+输入包括TaskSpec、WorkspaceHandle、当前Lease、受信ExecutionProfile与VerificationProfile、BudgetedModelClient及可选精确写审批。输出包含逐测试结果、patch/image/runner/config/资产hash、实际容器约束、完整工件和真实终态。任何模型文本都不是verified输入。运行接口实际见tasks/run_cli.py，离线示例见repair_demo.py；CLI输出仅明确的结构化结果，异常不打印提供商敏感payload。
+
+实际调用链：task run→TaskController.run→原Agent.chat→ToolDispatcher→DockerBackend→可信Worker→F002 apply_changes；Controller在模型轮次之外调用Verifier：冻结Profile→prepare_frozen_workspace→基线运行→允许patch重建→固定runner→JUnit/Frame校验→资源已停止/工件完整检查→SQLite CAS结果与状态。反馈只在普通测试失败且预算允许时再次交给同一Agent，基础设施错误、取消、重复patch与预算耗尽停止；没有第二个推理Loop或新编排框架。
+
+代码职责：contracts.py定义不可变Profile/结果及纯judge_verdict；integrity.py从固定Git树冻结关键资产；runner.py只在镜像内运行pytest，先载入可信组件再加入/workspace；junit.py和protocol.py作有界严格解析；verifier.py负责全新基线、patch和原子判定；tasks/controller.py协调原内核、精确批准、Session及停止；evidence/report.py重新核验来源与工件后导出。TaskController.resume当前只读检查，真正有限恢复按F003.6后置联调，不把旧checkpoint当接管许可。
+
+数据流：固定原始字节形成Git树/输入hash→私有cache冻结对象→新验证副本仅应用允许patch→只读挂载容器→stdout结构化Frame与stderr流式工件→真实case IDs/逐项outcome/退出码交叉检查→verification记录。原仓库始终保留，候选以后改变也不能替换已验证的归档patch。模型Key保留控制面，已知凭据出现在新工具参数时会在Docker准入前拒绝；未知秘密不能靠脱敏器自动识别，临时状态和原始证据不随Public仓库上传。
+
+Python知识与取舍：frozen dataclass使Profile不可变，MappingProxyType保护明确写意图，Protocol适配器复用原LLM/Agent边界；上下文管理器与finally负责资源回收；SQLite短BEGIN IMMEDIATE事务把结果、状态CAS和审计一起提交，耗时文件hash放在事务外。文件系统与SQLite没有跨系统原子性，因此Session先原子落盘、再记录hash receipt；receipt失败的文件保留但不信任，未知动作不自动重放。
+
+调试断点：TaskController._repair观察候选次数/预算与审批；Verifier.verify_patch观察原始/重建patch SHA；parse_runner_output和parse_junit观察精确集合与计数；Verifier._persist观察expected_version/cancel_requested及资源state；TaskController._checkpoint观察generation和SQLite确认hash。只用合成临时仓库，不在watch或日志中展示实际API Key。
+
+体验与测试：`mendtrace demo repair --case SYN-D01 --scripted --image-id sha256:<真实固定ID> --output <新目录>`，再打开report/result.json、patch.diff与manifest.json。实际测试使用项目.venv和`pytest tests/integration/test_verification_baseline.py tests/integration/test_verification_patch.py tests/integration/test_repair_workflow.py tests/integration/test_repair_interruptions.py tests/integration/test_verification_negative.py --require-docker --docker-image-id sha256:<真实ID> --docker-endpoint <本地端点>`。指定Docker门禁缺环境直接失败；普通跨平台软件矩阵选测跳过不代替Docker证据。
+
+真实问题：曾发现Windows较深临时挂载EIO，验证器正确blocked；迁到控制状态区域后反复实测，不声称支持任意路径长度。工件损坏测试错用异常类型已保留历史并追加修复；当前严格EvidenceError断言。协议补上UTF16实体绕过、JSON非有限数/递归、计数和身份、所有工件hash、实际argv hash；checkpoint追加lease fencing，异常消息仅固定类型/原因，不把敏感提供商正文写入状态。
+
+范围与限制：当前固定pytest runner关闭自动插件与conftest，依赖这些功能或镜像未预装依赖的仓库可能在基线阶段blocked；不能宣称支持所有Python仓库。验证固定文件/测试集合，无测试、skip/xfail/异常集合、坏XML/缺工件均不通过。Python目标代码仍可能干扰同进程测试组件，此方案不是对任意恶意实现的绝对oracle。脚本模型/标准patch只证明协议，真实模型仓库修复率未测；4+4冻结评测在F009，不在此伪造收益。
+
+面试问答：
+
+1. 为什么pytest退出0仍不够？零收集、skip、测试集合变化和伪造输出都可能出现；需原失败基线、固定资产/集合、逐项结果、退出码及完整证据共同成立。
+2. 为什么另建验证环境？从冻结Git对象只加允许patch，避免候选缓存、临时文件、仓库当前配置和修改过的测试污染判定；基线和候选共享固定镜像/Profile。
+3. 谁能写verified？仅Verifier的原子结果提交路径，需当前lease、输入/Profile和行版本仍一致，真实资源已停止、动作成功、工件完整；取消先提交时返回cancelled。
+4. 中断后为什么不直接重试写？数据库意图可能已提交而外部动作结果未确认；先核对实际资源和证据，再按F003.6有限恢复，原始修改与未确认文件保留。
+5. 为什么仍复用Agent.chat？工具调用、消息配对、上下文和模型预算已有内核；Controller只做业务阶段和候选反馈，降低重复Loop与旁路授权风险。
+
+独立练习：在新合成夹具分别制造空patch、错误patch、测试skip与取消；不改验证断言，观察Task状态、验证记录和工件。解释“动作执行成功但测试失败”以及“测试全过但取消赢得CAS”的不同含义。
+
+当前额外验收：8项真实Docker负向通过（64.14秒，含故意不存在的合成依赖，不表示项目需要安装该模块），受控demo CLI 1 passed（17.56秒），协议/资源进一步约束43 passed（11.55秒）。固定有效no-new-privileges与tmpfs参数也严格检查，不接受false/exec或不匹配限额。最终全量、重建镜像、打包和远端CI执行后另行记录。
+
+集中审查发现：Docker Worker完成至候选提升之间还需原子复查lease与取消；待补事务内fencing并运行失效owner/取消注入测试。当前全量及Docker运行是修正前快照，不能当作该修正的验收结果。
+
+集中审查修复证据：新增真实Docker测试先2 failed（13.37秒），确认失效lease/取消在候选提升前的竞争；事务内重新核验lease和取消后，保持相同断言2 passed（12.29秒）。首轮全量验证因该真实缺陷主动停止，退出-1，未报告通过；相关日志与临时现场保留。
+
+首轮指定Docker门禁集55 passed（583.30秒）；修复后最终镜像`sha256:452e264c863127c93b35ea9d1d503df210936212d70e8c245f06360e2ba0b31b`复查6 passed（135.58秒），包括2项竞争与正常写回、修复闭环、两候选反馈、demo。镜像来自本项目真实wheel，SHA256 `d13d84a22a2c4106368c1d572a5c2bffc15da590e4bfee739676b5a76b3746af`。容器CI新增同一竞争测试，不以skip代替指定Docker验收。
+
+隔离构建/Twine/分发隐私检查通过（259项sdist、96项wheel）；91个Python源码/安装字节一致，安装wheel资源43 passed、1 skipped（16.15秒）。非隔离构建曾因未安装hatchling失败，改用pyproject声明的隔离构建后通过，未修改系统环境或业务依赖。Ruff、compileall、pip check、工程12功能/38依赖/74子任务及离线demo通过。修复后全量回归仍待真实结果。
+
+修复后最终软件全量：1213 passed、44 skipped、1 deselected，633.00秒；JUnit `.local/continuous-batch/F008-full-after-review.xml`。44跳过逐项核对为42项显式Docker门禁（已分别指定真实镜像运行），以及2项Windows POSIX/resource限制；1项付费live未选。保留HTTP测试服务ConnectionAbortedError stderr，实际pytest退出0；未删除测试、降低断言或关闭CI。最终代码与测试质量审查完成，额外发现的候选提升竞争已修复并有先失败后通过的真实Docker测试。完整远端门禁尚待实际Push/CI，不提前标记COMPLETED。
