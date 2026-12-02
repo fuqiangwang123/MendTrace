@@ -1,0 +1,25 @@
+# F006 上下文、模型预算与有界恢复
+
+## 实施设计
+
+保留原同步 Agent Loop、ContextManager 压缩算法与旧 chat。受控路径使用 BudgetedModelClient 包装每次实际单次尝试；真实适配器明确关闭 SDK 隐式重试，不借用旧 LLM.chat 的多层重试。默认离线，真实调用必须显式 allow_api 和有限 BudgetLimits；本轮验证不调用模型付费 API。
+
+追加迁移保存 budget_usage/llm_attempts；每个尝试先预留输入估算与输出空间，摘要、重试、fallback 均经过同一入口。未知 usage/cost 保持 null 和原因；未知消耗保守占用估算额度，不记免费。请求、轮数、token、输出、单请求/任务时间均有限；有金额约束却缺可信价格时禁止发请求。估算不是供应商精确账单硬限，也不读取 Codex 订阅剩余额度。
+
+TaskFactsProvider 每轮从 SQLite 重建固定 Commit、输入 hash、写范围、保护资产、当前动作和独立验证引用。ContextAssembler 计入完整 System、Schema、历史、附件和输出预留，先裁可选增强，再复用原压缩；必需事实放不下就停止，不削授权继续。摘要失败采用本地提取，不能绕预算额外总结或通过摘要改变事实。
+
+模型单次失败按类型分类：认证和非法请求不重试；429 尊重有界 Retry-After/退避，连接和 5xx 有界重试；每次重试和 fallback 重新预留。流中断/EOF/取消不能把不完整工具参数执行成成功。Agent 的常规 chat 保持原兼容入口，受控预算配置按显式装配接入。
+
+顺序沿唯一队列 F006.1 能力/limits → .2 记账 → .3 摘要入口 → .4 权威事实/裁剪 → .5 重试恢复 → .6 故障评测。F005 远端门禁已通过，开始按此设计实现；完整功能验收另记，不把局部通过当整体完成。
+
+F006.1：BudgetLimits、ModelCapabilities 和单次 ModelClient Protocol 已实现。Frozen TaskSpec 预算只能降低可信 ceiling；拒绝 bool/非有限数/未知字段/输出预留超过总量。13 项局部测试与 Ruff 通过。其他 F006 子任务尚待实现，不声称已有完整预算治理。
+
+## 预先核对的接口与测试计划
+
+既有 LLM.chat 同时包含创建流重试、400 参数适配、流中断重试和模型 fallback，因此不能在它外面简单包一层次数计数。新的单次入口必须绕开这些循环，并在 finally 关闭实际 stream；旧 chat 的断流、reasoning passthrough、LiteLLM 回归保留。
+
+既有 LLMResponse 的数字 0 默认值继续兼容旧 UI，但新增 usage_known 后受控账本只把实际收到且类型有效的 usage 视为已知。缺失、空/null、失败流不把 0 写成已测账单；私密推理不进入受控历史或事件。
+
+离线验收计划包含：摘要与主请求共享次数、失败请求和 fallback 分别计数、重启保留预算、未知 usage/价格、取消优先、429 Retry-After、认证/400 不重试、SDK 单次请求与 finally close、超长 System/Schema/必需事实停止、多轮压缩事实保真、工具调用配对及原 chat 兼容。真实模型修复率不在离线结果中声称。
+
+2026-12-02核对 [LiteLLM 官方 routing 文档](https://docs.litellm.ai/docs/routing)：num_retries 与 provider SDK 的 max_retries 是不同层级。受控适配不能只关闭其中一层，也不能默认继承 Router 或服务端的自动 fallback；不支持可核验单次语义的配置须明确拒绝，不能假装完整计数。资料核对没有发起模型 API 请求。
