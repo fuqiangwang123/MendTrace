@@ -1,11 +1,11 @@
 # 公共开发、Git与连续开发工作流
 
-更新：2026-12-01，用户已批准ADR0008及ADR0009自动开发授权。此文件吸收新包公共规则/试运行/自动化要求；
+更新：2026-12-02，用户已批准ADR0008及ADR0009自动开发授权。此文件吸收新包公共规则/试运行/自动化要求；
 原包不作为平行执行入口。产品技术路线、任务范围见PLANS，状态只在task_index的queue JSON维护。
 
 ## 授权与开工门槛
 
-- 固定GPT-6.1 Sol；仅执行已授权子任务，不因导入规格就实现功能。全部正式任务已获持续授权，按依赖执行，一轮一个子任务。
+- 固定GPT-6.1 Sol；仅执行已授权子任务，不因导入规格就实现功能。全部正式任务已获持续授权，每次触发后按依赖连续完成多个工作单元，直到出现真实停止条件。
 - 读取AGENTS→PROGRESS→PLANS→task_index→当前规格/ADR→真实源码/测试。先验证已有实现，
   满足要求只记录，不重复开发；部分满足仅增强。常规技术方案自行保存后执行；重大安全/破坏性/未经授权费用、凭据失效或重大架构冲突才暂停受影响项。
 - 每次检查git status --short --branch、git diff、git diff --cached、git branch -vv、
@@ -23,11 +23,11 @@
 Codex开发使用同一持久项目目录和develop；这与F002产品为目标仓库建托管Worktree不同。
 不每轮新建开发Worktree；若未来客户端只能如此，先评审状态/分支传递方案。
 
-开发使用scripts/development_guard.py的OS排他锁，整个写入轮次保留hold终端会话：
+开发使用scripts/development_guard.py的OS排他锁，整个连续运行保留同一个hold终端会话，跨工作单元共享，仅在整次运行结束时释放：
 ```powershell
 .venv\Scripts\python.exe scripts/development_guard.py --run-id <唯一运行ID> hold
 ```
-看到HELD才继续，保存终端session ID到本地运行记录。结束向该会话发送release并核验退出。
+看到HELD才继续，保存终端session ID到本地运行记录。整次运行结束才向该会话发送release并核验退出，完成一个工作单元不释放锁。
 锁文件保留不unlink；操作系统在持有进程退出/崩溃后释放。旧owner信息归档，不靠TTL删除。
 另一进程竞争返回2且不能覆盖owner；每个修改批次前核对owner/run ID、Git HEAD及文件归属。
 本地checkpoint用同脚本checkpoint --input <本地JSON>，只允许匹配仍持锁的run写入，
@@ -106,7 +106,20 @@ schema_version=1及74子任务ID/depends_on不变；新增LOCAL_COMPLETED，沿�
 调用select_task(tasks, queue.get("feature_acceptance"))；selection_phase=FEATURE_ACCEPTANCE表示执行现有功能门禁，
 FEATURE_FOUNDATION_ACCEPTANCE只表示F003基础门禁，不重新开发已完成子任务。不确定副作用不重放，不抢锁。
 恢复优先处理未完成/待本地提交的任务及功能待Push/CI；全部本地子任务就绪时转集中验收，再放行跨功能任务。
-普通调度默认一轮有界子任务或验收阶段；用户当轮范围优先。用户仅要求规则同步时，不恢复业务开发。
+普通调度按下述连续运行循环执行，不设置每轮工作单元数量上限；用户当轮范围优先。用户仅要求规则同步时，不恢复业务开发。
+
+## 单次触发后的连续开发循环
+
+1. 取得唯一guard hold后，检查规则、队列、Git/HEAD/远端、未提交修改及未解决CI；恢复尚未完成的单元，不能覆盖不明修改。
+2. 用既有select_task(tasks, queue.get("feature_acceptance"))选择满足依赖的子任务或集中验收阶段，不创建新队列。
+3. 每个子任务独立保存设计，执行局部测试/必要集成、自审、安全检查、修复重测、真实本地Commit和原子checkpoint；高风险扩大验证。
+4. 一个单元完成后重新检查真实源码、Git、证据和依赖，继续选择下一个可执行单元；跨功能必须保留功能远端门禁。不得因“已完成一个任务”退出。
+5. 完整功能按第二级集中验收、全量回归、学习文档、普通Push develop及核验真实CI。待CI时保持运行并有界查询，不高频重试；CI失败优先修复。平台确实无法继续等待时保存run/SHA/待验记录，再以真实平台限制结束，不能假称CI通过。
+6. 单个任务受阻时保留现场和原因，检查其他不依赖该阻塞的可执行单元；存在可执行单元则继续。全部功能完成后仍须第三级系统最终验收。
+7. 仅在真实平台限制、Codex额度不足、安全/权限/费用边界阻塞、当前所有剩余项均无可执行任务，或全部工作及最终验收完成等实际条件下结束。记录实际原因，不推测剩余额度或伪称额度耗尽；不设固定单元数、每日学习时长或开发期限。
+8. 整次运行中共享同一个guard hold；关键子步骤立即保存checkpoint和真实Commit/Push/CI状态。结束前记录当前任务、分支/HEAD、修改文件、已完成/待办、测试和具体续做位置，最后release并确认退出。
+
+本规则不扩展业务授权，不跳过依赖/三级验收，不改变GPT-6.1 Sol + High、Plus额度/费用限制、Git安全边界或桌面Automation配置。
 
 ## Git提交、Public备份与CI
 
@@ -182,4 +195,4 @@ Live chat会消耗API，只能另经授权。不要展开api_key。
 只读审查用$project-code-review；教学用$source-code-tutor；评测用$agent-evaluation。
 未来已授权串行调度用$continuous-development，其本身不授予业务实现或定时启用权限。
 
-2026-12-01用户环境约定：Windows未安装Docker Desktop。容器验收统一记PENDING_DOCKER_VERIFICATION，保留补测清单；不安装Docker/WSL、不修改系统环境、不再反复询问。非Docker依赖任务继续；开发完成与全部验收通过分开，真实Docker通过前不得宣称完整验收或采用宿主回退。用户明确通知Docker安装启动后统一补测并修复。Git/断点/测试/自审规则不变，不操作定时任务，不增加付费服务。
+2026-12-02环境更新：用户已安装Docker Desktop；本轮docker version已实际连通desktop-linux的Linux引擎（Client/Server 29.10.1）。引擎可用不等于业务容器验收通过。后续连续运行先核验引擎，再按依赖恢复Docker待验收任务并执行对应镜像、挂载、资源限制和独立验证；失败保留PENDING_DOCKER_VERIFICATION及真实原因，其他无依赖任务继续。未实际补测前不改业务完成状态，不伪造通过、不采用宿主回退；不自动安装Docker/WSL、不改系统环境，不操作桌面定时任务，不增加付费服务。

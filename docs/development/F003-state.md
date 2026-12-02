@@ -31,7 +31,7 @@ SQLite事务只能保证库内事实一致，不能回滚外部Shell。迁移基
 面试：为何不用JSON？需要关系、事务和并发约束。为何独立row_version？输入版本与状态变更次数含义不同。
 为何检查迁移checksum？相同版本号不代表执行过相同DDL；不能在旧库上悄悄替换迁移。
 
-2026-12-01用户环境约定：Windows未安装Docker Desktop。容器验收统一记PENDING_DOCKER_VERIFICATION，保留补测清单；不安装Docker/WSL、不修改系统环境、不再反复询问。非Docker依赖任务继续；开发完成与全部验收通过分开，真实Docker通过前不得宣称完整验收或采用宿主回退。用户明确通知Docker安装启动后统一补测并修复。Git/断点/测试/自审规则不变，不操作定时任务，不增加付费服务。
+2026-12-02环境更新：用户已安装Docker Desktop；本轮docker version已实际连通desktop-linux的Linux引擎（Client/Server 29.10.1）。引擎可用不等于业务容器验收通过。后续连续运行先核验引擎，再按依赖恢复Docker待验收任务并执行对应镜像、挂载、资源限制和独立验证；失败保留PENDING_DOCKER_VERIFICATION及真实原因，其他无依赖任务继续。未实际补测前不改业务完成状态，不伪造通过、不采用宿主回退；不自动安装Docker/WSL、不改系统环境，不操作桌面定时任务，不增加付费服务。
 
 ## 生命周期、动作和租约实现
 

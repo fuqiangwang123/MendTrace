@@ -6,6 +6,9 @@ feature_dependencies的stage7 JSON管38条功能依赖。不要再建平行任�
 G0准备已完成；用户已授权F001–F012按依赖自动开发。execution_authorized=true，常规人工门槛取消；未实现项仍PENDING，授权不等于已完成。
 PACK-F01–F12仅为需求来源，完整映射见[需求映射](requirement_mapping.md)。
 
+每次触发按workflow连续选择依赖就绪单元，跨单元共享同一个guard hold；仅遇真实停止条件才结束。队列结构、状态和既有完成证据不因本次规则同步改变。
+Docker Desktop已安装且本轮引擎连接成功；原待验项仍待对应实际测试，不因安装自动转为完成。
+
 ## 顺序、后置联调与统一验收
 
 推荐F001→F002→F003基础→F004→F005→F006→F007→F008→F003恢复联调→F009→F010→F011→F012。
@@ -1964,8 +1967,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
   "acceptance_policy_version": 2,
   "environment_constraints": {
     "docker": "PENDING_DOCKER_VERIFICATION",
-    "reason": "Docker Desktop not installed; user confirmed 2026-12-01",
-    "resume_when": "User explicitly confirms Docker installed and running",
+    "reason": "Docker Desktop installed; docker version connected to desktop-linux Linux engine on 2026-12-02; business Docker acceptance not run",
+    "resume_when": "Verify engine at runtime, then resume dependency-ready Docker acceptance; preserve pending status until actual tests pass",
     "automatic_install": false
   }
 }

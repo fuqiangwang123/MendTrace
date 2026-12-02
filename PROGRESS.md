@@ -1,6 +1,6 @@
 # MendTrace 工程进度
 
-更新：2026-12-01（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
+更新：2026-12-02（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
 当前阶段：F001、F002全部子任务及完整功能门禁均COMPLETED；F003.1—.5基础已实现并完成局部验证，基础集中验收中；F004/F005尚未开始。定时任务由用户管理，本轮未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
@@ -281,3 +281,13 @@ F004.2决策优先级与之后的审批/Agent装配另按队列恢复；Docker�
 F004.1实际实现提交：fe48a56924789e5a93798f58181816f7fd7e4064；先前路径提交e2a5785787e80e62567f19b48e9755ff388b18a3。
 独立可提交候选147 passed、完整Ruff与工程门禁通过；只验收F004.1为LOCAL_COMPLETED，未Push、无本次远程CI，不能称完整F004完成。
 本地实际SHA写入后续回执而非自引用；下一轮恢复F004.2并审查原engine WIP，其他脏文件哈希保全。
+
+## 自动化连续开发规则同步（2026-12-02）
+
+本轮仅同步规范，未恢复业务开发、未修改业务任务状态，也未操作桌面Automation。
+单次触发改为在同一guard hold内连续完成多个依赖就绪单元，保留子任务本地验收/Commit/断点、完整功能集中验收/Push/CI及最终系统验收；真实停止条件及恢复步骤见workflow。
+用户已安装Docker Desktop；docker version真实返回Client/Server 29.10.1、desktop-linux、Server Os=linux。只验证CLI与引擎连接，未运行任何业务容器验收或拉取镜像；待验项维持PENDING_DOCKER_VERIFICATION，后续按依赖补测。此前“未安装”内容属于2026-12-01历史记录，不再作为当前环境事实。
+已保全11个未提交业务文件的哈希，不将这些WIP混入规范提交。模型/费用/权限/Git安全规则保持，固定GPT-6.1 Sol + High；不购买额外额度，不调用付费模型API。
+
+本次规则验证：工程门禁通过（12规格/38功能依赖/74子任务）；队列/guard回归29 passed，两个修改后Skill官方quick_validate通过，相关工作流脚本/测试Ruff通过，文档Diff无空白错误。
+业务WIP的11份文件SHA256、全部任务字段/依赖/完成证据/功能门禁均与修改前一致；队列只更新已有Docker环境说明和正文，不改任务状态。未跑业务全量回归或容器验收，未Push；本次仅独立本地文档Commit。
