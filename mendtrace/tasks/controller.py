@@ -26,6 +26,7 @@ from ..tools.read import ReadFileTool
 from ..tools.write import WriteFileTool
 from ..verification.verifier import Verifier
 from .lifecycle import TERMINAL, StateConflict
+from .recovery import RecoveryService, inspect_session_checkpoint
 from .spec import canonical_json, digest
 
 
@@ -108,7 +109,8 @@ class TaskController:
             self.store._lease(connection, self.spec.task_id, self.lease)
             self.store.events.emit(Event(self.spec.task_id, 'checkpoint.created',
                                          {'messages_sha256': digest(canonical_json(messages).encode()), 'message_count': len(messages),
-                                          'generation': self.lease.generation}, run_id=self.run_id, session_id=self.session_id), connection=connection)
+                                          'generation': self.lease.generation, 'model': self.model.model,
+                                          'input_hash': self.spec.input_hash}, run_id=self.run_id, session_id=self.session_id), connection=connection)
 
     def _approve(self, index):
         if index >= len(self.approval_plan):
@@ -204,3 +206,16 @@ class TaskController:
             feedback = 'Independent verification rejected the candidate. Repair within the original scope.\n' + canonical_json(
                 {'verification_id': result['id'], 'reason': result['reason'], 'outcomes': result['outcomes']})
         self._stop('failed', 'candidate_attempt_limit')
+
+    def resume(self):
+        """Read-only assessment; fenced takeover is integrated in F003.6."""
+        from ..execution.doctor import DockerCLI
+        from ..execution.inspection import DockerRecoveryInspector
+        inspector = DockerRecoveryInspector(self.store, self.cli or DockerCLI())
+        actual = inspector.observe(self.handle)
+        result = RecoveryService(self.store, inspector).inspect(self.spec.task_id, self.handle)
+        if actual.all_stopped and result['reason'] == 'existing_owner_requires_resource_inspection':
+            result['reason'] = 'resource_stop_confirmed_reconciliation_pending'
+        result['resources'] = {'all_stopped': actual.all_stopped, 'observations': list(actual.observations), 'reason': actual.reason}
+        result['session'] = inspect_session_checkpoint(self.store, self.spec.task_id)
+        return result

@@ -65,3 +65,9 @@ ReportBuilder新增验证/Profile/资源快照，从真实动作/退出/JUnit/�
 F008.6最终当前验证：真实Controller/CLI/报告7 passed（106.41秒），模拟401异常1 passed（21.85秒，payload不入事件或返回值），新增fencing纯SQLite1 passed（2.78秒），fencing后真实成功闭环/CLI再验2 passed（39.78秒）；任务/审批/Scripted扩大回归154 passed（69.36秒），已知凭据参数提前拒绝等资源测试5 passed（10.55秒），Ruff通过。检查发现新写入参数可能携带已知凭据，已在Docker准入/资源意图前按结构化参数脱敏比较拒绝；Issue提供给模型前也做已知值脱敏，不放宽路径/审批。Session落盘后发布checkpoint、链接Session与run.started均校验当前lease，generation入审计，旧owner不能发布新断点。
 
 当前CLI离线体验：先已有task create/register，再`mendtrace task run --task-id <id> --managed-root <root> --database <SQLite> --profiles <可信catalog> --verification-profile <冻结JSON> --script <离线responses.json> --approval-plan <显式精确写意图JSON> --output <新目录>`；Docker需实际可用，不自动安装/宿主回退。API凭据只由产品显式--allow-api和可信配置启用，开发测试始终Scripted/本地HTTP，禁止以此绕过Plus额度。正常成功exit0，失败/阻塞/未知exit2；export只读，可把工件损坏后的结果降为unknown。
+
+F008.7设计：增加只读Session checkpoint完整性检查和TaskController.resume资源评估，不抢owner、不改未确认动作、不重放写操作；真实取消、Session落盘失败、验证记录事务失败保留已完成patch与工件。F003.6的实际有限接管/恢复依原队列在F008完整验收后联调，当前只提供安全评估和证据，不偷放宽跨功能门禁。
+
+F008.7验证：真实Docker四项通过（64.06秒）：Session保存失败保留已成功patch且停止后续模型；Session篡改不加载不删除；取消后返回的模型工具调用不执行；候选验证审计事务故障回滚verdict/状态且检查不重放。额外真实三项通过（49.81秒）：所有独立测试通过后取消仍先赢、Session文件已写而SQLite receipt失败时文件保留但不恢复、stderr工件损坏阻止verified。纯SQLite/文件checkpoint模型与角色绑定1 passed（2.44秒），未运行模型或Docker；非平衡/system角色和模型标签篡改明确UNVERIFIED，不据会话数据自行切换模型。新增receipt绑定input hash/model/generation，旧receipt缺model时仅标模型未知，不伪造确认。Ruff通过。
+
+TaskController.resume现在只做真实Docker资源/Session/SQLite评估并标execution_started=false；实际接管与已完成动作/验证的有限恢复仍依原F003.6后置联调，不因过期owner或checkpoint文件存在直接重跑写动作。暂停和失败成果均保留，未删除用户修改、未修改定时任务或系统配置。

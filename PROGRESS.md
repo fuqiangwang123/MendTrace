@@ -387,3 +387,5 @@ F008.4局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F008.5局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(verification): validate bounded runner frames JUnit identities and actual command hashes。
 
 F008.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(repair): orchestrate budgeted Agent candidates with scoped approvals sessions and independent reports。
+
+F008.7局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(recovery): inspect durable task checkpoints and reject unsafe interruption replays。

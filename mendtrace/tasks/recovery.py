@@ -11,6 +11,47 @@ from .lifecycle import TERMINAL, StateConflict
 from .spec import canonical_json, digest
 
 
+def inspect_session_checkpoint(store, task_id):
+    """Only a task-linked, hash-confirmed balanced history is restorable."""
+    from .. import session
+    from ..contextual.assembly import paired_blocks
+    from ..evidence.artifacts import EvidenceError, checked_path
+    from ..runtime.budget import BudgetStop
+    frozen = store.spec(task_id)
+    with store.database.transaction() as connection:
+        store._get(connection, task_id)
+        row = connection.execute("SELECT * FROM events WHERE task_id=? AND type='checkpoint.created' AND session_id IS NOT NULL "
+                                 "ORDER BY sequence DESC LIMIT 1", (task_id,)).fetchone()
+        if row is None:
+            return {'state': 'ABSENT', 'reason': 'no_session_checkpoint', 'history_restorable': False}
+        linked = connection.execute('SELECT 1 FROM session_links WHERE task_id=? AND session_id=?', (task_id, row['session_id'])).fetchone()
+        record = dict(row)
+    if not linked:
+        return {'state': 'UNVERIFIED', 'reason': 'session_not_linked_to_task', 'history_restorable': False}
+    identifier = record['session_id']
+    if session._normalize_session_id(identifier) != identifier:
+        return {'state': 'UNVERIFIED', 'reason': 'invalid_session_identity', 'history_restorable': False}
+    try:
+        path = checked_path(session.SESSIONS_DIR.absolute() / (identifier + '.json'))
+        if not path.is_file() or path.stat().st_size > 4 * 1024 * 1024:
+            raise ValueError
+        saved = session.read_session(identifier)
+        expected = json.loads(record['payload_json'])
+        paired_blocks(saved.messages)
+        if (type(expected['message_count']) is not int or digest(canonical_json(saved.messages).encode()) != expected['messages_sha256']
+                or len(saved.messages) != expected['message_count']
+                or expected.get('input_hash', frozen.input_hash) != frozen.input_hash
+                or expected.get('model') is not None and expected['model'] != saved.model
+                or store.events.redactor.sanitize(saved.messages) != saved.messages):
+            raise ValueError
+        return {'state': 'VALID', 'reason': 'sqlite_confirmed_balanced_history', 'history_restorable': True,
+                'session_id': identifier, 'message_count': len(saved.messages), 'model': expected.get('model'),
+                'model_confirmed': expected.get('model') is not None,
+                'messages_sha256': expected['messages_sha256'], 'generation': expected.get('generation')}
+    except (ValueError, TypeError, KeyError, OSError, EvidenceError, RecursionError, BudgetStop):
+        return {'state': 'UNVERIFIED', 'reason': 'session_checkpoint_missing_changed_or_sensitive', 'history_restorable': False}
+
+
 @dataclass(frozen=True)
 class RecoveryAssessment:
     safe_read_retry: bool
