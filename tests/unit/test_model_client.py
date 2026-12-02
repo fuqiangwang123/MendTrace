@@ -9,6 +9,7 @@ from mendtrace.context import ContextManager
 from mendtrace.llm import LLM, LiteLLM, LLMResponse
 from mendtrace.models.client import BudgetedModelClient, request_tokens
 from mendtrace.models.protocol import ModelCapabilities
+from mendtrace.models.retry import RetryPolicy
 from mendtrace.models.single import ModelProtocolError, SingleAttemptModel
 from mendtrace.runtime.budget import BudgetLimits, BudgetManager, BudgetStop
 from mendtrace.storage.database import Database, StorageError
@@ -39,7 +40,7 @@ class OfflineModel:
 
 def test_summary_uses_same_ledger_and_cannot_bypass_request_limit(manager):
     model = OfflineModel()
-    client = BudgetedModelClient(manager, model, 'fixture')
+    client = BudgetedModelClient(manager, model, 'fixture', retry_policy=RetryPolicy(max_attempts=1))
     messages = [{'role': 'user', 'content': 'old conversation'}]
     assert ContextManager()._get_summary(messages, client.summary_client()) == 'fixture summary'
     response = client.chat(messages)
@@ -76,7 +77,7 @@ def test_provider_failure_is_recorded_once_and_audit_start_failure_prevents_call
         model.calls.append(kwargs)
         raise ConnectionError('fixture connection failure')
     monkeypatch.setattr(model, 'chat_once', fail)
-    client = BudgetedModelClient(manager, model, 'fixture')
+    client = BudgetedModelClient(manager, model, 'fixture', retry_policy=RetryPolicy(max_attempts=1))
     with pytest.raises(ConnectionError):
         client.chat([{'role': 'user', 'content': 'hello'}])
     assert len(model.calls) == 1

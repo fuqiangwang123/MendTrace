@@ -125,7 +125,7 @@ class BudgetManager:
         if reason:
             raise BudgetStop(reason)
 
-    def reserve(self, model, input_tokens, *, purpose='reasoning'):
+    def reserve(self, model, input_tokens, *, purpose='reasoning', parent_id=None, request_purpose=None):
         if (not isinstance(model, str) or not model or len(model) > 128 or purpose not in {'reasoning', 'summary', 'retry', 'fallback'}
                 or type(input_tokens) is not int or not 0 <= input_tokens <= 10 ** 9):
             raise ValueError('bounded model attempt metadata required')
@@ -133,6 +133,9 @@ class BudgetManager:
         rates = prices.get(model)
         cost = (input_tokens * rates[0] + self.limits.max_output_tokens * rates[1]) / 1000000 if rates else None
         with self.store.database.transaction() as connection:
+            if parent_id is not None and not connection.execute('SELECT 1 FROM llm_attempts WHERE id=? AND task_id=?',
+                                                                (parent_id, self.task_id)).fetchone():
+                raise BudgetStop('attempt_parent_identity_mismatch')
             _, reason, remaining = self._facts(connection)
             attempts = [dict(row) for row in connection.execute('SELECT * FROM llm_attempts WHERE task_id=?', (self.task_id,))]
             requests, tokens, spent = self._usage(attempts)
@@ -155,11 +158,25 @@ class BudgetManager:
                                    (attempt_id, self.task_id, purpose, model, 'reserved', input_tokens,
                                     self.limits.max_output_tokens, cost, self._now()))
                 self.store.events.emit(Event(self.task_id, 'model.attempt_reserved', {'attempt_id': attempt_id, 'model': model,
-                                             'purpose': purpose, 'estimated_input': input_tokens, 'output_reserved': self.limits.max_output_tokens}),
+                                             'purpose': purpose, 'request_purpose': request_purpose or purpose,
+                                             'estimated_input': input_tokens, 'output_reserved': self.limits.max_output_tokens}, parent_id=parent_id),
                                        connection=connection)
         if reason:
             raise BudgetStop(reason)
         return Reservation(attempt_id, self.task_id, model, min(self.limits.request_timeout, remaining))
+
+    def remaining_time(self):
+        with self.store.database.transaction() as connection:
+            _, reason, remaining = self._facts(connection)
+        if reason:
+            raise BudgetStop(reason)
+        return remaining
+
+    def stop(self, reason):
+        if reason not in {'authentication', 'invalid_request'}:
+            raise ValueError('explicit terminal model configuration error required')
+        with self.store.database.transaction() as connection:
+            self._stop(connection, reason)
 
     def _attempt(self, connection, reservation):
         if not isinstance(reservation, Reservation) or reservation.task_id != self.task_id:

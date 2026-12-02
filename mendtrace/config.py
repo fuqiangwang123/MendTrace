@@ -1,8 +1,9 @@
 """Configuration - env vars and defaults."""
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 def _load_dotenv():
@@ -57,3 +58,64 @@ class Config:
             provider=setting("PROVIDER", "openai"),
             fallback_models=tuple(model.strip() for model in setting("FALLBACK_MODELS").split(",") if model.strip()),
         )
+
+
+@dataclass(frozen=True)
+class ControlledConfig:
+    """Only explicit trusted input and process MENDTRACE_*; never walk target parents."""
+    model: str = 'gpt-5.5'
+    api_key: str = field(default='', repr=False)
+    base_url: str | None = None
+    provider: str = 'openai'
+    max_context_tokens: int = 128000
+    fallback_models: tuple[str, ...] = ()
+    source_names: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        if (not isinstance(self.model, str) or not self.model.strip() or len(self.model) > 128
+                or self.provider not in {'openai', 'litellm'} or not isinstance(self.api_key, str)
+                or len(self.api_key) > 8192 or any(ord(c) < 32 for c in self.api_key)):
+            raise ValueError('invalid explicit controlled model configuration')
+        if type(self.max_context_tokens) is not int or not 0 < self.max_context_tokens <= 10 ** 7:
+            raise ValueError('finite model context window required')
+        if self.base_url is not None:
+            if not isinstance(self.base_url, str):
+                raise TypeError('model endpoint must be text')
+            endpoint = urlsplit(self.base_url)
+            if endpoint.scheme not in {'http', 'https'} or not endpoint.hostname or endpoint.username or endpoint.password or endpoint.query or endpoint.fragment:
+                raise ValueError('explicit model endpoint cannot contain credentials or query secrets')
+        if not isinstance(self.fallback_models, (list, tuple)) or len(self.fallback_models) > 4:
+            raise ValueError('bounded fallback models required')
+        if any(not isinstance(model, str) or not model.strip() or len(model) > 128 for model in self.fallback_models):
+            raise ValueError('invalid fallback model identifier')
+        object.__setattr__(self, 'fallback_models', tuple(dict.fromkeys(self.fallback_models)))
+
+    @classmethod
+    def from_env(cls, *, env_file=None, environ=None, overrides=None):
+        from dotenv import dotenv_values
+
+        keys = {'model': 'MENDTRACE_MODEL', 'api_key': 'MENDTRACE_API_KEY', 'base_url': 'MENDTRACE_BASE_URL',
+                'provider': 'MENDTRACE_PROVIDER', 'max_context_tokens': 'MENDTRACE_MAX_CONTEXT',
+                'fallback_models': 'MENDTRACE_FALLBACK_MODELS'}
+        values = {}
+        if env_file is not None:
+            path = Path(env_file).absolute()
+            if path.resolve() != path or path.is_symlink() or not path.is_file() or path.stat().st_size > 65536:
+                raise ValueError('explicit bounded unlinked environment file required')
+            values.update({key: value for key, value in dotenv_values(path, interpolate=False).items() if key in keys.values()})
+        process = os.environ if environ is None else environ
+        values.update({key: process[key] for key in keys.values() if key in process})
+        arguments = {name: values[key] for name, key in keys.items() if values.get(key) not in (None, '')}
+        if 'max_context_tokens' in arguments:
+            try:
+                arguments['max_context_tokens'] = int(arguments['max_context_tokens'])
+            except (TypeError, ValueError):
+                raise ValueError('invalid controlled context window') from None
+        if 'fallback_models' in arguments:
+            arguments['fallback_models'] = tuple(model.strip() for model in arguments['fallback_models'].split(',') if model.strip())
+        overrides = overrides or {}
+        if set(overrides) - set(keys):
+            raise ValueError('unknown explicit controlled model setting')
+        arguments.update(overrides)
+        arguments['source_names'] = tuple(keys[name] for name in keys if name in arguments)
+        return cls(**arguments)

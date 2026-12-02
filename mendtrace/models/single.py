@@ -132,6 +132,10 @@ class SingleAttemptModel:
             if expired.is_set():
                 raise ModelProtocolError('request_deadline')
             return response
+        except Exception as error:
+            if isinstance(error, ModelProtocolError):
+                raise
+            raise ModelProtocolError('stream_interrupted') from None
         finally:
             primary = sys.exc_info()[0] is not None
             timer.cancel()
