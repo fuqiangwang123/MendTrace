@@ -307,3 +307,5 @@ F004.6局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F004.1复用既有路径及操作规范化，.2—.6新增策略、SQLite审批、顺序分发、受控文件操作、声明式Hook、可信最小环境MCP和CLI审批。
 952 passed、2 skipped、1 deselected；Ruff/compileall/pip check/工程门禁/demo、打包/Twine/分发和安装验证通过。学习文档docs/development/F004-policy.md。
 实际本地提交3d19d8b、ff8f0db、d16764f、2d44aa6、01fcc98；敏感扫描后普通Push develop并检查对应CI，待验不标完整功能完成。
+
+F004正式远端验收：源码b5351715dc749f03f19c257db5de07fa62a87320，[CI 46797168022](https://github.com/fuqiangwang123/MendTrace/actions/runs/46797168022)全部15项成功（3 OS×4 Python、lint、package、scope）；develop SHA已真实核对。子任务及功能门禁COMPLETED，继续F005。main不自动合并。

@@ -89,3 +89,5 @@ Ruff/compileall/pip check/工程门禁及离线demo通过；sdist/wheel、Twine�
 本次不运行付费模型或真实外部MCP；Fake stdio为真实本地子进程协议夹具。旧HTTP测试服务stderr和anyio测试重写警告保留。
 Docker引擎已连接，F007系统挂载/资源隔离与F008验证按其原任务另验，不把本功能策略测试当OS沙箱证明。
 远端CI尚待核验，功能状态不提前COMPLETED。
+
+F004正式远端验收：源码b5351715dc749f03f19c257db5de07fa62a87320，[CI 46797168022](https://github.com/fuqiangwang123/MendTrace/actions/runs/46797168022)全部15项成功（3 OS×4 Python、lint、package、scope）；develop SHA已真实核对。子任务及功能门禁COMPLETED，继续F005。main不自动合并。
