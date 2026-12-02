@@ -22,6 +22,10 @@ F006.3：BudgetedModelClient/SummaryClient统一预留→开始→一次调用�
 
 102项模型/旧LLM/LiteLLM/压缩回归通过。实际本地HTTP 503服务器确认SDK只收到一次请求，未访问外部模型；LiteLLM为离线调用参数夹具，不冒充所有外部供应商网关行为。SDK当前使用httpx2，测试改用其公开DefaultHttpxClient复用现有依赖，无需安装另一套httpx；首次缺模块及统计文档滞后的失败记录保留。原assert不降低，更新实际源码统计后重测通过。
 
+F006.4：TaskFactsProvider按每轮SQLite重建Commit/hash/允许写入/保护规则/登记Profile/近期动作和验证引用；可选增强只作不可信上下文。ContextAssembler计完整System/Schema/历史/输出预留，先裁可选，再复用原三层压缩；保留当前请求、工具配对及不可删事实，放不下明确停止。Agent复用原Loop并在预算停止时CAS记录stopped/原因，旧chat路径不变。
+
+审查修复了“只压缩请求副本会在下轮反复总结”的问题：ContextAssembly返回已压缩历史，Agent写回原消息列表；保留摘要前缀配对，重复装配无需再次请求摘要。130项事实压缩/原状态机/模型入口/滚动摘要测试通过；包含原权限精确保持、三轮压缩、相同历史不重复摘要、必需上下文过长零请求、调用配对、预算耗尽落库和取消零调用。只比较真实夹具的规模与事实是否保持，不声称真实模型修复率。
+
 ## 预先核对的接口与测试计划
 
 既有 LLM.chat 同时包含创建流重试、400 参数适配、流中断重试和模型 fallback，因此不能在它外面简单包一层次数计数。新的单次入口必须绕开这些循环，并在 finally 关闭实际 stream；旧 chat 的断流、reasoning passthrough、LiteLLM 回归保留。

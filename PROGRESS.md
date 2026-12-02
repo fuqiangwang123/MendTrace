@@ -343,3 +343,5 @@ F006.1局部测试/专门自审/安全检查已完成，准备本地Commit；完
 F006.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(budget): persist every reserved model attempt and conservative unknown usage。
 
 F006.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(model): route summaries through auditable single-attempt budget clients。
+
+F006.4局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(context): rebuild SQLite authority and preserve paired history within complete request budgets。

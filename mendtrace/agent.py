@@ -14,9 +14,13 @@ import threading
 import uuid
 
 from .context import ContextManager
+from .contextual.assembly import ContextAssembler
+from .contextual.facts import TaskFactsProvider
 from .llm import LLM
+from .models.client import BudgetedModelClient
 from .permissions import Permission
 from .prompt import PLAN_MODE_PROMPT, system_prompt
+from .runtime.budget import BudgetStop
 from .runtime.contracts import ToolErrorCode, ToolResult, ToolStatus
 from .runtime.rendering import render_tool_result
 from .runtime.validation import ArgumentsError, SchemaRegistry
@@ -71,6 +75,13 @@ class Agent:
         self.max_rounds = max_rounds
         self._system = system_prompt(self.tools)
         self.plan_mode = False  # toggled by /plan; while on, mutating tools are refused
+        self.context_assembler = None
+        self.context_additions = []
+        self.last_context_assembly = None
+        if isinstance(llm, BudgetedModelClient):
+            if (dispatcher is None or llm.manager.store is not self.task_store or llm.manager.task_id != self.task_id):
+                raise ValueError('budgeted task models require the matching controlled dispatcher')
+            self.context_assembler = ContextAssembler(TaskFactsProvider(self.task_store), llm)
 
         # wire up sub-agent capability
         for t in self.tools:
@@ -91,7 +102,13 @@ class Agent:
             rendered = self._todo.render()
             if rendered:
                 system += "\n\n# Current task list\n" + rendered
-        return [{"role": "system", "content": system}] + self.messages
+        messages = [{"role": "system", "content": system}] + self.messages
+        if self.context_assembler is not None:
+            self.last_context_assembly = self.context_assembler.build(self.task_id, messages, self.context_additions,
+                                                                      tools=self._tool_schemas())
+            self.messages[:] = self.last_context_assembly.history_messages
+            return self.last_context_assembly.messages
+        return messages
 
     def _tool_schemas(self) -> list[dict]:
         return [t.schema() for t in self.tools]
@@ -102,18 +119,24 @@ class Agent:
         if stop is not None:
             return stop
         self.messages.append({"role": "user", "content": user_input})
-        self.context.maybe_compress(self.messages, self.llm)
+        if self.context_assembler is None:
+            self.context.maybe_compress(self.messages, self.llm)
 
         for _ in range(self.max_rounds):
             stop = self._task_stop_message()
             if stop is not None:
                 return stop
-            resp = self.llm.chat(
-                messages=self._full_messages(),
-                tools=self._tool_schemas(),
-                on_token=on_token,
-                on_reasoning=on_reasoning,
-            )
+            try:
+                resp = self.llm.chat(
+                    messages=self._full_messages(),
+                    tools=self._tool_schemas(),
+                    on_token=on_token,
+                    on_reasoning=on_reasoning,
+                )
+            except BudgetStop as error:
+                if self.context_assembler is None:
+                    raise
+                return self._stop_controlled(str(error))
 
             # no tool calls -> LLM is done, return text
             if not resp.tool_calls:
@@ -168,9 +191,19 @@ class Agent:
             stop = self._task_stop_message()
             if stop is not None:
                 return stop
-            self.context.maybe_compress(self.messages, self.llm)
+            if self.context_assembler is None:
+                self.context.maybe_compress(self.messages, self.llm)
 
-        return "(reached maximum tool-call rounds)"
+        return self._stop_controlled('agent_round_limit') if self.context_assembler is not None else "(reached maximum tool-call rounds)"
+
+    def _stop_controlled(self, reason):
+        task = self.task_store.get(self.task_id)
+        cancelled = bool(task['cancel_requested'])
+        reason = 'cancellation_requested' if cancelled else reason
+        if task['state'] == 'running':
+            self.task_store.transition(self.task_id, task['row_version'], 'cancelled' if cancelled else 'stopped',
+                                       lease=self.dispatcher.context.lease, stop_reason=reason)
+        return 'Task stopped: ' + reason + '.'
 
     def _task_cancelled(self):
         return self.task_store is not None and bool(self.task_store.get(self.task_id)['cancel_requested'])

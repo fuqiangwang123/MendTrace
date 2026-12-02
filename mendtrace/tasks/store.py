@@ -62,7 +62,11 @@ class TaskStore:
             raise StateConflict('unknown task')
         return dict(row)
 
-    def transition(self, task_id, expected_version, new_state, *, lease=None):
+    def transition(self, task_id, expected_version, new_state, *, lease=None, stop_reason=None):
+        if stop_reason is not None:
+            identifier(stop_reason)
+            if new_state not in {'blocked', 'failed', 'stopped', 'cancelled'}:
+                raise StateConflict('stop reason requires a stopping state')
         with self.database.transaction() as connection:
             task = self._get(connection, task_id)
             if type(expected_version) is not int or task['row_version'] != expected_version:
@@ -78,9 +82,10 @@ class TaskStore:
                 raise StateConflict('unresolved action requires recovery inspection before further execution')
             if task['state'] in {'running', 'verifying'} or new_state == 'running':
                 self._lease(connection, task_id, lease)
-            connection.execute('UPDATE tasks SET state=?,row_version=row_version+1,updated_at=? WHERE id=? AND row_version=?',
-                               (new_state, self.clock(), task_id, expected_version))
-            self._event(connection, task_id, 'task.transitioned', {'from': task['state'], 'to': new_state, 'row_version': expected_version + 1})
+            connection.execute('UPDATE tasks SET state=?,stop_reason=?,row_version=row_version+1,updated_at=? WHERE id=? AND row_version=?',
+                               (new_state, stop_reason, self.clock(), task_id, expected_version))
+            self._event(connection, task_id, 'task.transitioned', {'from': task['state'], 'to': new_state,
+                         'row_version': expected_version + 1, 'stop_reason': stop_reason})
         return self.get(task_id)
 
     def request_cancel(self, task_id):
