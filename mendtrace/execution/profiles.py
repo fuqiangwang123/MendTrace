@@ -105,6 +105,12 @@ def bind_profile(store, task_id, profile, *, kind='execution'):
         store.events.emit(Event(task_id, 'profile.bound', {'kind': kind, 'profile_id': profile.id, 'sha256': profile.sha256}), connection=connection)
 
 
+def profile_from_dict(definition):
+    values = dict(definition)
+    values['commands'] = tuple(RegisteredCommand(**command) for command in values.get('commands', []))
+    return ExecutionProfile(**values)
+
+
 def load_execution_profiles(path, *, kind='execution'):
     """Reuse the existing two-key trusted catalog, permitting ID→definition maps."""
     if kind not in {'execution', 'verification'}:
@@ -118,9 +124,7 @@ def load_execution_profiles(path, *, kind='execution'):
         for name, definition in data[kind].items():
             if not isinstance(definition, dict) or definition.get('id') != name:
                 raise ValueError
-            values = dict(definition)
-            values['commands'] = tuple(RegisteredCommand(**command) for command in values.get('commands', []))
-            result[name] = ExecutionProfile(**values)
+            result[name] = profile_from_dict(definition)
         if not result or len(result) > 32:
             raise ValueError
         return result
