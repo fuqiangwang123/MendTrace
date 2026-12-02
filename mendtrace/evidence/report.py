@@ -138,7 +138,7 @@ class ReportBuilder:
                     digest.update(redactor.feed(final=True))
                 if digest.hexdigest() != ref.sha256:
                     raise EvidenceError('artifact requires further redaction; original withheld')
-                name = ref.id + '.bin'
+                name = hashlib.sha256(ref.id.encode('utf-8')).hexdigest() + '.bin'
                 with path.open('rb') as source:
                     copied = write_new(output / name, redacted_chunks(source, self.redactor))
                 if copied != ref.sha256:

@@ -59,6 +59,20 @@ def test_failure_report_retains_missing_and_incomplete_evidence_issues(owned_wor
     assert any(row['ref']['id'] == incomplete.id and not row['ref']['complete'] for row in result['artifacts'])
 
 
+def test_corrupt_artifact_identifier_cannot_choose_an_export_path(owned_workspace, tmp_path):
+    spec, handle, store, artifacts, builder = report_setup(owned_workspace, tmp_path)
+    ref = artifacts.capture(io.BytesIO(b'evidence'), task_id=spec.task_id)
+    malicious_id = '../../outside'
+    with store.database.transaction() as connection:
+        connection.execute('UPDATE artifacts SET id=? WHERE id=?', (malicious_id, ref.id))
+    bundle = builder.build(spec.task_id, tmp_path / 'corrupt-id', handle=handle)
+    result = json.loads(bundle.result.read_text())
+    exported = result['artifacts'][0]['exported_file']
+    assert exported == hashlib.sha256(malicious_id.encode()).hexdigest() + '.bin'
+    assert (bundle.output / exported).read_bytes() == b'evidence'
+    assert not (tmp_path / 'outside.bin').exists() and not (tmp_path.parent / 'outside.bin').exists()
+
+
 @pytest.mark.parametrize('sensitive', [False, True])
 def test_patch_export_verifies_original_hash_and_withholds_sensitive_patch(owned_workspace, tmp_path, sensitive):
     spec, handle, _, _, builder = report_setup(owned_workspace, tmp_path)

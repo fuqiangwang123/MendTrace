@@ -77,3 +77,5 @@ VS Code 断点建议：EventSink._append、TaskStore.begin_action、ArtifactStor
 sdist/wheel 构建、Twine 元数据、分发隐私排除检查通过；独立安装 wheel 后全部 60 个 Python 源文件逐字节一致，CLI/Session/资源回归 43 passed、1 skipped。默认 live 模型测试未启用，不调用付费 API；旧 HTTP 夹具 stderr 与 anyio 重写警告真实保留。
 
 专门代码与测试质量审查覆盖短事务边界、动作关联/幂等、数据库失败零执行、捕获限额/排空、原子文件/孤儿、路径与硬链接、跨块脱敏、报告未知结论、旧 CLI/Session 兼容及 Public 敏感信息边界。源码提交历史扫描未发现秘密。完整功能远端 CI 尚待核验，不提前标记 COMPLETED。
+
+最终路径审查进一步发现数据库损坏时 artifact ID 不能当输出文件名使用；改为 SHA256(ID).bin，原 ID 只作为 JSON 数据保留。新增 ../../outside 损坏 ID 负向测试，确认不会创建报告外文件。该修复单独局部验收后重新做完整回归及精确源码 CI，未把已知问题留给下游。

@@ -329,3 +329,5 @@ F005.1–.6本地提交 b21e159、55d3cd5、e22a0d7、b3bd259、47f0392、1b40e8
 首次全量994通过/1失败（源码统计文档滞后）/2跳过/1付费测试未选；更新统计后单项通过，完整第二轮进行中。构建、Twine、分发、60源码一致的独立wheel及43通过/1跳过资源回归通过。不删测试、不降低断言、不用付费模型；CI待验不标完整功能完成。
 
 F005第二轮全量实际995 passed、2 skipped、1 deselected（319.81秒）；Ruff/compileall/pip check/工程门禁/离线Demo通过，证据保存在本地verification/run-7gfv0czh。下一步正常Push develop并核验精确SHA对应CI；F006设计已保存、实现须待F005远端门禁通过。
+
+F005.6局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。fix(evidence): derive export filenames from hashes instead of artifact identifiers。
