@@ -341,3 +341,5 @@ F006.1局部测试/专门自审/安全检查已完成，准备本地Commit；完
 用户进一步授权本次连续推进F006–F012，并保留F003.6恢复收尾。软件/环境阻塞集中记录，继续不依赖阻塞项的任务；不据此跳过安全门禁或伪造完成、不安装全局软件、不操作桌面定时任务、不增加任何付费额度/API。
 
 F006.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(budget): persist every reserved model attempt and conservative unknown usage。
+
+F006.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(model): route summaries through auditable single-attempt budget clients。

@@ -46,6 +46,7 @@ class LLMResponse:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     reasoning_content: str | None = None
+    usage_known: bool = False
 
     @property
     def message(self) -> dict:
@@ -266,12 +267,15 @@ class LLM:
         tc_map: dict[int, dict] = {}  # index -> {id, name, arguments_str}
         prompt_tok = 0
         completion_tok = 0
+        usage_known = False
 
         for chunk in stream:
             # usage info comes in the final chunk; getattr-style reads stay safe
             # across OpenAI SDK objects and litellm's provider-varying shapes
             usage = getattr(chunk, "usage", None)
             if usage:
+                usage_known = all(type(getattr(usage, field, None)) is int and getattr(usage, field) >= 0
+                                  for field in ('prompt_tokens', 'completion_tokens'))
                 # some providers send usage with null fields; coerce to 0 so the
                 # running totals below don't blow up on int + None
                 prompt_tok = getattr(usage, "prompt_tokens", 0) or 0
@@ -343,6 +347,7 @@ class LLM:
             tool_calls=parsed,
             prompt_tokens=prompt_tok,
             completion_tokens=completion_tok,
+            usage_known=usage_known,
             reasoning_content=(
                 "".join(reasoning_parts) if reasoning_parts is not None else None
             ),
