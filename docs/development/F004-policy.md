@@ -80,3 +80,12 @@ F004.2策略独立测试31 passed；审批/策略组合34 passed；扩展与旧M
 扩展审查修复关闭流时对GatedStdout包装器的兼容问题，保留全部重连与迟到响应断言。补上审批过期/跨任务失效、Hook冻结提案、CRLF保持、意图提交后用户改文件不覆盖、旧yes不能覆盖Plan等负向测试。
 新增task approvals --task-id <ID> --database <控制面SQLite>查看精确请求，task approve --request-id <ID> --decision approved或denied --database <同一SQLite>只记录决定；不会自动将blocked改为running或重放动作。
 Agent在blocked/终态下不再发起模型请求；资源恢复与F007/F008真实验证仍按原依赖执行。
+
+## 集中验收（2026-12-02）
+
+scripts/verify.py --demo：952 passed、2 skipped（Windows平台）、1 deselected（付费live），265.53秒。
+Ruff/compileall/pip check/工程门禁及离线demo通过；sdist/wheel、Twine、分发隐私和独立安装wheel检查通过，54源码一致，资源测试43 passed/1 skipped。
+专门自审/测试质量检查覆盖能力、权限优先级、输入快照、执行前变化、事务/资源释放、旧接口及敏感输出。
+本次不运行付费模型或真实外部MCP；Fake stdio为真实本地子进程协议夹具。旧HTTP测试服务stderr和anyio测试重写警告保留。
+Docker引擎已连接，F007系统挂载/资源隔离与F008验证按其原任务另验，不把本功能策略测试当OS沙箱证明。
+远端CI尚待核验，功能状态不提前COMPLETED。
