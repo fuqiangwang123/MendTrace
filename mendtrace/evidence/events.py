@@ -16,6 +16,7 @@ EVENT_TYPES = frozenset({
     'profile.bound',
     'resource.planned', 'resource.created', 'resource.observed', 'execution.start_requested', 'execution.cancelled',
     'verification.profile_bound', 'verification.recorded',
+    'context.skill_loaded', 'context.assembled',
 })
 
 

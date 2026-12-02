@@ -16,6 +16,7 @@ import uuid
 from .context import ContextManager
 from .contextual.assembly import ContextAssembler
 from .contextual.facts import TaskFactsProvider
+from .evidence.events import Event
 from .llm import LLM
 from .models.client import BudgetedModelClient
 from .permissions import Permission
@@ -110,6 +111,15 @@ class Agent:
         if self.context_assembler is not None:
             self.last_context_assembly = self.context_assembler.build(self.task_id, messages, self.context_additions,
                                                                       tools=self._tool_schemas())
+            if self.context_additions:
+                dropped = self.last_context_assembly.dropped_sources
+                included = [item.source_id for item in sorted(self.context_additions, key=lambda item: item.priority, reverse=True)
+                            if item.source_id not in dropped]
+                self.task_store.events.emit(Event(self.task_id, 'context.assembled', {
+                    'injected_sources': included, 'dropped_sources': list(dropped),
+                    'estimated_tokens': self.last_context_assembly.estimated_tokens,
+                    'scope': 'prepared_request_context; not evidence of a received model response',
+                }))
             self.messages[:] = self.last_context_assembly.history_messages
             return self.last_context_assembly.messages
         return messages

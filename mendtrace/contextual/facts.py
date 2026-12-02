@@ -37,10 +37,11 @@ class TaskFactsProvider:
                  'write_protection': 'policy.paths.protected_write: tests/test*, runners, CI, test/build config',
                  'execution_profile_id': spec.execution_profile_id, 'verification_profile_id': spec.verification_profile_id,
                  'state': task['state'], 'row_version': task['row_version'], 'cancel_requested': bool(task['cancel_requested']),
+                 'skill_refs': list(spec.skill_refs),
                  'untrusted_issue_snapshot': spec.issue_snapshot, 'recent_actions': actions, 'independent_verification': verification}
         safe = self.store.events.redactor.sanitize(facts)
         for key in ('task_id', 'input_hash', 'base_commit', 'allowed_write_files', 'allowed_write_dirs', 'protected_paths',
-                    'execution_profile_id', 'verification_profile_id'):
+                    'execution_profile_id', 'verification_profile_id', 'skill_refs'):
             if safe[key] != facts[key]:
                 raise BudgetStop('mandatory_fact_redaction_conflict')
         safe['issue_redacted'] = safe['untrusted_issue_snapshot'] != facts['untrusted_issue_snapshot']

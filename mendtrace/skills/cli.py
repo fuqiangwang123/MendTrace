@@ -8,7 +8,8 @@ from .registry import SkillRegistry
 
 
 def metadata_dict(item):
-    return {key: getattr(item, key) for key in ('name', 'description', 'qualified_name', 'source', 'content_hash', 'trust_state')}
+    return {**{key: getattr(item, key) for key in ('name', 'description', 'qualified_name', 'source', 'content_hash', 'trust_state')},
+            'reference_id': item.reference_id}
 
 
 def main(argv=None):

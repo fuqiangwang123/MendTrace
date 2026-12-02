@@ -2,8 +2,8 @@
 
 Measured source counts, not quality, originality or performance claims. Recompute with `python scripts/update_code_metrics.py` after package changes.
 
-engine-1933_LoC
+engine-1943_LoC
 
-108 files; 11,938 physical lines; 10,482 net
+109 files; 12,035 physical lines; 10,570 net
 
 Engine: agent/llm/context/session and tools/*.py. Package: mendtrace/**/*.py. Net excludes blank and comment-only lines; physical includes all lines.

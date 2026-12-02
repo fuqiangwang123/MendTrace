@@ -455,3 +455,11 @@ F010.2：显式user/project登记来源发现复用原草稿为discovery模块�
 F010.3：元数据注册表复用发现结果；明确来源限定名、同源重名拒绝、跨来源同名不能静默解析，无限定名只有唯一候选才返回。关键词按精确词交集和限定名字典序稳定排序，长度/数量有界，只提示候选不自动加载正文。解析/发现/注册36项通过，继续显式加载子任务。
 
 F010.4：新增显式skills list/show公共入口、按raw hash加载正文、按资源独立hash加载可选文件；注册表委托统一loader，不重复算法。41项解析/发现/命名/加载/真实CLI进程测试通过；正文版本或资源变化拒绝，越界/.env/.git拒绝，列举不会执行旁边script.py或注入正文。CLI成功0、选择错误2，源码与接口自审后继续预算/审计集成。此次复用既有草稿实现后执行专门行为测试，未伪造本子任务先行RED。
+
+## F010.5：冻结选择、共享预算和SQLite审计
+
+来源限定名加原文件hash通过canonical JSON生成skill-<sha256>引用；skills list公开reference_id，先把所选ID写入TaskSpec.skill_refs，再创建冻结任务。task run显式传--skill user:name@hash及--skill-user-root；不可运行时补改冻结输入。未选择不加载、不注入，路径不是权限凭据。
+SkillContextProvider复用注册/加载器，对照handle.input_hash及全部skill_refs，正文与显示标签均脱敏，产生可被裁剪的user-role ContextAddition；模型仍走原Agent/BudgetedModelClient/ToolDispatcher。它不执行脚本，不扩展写入白名单或Plan权限。
+SQLite短事务复核版本后写context.skill_loaded：限定来源、相对路径、原文件/正文/脱敏正文hash、冻结输入hash；不存原始正文。loaded不等于实际注入。Agent完成共享ContextAssembler组装后写context.assembled，明确保留/丢弃来源和估算tokens；其语义仅prepared request，不冒充模型已接收。审计写入失败阻止最终请求。新事件沿用既有TEXT事件表，不改DDL或历史migration checksum。
+真实SQLite/worktree集成8项通过（26.08秒）；扩大上下文/预算故障/事件/CLI35项通过（54.46秒）。测试覆盖未选正文、预算丢弃、篡改、引用不符、DB失败0模型调用、恶意指导写保护路径被denied、正文和标签脱敏。标签合成canary先RED失败，再补标签脱敏，原失败保留。离线脚本模型不代表真实推理能力，也没有API费用。
+手动调试可在provider.__call__核验输入hash、Agent._full_messages观察dropped_sources、ToolDispatcher权限判断和EventSink事务处设置断点。面试：为什么hash引用不能赋权？hash只冻结内容和可复现选择；授权仍由冻结任务/策略/审批决定。为什么分两种审计事件？加载只说明读取，预算可能丢弃，不能将加载计为注入。

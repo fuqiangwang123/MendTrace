@@ -56,6 +56,9 @@ def main(argv=None):
     parser.add_argument('--max-candidates', type=int, default=3)
     parser.add_argument('--docker-executable')
     parser.add_argument('--docker-endpoint')
+    parser.add_argument('--skill', action='append', default=[], help='Explicit qualified-name@hash, matching frozen skill_refs')
+    parser.add_argument('--skill-user-root', type=Path)
+    parser.add_argument('--skill-project-root', type=Path)
     args = parser.parse_args(argv)
     try:
         handle = load_workspace(args.managed_root, args.task_id)
@@ -93,6 +96,13 @@ def main(argv=None):
         redactor = Redactor([config.api_key] if config else [])
         store = TaskStore(database, events=EventSink(database, redactor=redactor))
         spec = store.spec(args.task_id)
+        additions = ()
+        if args.skill:
+            from ..skills.context import SkillContextProvider
+            roots = {name: path for name, path in [('user', args.skill_user_root), ('project', args.skill_project_root)] if path is not None}
+            additions = SkillContextProvider(roots, args.skill)(store, handle)
+        elif spec.skill_refs or args.skill_user_root or args.skill_project_root:
+            raise ValueError('explicit pinned skill selection matching frozen skill_refs required')
         client = BudgetedModelClient(BudgetManager(store, args.task_id), provider, model_name,
                                       capabilities=ModelCapabilities(context_window=config.max_context_tokens if config else 128000),
                                       allow_api=args.allow_api, fallback_models=config.fallback_models if config else ())
@@ -102,7 +112,7 @@ def main(argv=None):
         approvals = tuple(tuple(ScopedWriteApproval(**item) for item in batch) for batch in plan)
         controller = TaskController(store, handle, client, execution[spec.execution_profile_id], verification,
                                     cli=DockerCLI(executable=args.docker_executable, endpoint=args.docker_endpoint),
-                                    max_candidates=args.max_candidates, approval_plan=approvals)
+                                    max_candidates=args.max_candidates, approval_plan=approvals, context_additions=additions)
         result = controller.run()
         artifacts = ArtifactStore(database, database.path.parent / 'artifacts', events=store.events, redactor=redactor)
         bundle = ReportBuilder(store, artifacts).build(args.task_id, output, handle=handle)
