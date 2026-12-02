@@ -293,3 +293,5 @@ F004.1实际实现提交：fe48a56924789e5a93798f58181816f7fd7e4064；先前路�
 业务WIP的11份文件SHA256、全部任务字段/依赖/完成证据/功能门禁均与修改前一致；队列只更新已有Docker环境说明和正文，不改任务状态。未跑业务全量回归或容器验收，未Push；本次仅独立本地文档Commit。
 
 F004.2局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(policy): enforce task and Plan priority over approvals。
+
+F004.3局部测试/专门自审/安全检查已完成，准备本地Commit；完整功能远端门禁尚待验收。feat(policy): persist scoped expiring operation approvals。
