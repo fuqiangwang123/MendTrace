@@ -76,6 +76,7 @@ class RepoMapEvaluationProvider:
     """Frozen evaluation configuration, using the live controller request path."""
 
     token_budget: int = 512
+    kind = 'repomap'
 
     def __post_init__(self):
         if type(self.token_budget) is not int or not 1 <= self.token_budget <= 8192:

@@ -1,6 +1,6 @@
 # F011 Python AST、符号检索与RepoMap
 
-状态：阶段七已确认设计，未实现。优先级：P1。旧编号：F11。前置依赖：F002、F004、F005、F006。
+状态：六个子任务已本地实现并提交，完整功能验收中；真实验收与远端CI状态以唯一任务队列为准。优先级：P1。旧编号：F11。前置依赖：F002、F004、F005、F006。
 
 ## 1. 功能编号及名称
 
@@ -99,7 +99,7 @@ F011.1解析夹具；.2定义/import模型；.3hash缓存和删除；.4符号查
 
 ## 23. 手动体验
 
-实现后 `mendtrace index build <task-id>`、`mendtrace index symbols <task-id> --query <符号>`、`mendtrace index map <task-id> --query <问题>`；改夹具再构建核对行号。当前未实现。
+实现后 `mendtrace index build <task-id>`、`mendtrace index symbols <task-id> --query <符号>`、`mendtrace index map <task-id> --query <问题>`；改夹具再构建核对行号。当前已实现，命令需提供已有task-id、--database和--managed-root，验收状态见唯一队列。
 
 ## 24. 可执行验收标准
 

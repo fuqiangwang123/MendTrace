@@ -5,6 +5,8 @@ This compares location evidence, not model reasoning or autonomous repair qualit
 import json
 import re
 
+import pytest
+
 from mendtrace.context import estimate_tokens
 from mendtrace.indexing.tools import IndexSymbolsTool
 from mendtrace.llm import ToolCall
@@ -32,6 +34,21 @@ CASES = (
     ('decorated_definition', 'decorated', 'src/app.py', 7),
     ('no_match', 'nonexistent_unique_symbol', None, None),
 )
+
+
+@pytest.mark.parametrize('budget', [True, 0, -1, 8193])
+def test_evaluation_provider_rejects_disabled_or_invalid_budget(budget):
+    from mendtrace.indexing.repomap import RepoMapEvaluationProvider
+
+    with pytest.raises(ValueError):
+        RepoMapEvaluationProvider(budget)
+
+
+def test_evaluation_provider_hash_freezes_map_allocation():
+    from mendtrace.indexing.repomap import RepoMapEvaluationProvider
+
+    assert RepoMapEvaluationProvider(512).sha256 == RepoMapEvaluationProvider(512).sha256
+    assert RepoMapEvaluationProvider(256).sha256 != RepoMapEvaluationProvider(512).sha256
 
 
 def test_fixed_eight_queries_compare_actual_grep_and_index_without_effect_claims(query_input, tmp_path):

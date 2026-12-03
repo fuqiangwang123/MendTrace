@@ -1801,12 +1801,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "IN_PROGRESS",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
-      "evidence": [],
+      "evidence": [
+        "docs/development/F011-indexing.md",
+        ".local/development/interactive-20261203-resume/F011.6-candidate.xml",
+        "33 passed65.03s; engineering/Ruff/Gitleaks passed"
+      ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json",
-      "commit_sha": null,
+      "commit_sha": "f900ec59b6e1f77ba10608bf2b95dfe3325a76e8",
       "backup_status": "NOT_COMMITTED",
       "ci_status": "NOT_RUN"
     },
@@ -2108,11 +2112,19 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json"
     },
     "F011": {
-      "status": "IN_PROGRESS",
-      "evidence": [],
+      "status": "REVIEW_REQUIRED",
+      "evidence": [
+        "docs/development/F011-indexing.md",
+        "Final source scripts/verify.py --short-temp --demo:1422 passed66 skipped1 deselected837.34s; engineering/Ruff/compile/dependency/demo all0",
+        "Final source Docker:8 new admissions;8/8 baseline and8/8 live RepoMap;16 reports revalidated; no real-model effect measured",
+        "Final immutable-image controlled CLI3 passed; deep candidate smoke blocked on src.app import, same-source/same-assertion short-root retry1 passed58.54s; failure preserved",
+        "Build/Twine/distribution passed; installed wheel118 source files match; resources43 passed1 skipped14.96s",
+        "Dedicated code/test/security review and fixed8 native grep/index comparison; source push/exact CI pending"
+      ],
       "commit_sha": null,
       "backup_status": "NOT_PUSHED",
-      "ci_status": "NOT_RUN"
+      "ci_status": "NOT_RUN",
+      "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json"
     },
     "F012": {
       "status": "PENDING",
@@ -2124,9 +2136,9 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
   },
   "acceptance_policy_version": 2,
   "environment_constraints": {
-    "docker": "PENDING_DOCKER_VERIFICATION",
-    "reason": "Docker Desktop installed; docker version connected to desktop-linux Linux engine on 2026-12-02; business Docker acceptance not run",
-    "resume_when": "Verify engine at runtime, then resume dependency-ready Docker acceptance; preserve pending status until actual tests pass",
+    "docker": "AVAILABLE_VERIFIED",
+    "reason": "2026-12-03 actual desktop-linux engine verified; final F011 image built,8 frozen cases admitted and both8-case Docker/independent-Verifier runs passed. Per-feature full acceptance/CI remains authoritative.",
+    "resume_when": "Verify engine on each real run; missing/failing feature-specific Docker evidence stays pending until actual tests pass; never install Docker/WSL automatically.",
     "automatic_install": false
   }
 }

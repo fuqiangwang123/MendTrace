@@ -98,6 +98,8 @@ class EvaluationRunner:
             raise ValueError('select cases from the already frozen eligible denominator')
         if enhancement != 'none' and context_factory is None or enhancement == 'none' and context_factory is not None:
             raise ValueError('explicit implemented enhancement provider and provenance required')
+        if context_factory is not None and getattr(context_factory, 'kind', enhancement) != enhancement:
+            raise ValueError('enhancement label must match the actual provider kind')
         cases = {case.id: case for case in self.dataset.cases}
         sources = {row['case_id']: row for row in self.admission['cases'] if row['admitted']}
         root = checked_path(Path(output).absolute())

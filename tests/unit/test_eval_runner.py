@@ -25,6 +25,16 @@ def failed_trial(case, admission, output, cli, **kwargs):
             'report': str(output / 'report')}
 
 
+def test_mislabeled_enhancement_is_rejected_before_creating_output(evaluation, tmp_path):
+    from mendtrace.indexing.repomap import RepoMapEvaluationProvider
+
+    engine, _ = evaluation
+    output = tmp_path / 'mislabeled'
+    with pytest.raises(ValueError, match='provider kind'):
+        engine.run(output, enhancement='skills', context_factory=RepoMapEvaluationProvider())
+    assert not output.exists()
+
+
 def test_all_rows_exist_before_first_trial_and_failures_do_not_shrink_denominator(evaluation, tmp_path, monkeypatch):
     engine, ids = evaluation
     output = tmp_path / 'run'

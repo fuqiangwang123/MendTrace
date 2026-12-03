@@ -1,7 +1,9 @@
 """Managed worktree indexing reads only current, registered, policy-filtered bytes."""
 import os
+import stat
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -76,6 +78,23 @@ def test_descriptor_replacement_does_not_read_foreign_fixture(reader,tmp_path,mo
     monkeypatch.setattr(Path,'open',swapped)
     with pytest.raises(ValueError):
         source.collect()
+
+
+def test_link_replacement_after_mapper_check_is_rejected_before_open(reader, monkeypatch):
+    source, handle, _ = reader
+    path = handle.checkout / 'src/app.py'
+    mapper = SimpleNamespace(resolve=lambda name: path)
+    original = Path.lstat
+
+    def link_after_resolution(self):
+        if self == path:
+            return SimpleNamespace(st_mode=stat.S_IFLNK, st_nlink=1, st_size=20)
+        return original(self)
+
+    monkeypatch.setattr(Path, 'lstat', link_after_resolution)
+    monkeypatch.setattr(Path, 'open', lambda *a, **k: pytest.fail('link must be refused before opening any source'))
+    with pytest.raises(ValueError, match='bounds_or_link'):
+        source._read('src/app.py', mapper)
 
 
 def test_persistent_cancel_and_unbound_handle_never_read_source(reader,monkeypatch):

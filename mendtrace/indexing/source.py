@@ -44,7 +44,7 @@ class IndexSource:
 
     def _read(self, name, mapper):
         path = mapper.resolve(name)
-        before = path.stat()
+        before = path.lstat()
         if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > MAX_SOURCE_BYTES:
             raise PolicyDenied('index_source_bounds_or_link')
         with path.open('rb') as stream:
@@ -54,7 +54,7 @@ class IndexSource:
                 raise PolicyDenied('index_descriptor_changed')
             raw = stream.read(MAX_SOURCE_BYTES+1)
         mapper.resolve(name)
-        after = path.stat()
+        after = path.lstat()
         if ((after.st_dev,after.st_ino) != (opened.st_dev,opened.st_ino)
                 or after.st_mtime_ns != opened.st_mtime_ns or after.st_size != len(raw) or len(raw) > MAX_SOURCE_BYTES):
             raise PolicyDenied('index_source_changed_during_read')

@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
-更新：2026-12-02（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F003基础、F004/F005/F006完整门禁已通过；F007只读doctor局部测试通过，继续F007–F012及F003恢复联调。用户已授权连续推进，环境阻塞集中记录后继续无依赖项。定时任务未操作。权威状态见
+更新：2026-12-03（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
+当前阶段：F001—F010已完成远端验收；F011六个子任务已本地提交，完整功能集中验收中。用户本轮明确要求完成F011后停止，F012保持待开发；定时任务未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -500,3 +500,8 @@ F011.4接续验收：保留原运行全部实现与未提交成果，原先202�
 F011.5实现预算内RepoMap：每行保留真实路径/行号/源码hash及命中依据，标准估算器在完整JSON行边界裁剪；地图是派生定位提示，不是调用图或权限。显式index map命令及task run --repo-map-tokens（默认0不扫描）。Agent每次受控请求重新读取Map，复用ContextAssembler可丢弃的低优先级ContextAddition，不挤占任务事实、当前请求或输出预留。原有31项地图/预算/Skills测试通过77.89秒；新增自然语言匹配、完整候选与真实Docker另验。原有未提交model_factory.py保持排除。F011整体尚未远端验收。
 
 F011.6固定检索对照：4份原始字节夹具、8个查询、16次真实受控分发（原grep与index_symbols各8）。覆盖顶层/限定方法/嵌套/async/import别名/语法错回退/装饰器/空结果；实际命中索引8/8、字面grep6/8（两项限定名与源码文本语义不同），索引JSON更大，不声称普遍召回、Token节约或真实模型修复提升。夹具SHA256=519a35e4e37201c39565aabbeb1ca31f08f8a5b2f598bf54337bc158c3ed494e；初次用Windows write_text导致预期LF hash与实际CRLF不同，保留失败并改用固定原字节，不改产品hash校验或断言。复用F009 EvaluationRunner与单变量repomap契约，通过冻结RepoMapEvaluationProvider参数走TaskController每请求刷新路径，避免评测复用编辑前旧地图；真实Docker及完整功能集中验收随后执行。
+
+完整代码审查的链接替换加固：IndexSource._read的读取前后检查改用lstat，不跟随在授权解析后出现的叶节点链接；fstat身份/大小检查与发布前PathMapper复核继续保留。新增确定性链接替换测试要求open调用0次，原读取/变化/ignore/取消/描述符检查7 passed15.34秒。不是操作系统沙箱，协作RLock不能阻止不遵守协议的外部进程；仍保留Docker执行隔离，不能夸大绝对并发安全。前一候选验证与评测保留原源码指纹，最终验证改用包含加固的独立候选。
+
+
+F011最终本地集中验收：最终加固候选全量1422 passed66 skipped1 deselected/837.34秒，六项官方verify门禁全部0；最终镜像同源8题无/有RepoMap各8/8，16报告复核，差值0，脚本协议不代表真实模型效果；安装wheel118源文件一致、资源43 passed1 skipped，构建/Twine/分发排除通过。原有未归属model_factory.py保留本地并排除候选。一个深路径单例Docker准入阻塞保留失败，短路径同代码复验1 passed58.54秒，原失败保留；尚未Push/远端CI，F011仍REVIEW_REQUIRED，不启动F012。

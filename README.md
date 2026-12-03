@@ -2,7 +2,7 @@
 
 A coding agent harness for controlled repository repair with independent verification and traceable evidence.
 
-MendTrace 仓库修复助手面向固定版本 Python 仓库的诊断、补丁生成与独立验证。当前 0.1.0 持续开发版本已验收任务契约、结构化结果、SQLite 基础状态、权限、工件、上下文预算和 Docker 后端；受控修复与独立验证已完成验收；真实容器有限恢复也已完成验收，评测/Skills/RepoMap/Memory继续按队列推进。实时状态与证据以[唯一任务队列](docs/development/task_index.md)和[进度](PROGRESS.md)为准。
+MendTrace 仓库修复助手面向固定版本 Python 仓库的诊断、补丁生成与独立验证。当前 0.1.0 持续开发版本已验收任务契约、结构化结果、SQLite 基础状态、权限、工件、上下文预算和 Docker 后端；受控修复与独立验证已完成验收；真实容器有限恢复也已完成验收，冻结合成评测与显式Skills已完成验收；Python索引/RepoMap正在集中验收，Memory待开发。实时状态与证据以[唯一任务队列](docs/development/task_index.md)和[进度](PROGRESS.md)为准。
 
 ## 当前能力
 
@@ -86,7 +86,7 @@ mendtrace demo repair --case SYN-D01 --scripted --image-id sha256:<实际镜像I
 ## 计划中的能力
 
 F001—F009：结构化工具结果、Git 任务基线、SQLite 状态恢复、统一策略审批、证据报告、预算、Docker 执行、受控修复与独立验证、冻结评测。
-F010—F012：精简 Skills Runtime、Python RepoMap、确认式 Memory。上述功能均未实现，项目开发 Skills 不等于产品 Skills Runtime。
+F010：显式、hash绑定的产品Skills Runtime已验收。F011：Python AST、SQLite派生缓存、当前源码符号查询与预算内RepoMap已实现，完整验收状态见唯一队列。F012确认式Memory待开发。项目开发Skills与产品Skills Runtime分别管理。
 
 范围、依赖与验收见 [PLANS](PLANS.md)、[规格索引](docs/development/task_index.md)、[贡献约定](CONTRIBUTING.md)。
 
