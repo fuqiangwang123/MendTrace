@@ -47,3 +47,39 @@ def test_missing_verified_evidence_cannot_be_proposed(owned_workspace,tmp_path):
     store.create(spec)
     with pytest.raises(MemoryError):
         MemoryStore(store.database).propose(spec.repository_id,spec.base_commit,'claim',source_task=spec.task_id,verification_id='missing')
+
+
+def test_existing_database_upgrades_without_changing_task(owned_workspace,tmp_path,monkeypatch):
+    from mendtrace.storage import database as database_module
+    _,spec,_ = owned_workspace
+    with monkeypatch.context() as old:
+        old.setattr(database_module,'MIGRATIONS',database_module.MIGRATIONS[:7])
+        store = TaskStore(Database(tmp_path/'old.sqlite'))
+        store.create(spec)
+        before = store.get(spec.task_id)
+    upgraded = Database(tmp_path/'old.sqlite')
+    assert TaskStore(upgraded).get(spec.task_id) == before
+    assert MemoryStore(upgraded).propose(spec.repository_id,spec.base_commit,'new memory')['status'] == 'proposed'
+
+
+def test_cli_confirmation_and_recall(owned_workspace,tmp_path,capsys):
+    import json
+
+    from mendtrace.memory.cli import main
+    _,spec,_ = owned_workspace
+    database = tmp_path/'cli.sqlite'
+    store = TaskStore(Database(database))
+    store.create(spec)
+    body = tmp_path/'body.txt'
+    body.write_text('Use pytest for tests',encoding='utf-8')
+    common = ['--database',str(database)]
+    assert main(common+['propose','--repository-id',spec.repository_id,'--commit',spec.base_commit,'--content-file',str(body)]) == 0
+    entry = json.loads(capsys.readouterr().out)
+    query = common+['search','--repository-id',spec.repository_id,'--commit',spec.base_commit,'--query','pytest']
+    assert main(query) == 0 and json.loads(capsys.readouterr().out) == []
+    assert main(common+['confirm',entry['id'],'--revision','1','--content-hash',entry['content_hash'],'--human-confirmed']) == 0
+    assert json.loads(capsys.readouterr().out)['reference_id'] == entry['reference_id']
+    assert main(query) == 0 and len(json.loads(capsys.readouterr().out)) == 1
+    assert main(common+['delete',entry['id'],'--revision','1']) == 0
+    assert json.loads(capsys.readouterr().out)['content'] is None
+    assert main(query) == 0 and json.loads(capsys.readouterr().out) == []
