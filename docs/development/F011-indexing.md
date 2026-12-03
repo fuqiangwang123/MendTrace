@@ -80,3 +80,10 @@ Python知识：冻结dataclass表达结果记录，MappingProxyType避免意外�
 最终镜像CLI三种显式模式的3项容器检查通过；较深候选目录中的单例评测准入发生ModuleNotFoundError: src.app，基线如实blocked，未缩减分母或伪造成功。保留失败记录，已以完全相同的候选运行源码和断言、短夹具位置复验：1 passed、1 warning（58.54秒），断言未改。Windows路径深度仍需按实际工件布局验证，不修改系统长路径设置。
 
 完整代码/测试质量/安全审查已记录，敏感信息初筛覆盖6条未推送提交及干净公开快照、无命中；最终文档与Git差异仍须提交前复核。当前仅本地完整功能验收收尾，正常Push develop及对应SHA远端CI通过后才可标记F011 COMPLETED；不自动合并main。
+
+
+## 正式验收与停止点
+
+2026-12-03，最终源提交`aa300dbeb1d454099faa783d3d5b04c34d829580`已普通Push至用户确认的Public origin/develop，远端SHA真实一致。[完整CI](https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518)已completed/success，16/16全部成功：Linux/macOS/Windows与Python3.10—3.13、真实Linux Docker、打包安装、质量和工程检查。此前等待CI的阶段记录按原始事实保留，本回执确认F011-A1真实位置与hash、A2缓存/失效、A3授权与预算、A4保留grep/固定对照全部完成验收。
+
+本轮按用户要求到F011结束，F012保持待开发。未操作桌面定时任务，未改main、远端历史或可见性；未购买额度、调用额外付费模型或修改系统设置。原有未跟踪工厂草稿仍本地保留，不把未知修改混入Public提交。后续只读查看和学习本文不会重新触发F001开发。最终回执提交SHA在真实提交后写入本地checkpoint，不造自引用。

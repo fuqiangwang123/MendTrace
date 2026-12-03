@@ -1669,17 +1669,18 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F011-indexing.md",
-        "tests/unit/test_python_syntax.py"
+        "tests/unit/test_python_syntax.py",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518"
       ],
       "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json",
       "commit_sha": "832f46754727296cf61779cf78f18316bd83c85d",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F011.2",
@@ -1695,17 +1696,18 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F011-indexing.md",
-        "tests/unit/test_python_symbols.py"
+        "tests/unit/test_python_symbols.py",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518"
       ],
       "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json",
       "commit_sha": "8cac5faa858d328d46997edf7d0dddd2d9664e18",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F011.3",
@@ -1721,17 +1723,18 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F011-indexing.md",
-        "tests/integration/test_index_invalidation.py"
+        "tests/integration/test_index_invalidation.py",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518"
       ],
       "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json",
       "commit_sha": "e7c7c63e027422be1cb70849f3d0d1c7b9256ea6",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F011.4",
@@ -1747,18 +1750,19 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F011-indexing.md",
         ".local/development/interactive-20261203-resume/F011.4-candidate.xml",
-        "42 passed101.24s; candidate engineering/Ruff/Gitleaks passed; inherited actual Docker2 passed58.57s"
+        "42 passed101.24s; candidate engineering/Ruff/Gitleaks passed; inherited actual Docker2 passed58.57s",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json",
       "commit_sha": "17600a0473ba58cca8c8ce0eb344de460c933b0b",
-      "backup_status": "NOT_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F011.5",
@@ -1774,18 +1778,19 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F011-indexing.md",
         ".local/development/interactive-20261203-resume/F011.5-candidate.xml",
-        "44 passed109.49s; engineering/Ruff/Gitleaks passed"
+        "44 passed109.49s; engineering/Ruff/Gitleaks passed",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json",
       "commit_sha": "fcc7aeebe4c6131914b734b3e85a22274f496515",
-      "backup_status": "NOT_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F011.6",
@@ -1801,18 +1806,19 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
         "docs/development/F011-indexing.md",
         ".local/development/interactive-20261203-resume/F011.6-candidate.xml",
-        "33 passed65.03s; engineering/Ruff/Gitleaks passed"
+        "33 passed65.03s; engineering/Ruff/Gitleaks passed",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json",
       "commit_sha": "f900ec59b6e1f77ba10608bf2b95dfe3325a76e8",
-      "backup_status": "NOT_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F012.1",
@@ -2112,18 +2118,19 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json"
     },
     "F011": {
-      "status": "REVIEW_REQUIRED",
+      "status": "COMPLETED",
       "evidence": [
         "docs/development/F011-indexing.md",
         "Final source scripts/verify.py --short-temp --demo:1422 passed66 skipped1 deselected837.34s; engineering/Ruff/compile/dependency/demo all0",
         "Final source Docker:8 new admissions;8/8 baseline and8/8 live RepoMap;16 reports revalidated; no real-model effect measured",
         "Final immutable-image controlled CLI3 passed; deep candidate smoke blocked on src.app import, same-source/same-assertion short-root retry1 passed58.54s; failure preserved",
         "Build/Twine/distribution passed; installed wheel118 source files match; resources43 passed1 skipped14.96s",
-        "Dedicated code/test/security review and fixed8 native grep/index comparison; source push/exact CI pending"
+        "Dedicated code/test/security review and fixed8 native grep/index comparison; source pushed; exact CI success16/16",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518 completed/success16/16; exact source and develop backup verified"
       ],
-      "commit_sha": null,
-      "backup_status": "NOT_PUSHED",
-      "ci_status": "NOT_RUN",
+      "commit_sha": "aa300dbeb1d454099faa783d3d5b04c34d829580",
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS",
       "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json"
     },
     "F012": {

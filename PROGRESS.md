@@ -1,7 +1,7 @@
 # MendTrace 工程进度
 
 更新：2026-12-03（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F001—F010已完成远端验收；F011六个子任务已本地提交，完整功能集中验收中。用户本轮明确要求完成F011后停止，F012保持待开发；定时任务未操作。权威状态见
+当前阶段：F001—F011已完成远端验收；F011源码aa300db对应CI全部16项成功。用户本轮要求已满足并停止，F012保持待开发；定时任务未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
 ## 已核验基线与授权
@@ -505,3 +505,6 @@ F011.6固定检索对照：4份原始字节夹具、8个查询、16次真实受�
 
 
 F011最终本地集中验收：最终加固候选全量1422 passed66 skipped1 deselected/837.34秒，六项官方verify门禁全部0；最终镜像同源8题无/有RepoMap各8/8，16报告复核，差值0，脚本协议不代表真实模型效果；安装wheel118源文件一致、资源43 passed1 skipped，构建/Twine/分发排除通过。原有未归属model_factory.py保留本地并排除候选。一个深路径单例Docker准入阻塞保留失败，短路径同代码复验1 passed58.54秒，原失败保留；尚未Push/远端CI，F011仍REVIEW_REQUIRED，不启动F012。
+
+
+F011正式验收回执（2026-12-03）：源提交aa300dbeb1d454099faa783d3d5b04c34d829580已普通Push并核验origin/develop一致；[对应完整CI](https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518) completed/success16/16，涵盖三平台×Python3.10—3.13、Docker、打包、代码质量和工程门禁。唯一队列的6个F011子任务及功能门禁现为COMPLETED，保留真实子任务SHA与验证证据。F012七个子任务仍PENDING，本轮不启动，未改定时任务、不合并main。原有未跟踪mendtrace/evaluation/model_factory.py保留本地并排除所有提交/安装包。当前回执仅同步已验证状态，CI源码以aa300db为准，不创建重复任务或重跑功能开发；锁在本轮收尾时释放，实际关闭证据保存在本地运行记录。
