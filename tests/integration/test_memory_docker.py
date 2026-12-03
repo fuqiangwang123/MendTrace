@@ -55,6 +55,17 @@ def test_fixed_repair_memory_comparison(repair_input,tmp_path,docker_cli,docker_
     confirmed = memory.confirm(proposal['id'],1,proposal['content_hash'],human_confirmed=True)
     from mendtrace.memory.retrieval import search
     assert any(item['id'] == confirmed['id'] for item in search(memory,spec.repository_id,spec.base_commit,'Verified'))
+    from mendtrace.memory.context import MemoryContextProvider
+    from mendtrace.storage.database import Database
+    from mendtrace.tasks.store import TaskStore
+    restarted = TaskStore(Database(store.database.path))
+    recall_spec = replace(original_spec,task_id='recall-after-restart',memory_refs=(reference(confirmed),))
+    recall_handle = prepare_workspace(inspect_repository(source,spec.base_commit),recall_spec,tmp_path/'recall-managed',
+                                      profiles=ProfileCatalog(['exec'],['verify']))
+    restarted.create(recall_spec)
+    assert recall_handle.checkout != handle.checkout and recall_spec.repository_id == spec.repository_id
+    recalled = MemoryContextProvider(restarted,recall_spec,recall_spec.memory_refs)()
+    assert len(recalled) == 1 and 'Verified task' in recalled[0].content
     with store.database.transaction() as connection:
         result = json.loads(connection.execute('SELECT result_json FROM verifications WHERE id=?',(verification_id,)).fetchone()[0])
     (controller.verifier.artifacts.root/result['artifact_refs'][0]['relative_path']).write_bytes(b'corrupted')

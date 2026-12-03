@@ -67,6 +67,16 @@ VS Code断点建议依次放在MemoryStore.confirm、retrieval.eligible、Memory
 首次确认测试Ruff不通过，已修复并复验。首次Docker使用旧镜像invalid_runner_frame，两项失败证据保留；
 改用当前源码重新构建的镜像重验。全量、Docker和远端CI最终结果另补，不将脚本模型视为真实模型效果。
 
+集中验收补记：首轮全量1432 passed/68 skipped/1 deselected，3 failed均为旧测试对schema v7的固定预期；
+更新为v8并增加24表断言，完整保留旧迁移checksum/任务/事件数据保留断言，60项针对性复验通过。
+公开源码核心工程59项通过；公开wheel124个Python文件逐字节匹配，排除无关未跟踪文件；
+安装wheel后Memory与资源57项通过（1条pytest插件重写warning），Build/Twine通过。
+同一commit/测试/预算的无Memory及有Memory各verified，均2次脚本模型调用，验证来源工件损坏后停止召回。
+公开源码深层路径评测3项失败保留；同源码/同断言的短根目录重试3项通过138.65秒。
+最终公开源码全量回归、重启跨Worktree链路和远端CI仍以真实收尾补记为准。
+重启跨Worktree链路已通过：公开源码镜像Docker最终测试1 passed48.03秒；
+同时覆盖无/有Memory两次独立verified、确认来源知识、重启、另一Worktree召回及工件损坏后的过滤。
+
 ## 面试问答与独立练习
 
 1. 为什么会话摘要不是长期知识？摘要不具备独立确认、适用版本和删除生命周期。

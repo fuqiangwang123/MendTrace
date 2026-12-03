@@ -152,7 +152,7 @@ def test_v6_upgrade_preserves_all_old_checksums_and_task_event_rows(owned_worksp
             old_versions = [tuple(row) for row in connection.execute('SELECT * FROM task_versions')]
     upgraded = Database(path)
     with upgraded.transaction() as connection:
-        assert connection.execute('PRAGMA user_version').fetchone()[0] == 7
+        assert connection.execute('PRAGMA user_version').fetchone()[0] == 8
         assert [tuple(row) for row in connection.execute('SELECT * FROM schema_migrations WHERE version<=6 ORDER BY version')] == old_ledger
         assert [tuple(row) for row in connection.execute('SELECT * FROM tasks')] == old_tasks
         assert [tuple(row) for row in connection.execute('SELECT * FROM events')] == old_events

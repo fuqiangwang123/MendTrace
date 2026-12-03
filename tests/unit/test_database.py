@@ -8,6 +8,7 @@ from mendtrace.storage.migrations import (
     BASE_SCHEMA,
     EVIDENCE_SCHEMA,
     INDEX_SCHEMA,
+    MEMORY_SCHEMA,
     MODEL_SCHEMA,
     PROFILE_SCHEMA,
     RESOURCE_SCHEMA,
@@ -16,7 +17,7 @@ from mendtrace.storage.migrations import (
 )
 
 
-@pytest.mark.parametrize('version,tables', [(1, 9), (2, 12), (3, 14), (4, 15), (5, 16), (6, 18), (7, 22)])
+@pytest.mark.parametrize('version,tables', [(1, 9), (2, 12), (3, 14), (4, 15), (5, 16), (6, 18), (7, 22), (8, 24)])
 def test_real_file_reopens_with_foreign_keys_and_version(tmp_path, monkeypatch, version, tables):
     from mendtrace.storage import database
     from mendtrace.storage.migrations import MIGRATIONS
@@ -110,4 +111,4 @@ def test_independent_processes_initialize_one_consistent_schema(tmp_path):
     with Database(path).transaction() as connection:
         assert [tuple(row) for row in connection.execute('SELECT version,checksum FROM schema_migrations ORDER BY version')] == [
             (1, checksum(BASE_SCHEMA)), (2, checksum(EVIDENCE_SCHEMA)), (3, checksum(MODEL_SCHEMA)), (4, checksum(PROFILE_SCHEMA)),
-            (5, checksum(RESOURCE_SCHEMA)), (6, checksum(VERIFICATION_SCHEMA)), (7, checksum(INDEX_SCHEMA))]
+            (5, checksum(RESOURCE_SCHEMA)), (6, checksum(VERIFICATION_SCHEMA)), (7, checksum(INDEX_SCHEMA)), (8, checksum(MEMORY_SCHEMA))]
