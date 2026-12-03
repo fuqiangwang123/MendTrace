@@ -46,7 +46,7 @@ class ScopedWriteApproval:
 
 class TaskController:
     def __init__(self, store, handle, model, execution_profile, verification_profile, *, cli=None, lease=None,
-                 max_candidates=3, approval_plan=(), context_additions=()):
+                 max_candidates=3, approval_plan=(), context_additions=(), index_tools=False):
         spec, _ = verify_handle(handle)
         if (not isinstance(model, BudgetedModelClient) or model.manager.store is not store or model.manager.task_id != spec.task_id
                 or store.spec(spec.task_id).input_hash != spec.input_hash or execution_profile.id != spec.execution_profile_id
@@ -59,6 +59,9 @@ class TaskController:
                 or any(not isinstance(batch, (tuple, list)) or len(batch) > 32
                        or any(not isinstance(intent, ScopedWriteApproval) for intent in batch) for batch in approval_plan)):
             raise ValueError('explicit bounded scoped approval plan required')
+        if type(index_tools) is not bool:
+            raise ValueError('explicit index tool enablement required')
+        self.index_tools = index_tools
         self.store, self.handle, self.model, self.spec = store, handle, model, spec
         self.execution_profile, self.verification_profile, self.cli = execution_profile, verification_profile, cli
         self.lease, self.max_candidates, self.approval_plan = lease, max_candidates, tuple(tuple(batch) for batch in approval_plan)
@@ -134,6 +137,14 @@ class TaskController:
             self.store.transition(self.spec.task_id, task['row_version'], 'cancelled' if task['cancel_requested'] else state,
                                   lease=self.lease, stop_reason='cancellation_requested' if task['cancel_requested'] else reason)
 
+    def _tools(self):
+        tools = [ReadFileTool(), WriteFileTool(), EditFileTool(), GlobTool(), GrepTool()]
+        if self.index_tools:
+            from ..indexing.query import IndexService
+            from ..indexing.tools import IndexSymbolsTool
+            tools.append(IndexSymbolsTool(IndexService(self.store, self.handle)))
+        return tools
+
     def run(self):
         task = self.store.get(self.spec.task_id)
         if task['state'] in TERMINAL:
@@ -146,7 +157,7 @@ class TaskController:
             self.model.manager.remaining_time()
             self.backend.start()
             dispatcher = ToolDispatcher(DispatchContext(self.store, self.handle, self.lease),
-                                         native_bindings([ReadFileTool(), WriteFileTool(), EditFileTool(), GlobTool(), GrepTool()]), backend=self.backend)
+                                         native_bindings(self._tools()), backend=self.backend)
             self.agent = Agent(self.model, dispatcher=dispatcher, max_rounds=self.model.manager.limits.max_rounds,
                                max_context_tokens=self.model.capabilities.context_window, on_checkpoint=self._checkpoint)
             self.agent.context_additions = list(self.additions)

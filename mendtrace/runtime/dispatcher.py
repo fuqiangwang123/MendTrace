@@ -18,7 +18,7 @@ from ..tools.base import FILE_MUTATION_LOCK
 from .contracts import ToolErrorCode, ToolResult, ToolStatus
 from .validation import ArgumentsError, SchemaRegistry
 
-NATIVE = {'read_file', 'write_file', 'edit_file', 'glob', 'grep', 'todo_write', 'run_command'}
+NATIVE = {'read_file', 'write_file', 'edit_file', 'glob', 'grep', 'todo_write', 'run_command', 'index_symbols'}
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,12 @@ def native_bindings(tools):
         name = tool.name
         if name not in NATIVE:
             raise PolicyDenied('unregistered_native_capability')
-        if name in {'read_file', 'write_file', 'edit_file'}:
+        if name == 'index_symbols':
+            from ..indexing.tools import IndexSymbolsTool
+            if type(tool) is not IndexSymbolsTool:
+                raise PolicyDenied('untrusted_index_implementation')
+            bindings.append(ToolBinding(tool))
+        elif name in {'read_file', 'write_file', 'edit_file'}:
             bindings.append(ToolBinding(tool, write=name != 'read_file', path_parameter='file_path'))
         elif name in {'glob', 'grep'}:
             bindings.append(ToolBinding(tool, path_parameter='path', directory=True, allow_file=name == 'grep'))
@@ -74,6 +79,8 @@ class ToolDispatcher:
                 if (binding.write, binding.path_parameter, binding.directory, binding.allow_file, binding.external) != (
                         expected.write, expected.path_parameter, expected.directory, expected.allow_file, expected.external):
                     raise PolicyDenied('native_capability_metadata_mismatch')
+            if name == 'index_symbols' and (binding.tool.service.store is not context.store or binding.tool.service.handle != context.handle):
+                raise PolicyDenied('index_service_context_mismatch')
             if name == 'run_command' and backend is None:
                 raise PolicyDenied('registered_command_backend_required')
             if backend is not None and name in {'read_file', 'write_file', 'edit_file', 'glob', 'grep', 'run_command'}:

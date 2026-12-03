@@ -172,3 +172,21 @@ def test_explicit_rebuild_matches_cold_results_and_preserves_other_candidate(ind
     assert rebuilt.files == cold.files and rebuilt.manifest_hash == cold.manifest_hash
     assert rebuilt.cache_hits == 0 and rebuilt.parsed_files == 1
     assert cache.refresh(other,{'src/a.py': b'def other(): pass\n'}).cache_hits == 1
+
+
+def test_metadata_total_overflow_never_publishes_a_partial_manifest(index_input,monkeypatch):
+    from dataclasses import asdict
+
+    from mendtrace.tasks.spec import canonical_json
+
+    store,spec=index_input
+    raw=b'def bounded(): pass\n'
+    cache=IndexCache(store)
+    before=cache.refresh(spec,{'src/a.py':raw})
+    size=len(canonical_json(asdict(module.parse_python(raw))).encode())
+    monkeypatch.setattr(module,'MAX_TOTAL_RECORD_BYTES',size+1)
+    with pytest.raises(ValueError,match='total_metadata_limit'):
+        cache.refresh(spec,{'src/a.py':raw,'src/b.py':raw})
+    with store.database.transaction() as connection:
+        assert connection.execute('SELECT manifest_hash FROM index_manifests').fetchone()[0]==before.manifest_hash
+        assert connection.execute("SELECT COUNT(*) FROM index_files WHERE path='src/b.py'").fetchone()[0]==0

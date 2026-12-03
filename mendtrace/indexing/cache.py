@@ -10,6 +10,7 @@ from .symbols import Import, ParsedPython, Symbol, parse_python
 
 KEY = 'repository_id=? AND revision=? AND path=? AND content_hash=? AND parser_version=?'
 MAX_RECORD_BYTES = 4 * 1024 * 1024
+MAX_TOTAL_RECORD_BYTES = 32 * 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -98,7 +99,7 @@ class IndexCache:
                 row = connection.execute('SELECT parsed_json,parsed_hash FROM index_files WHERE '+KEY,key).fetchone()
                 projection = [item[0] for item in connection.execute('SELECT payload_json FROM symbols WHERE '+KEY+' ORDER BY ordinal',key)]
                 cached[path] = (row,projection)
-        prepared, changed, hits = [], {}, 0
+        prepared, changed, hits, metadata_bytes = [], {}, 0, 0
         for path, key in keys.items():
             row, projection = cached[path]
             try:
@@ -118,6 +119,9 @@ class IndexCache:
                     parsed = ParsedPython(identities[path],self.parser_version,(),(),(),'cache_record_exceeds_limit')
                     encoded = canonical_json(asdict(parsed))
                 changed[path] = (encoded,digest(encoded.encode()))
+            metadata_bytes += len(canonical_json(asdict(parsed)).encode())
+            if metadata_bytes > MAX_TOTAL_RECORD_BYTES:
+                raise ValueError('index_total_metadata_limit')
             prepared.append(IndexedFile(path,parsed))
         files_json = canonical_json(identities)
         manifest_hash = digest(canonical_json({'input_hash':spec.input_hash,'repository_id':spec.repository_id,
