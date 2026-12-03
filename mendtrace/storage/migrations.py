@@ -116,7 +116,18 @@ INDEX_SCHEMA = (
         FOREIGN KEY(repository_id,revision,path,content_hash,parser_version)
             REFERENCES index_files(repository_id,revision,path,content_hash,parser_version) ON DELETE CASCADE)""",
 )
-MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA), (5, RESOURCE_SCHEMA), (6, VERIFICATION_SCHEMA), (7, INDEX_SCHEMA))
+MEMORY_SCHEMA = (
+    """CREATE TABLE memory_entries (
+        id TEXT PRIMARY KEY, repository_id TEXT NOT NULL REFERENCES repositories(id),
+        version_scope TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('proposed','confirmed','disabled','expired','deleted')),
+        expires_at REAL, current_revision INTEGER NOT NULL CHECK(current_revision>0))""",
+    """CREATE TABLE memory_revisions (
+        entry_id TEXT NOT NULL REFERENCES memory_entries(id), revision INTEGER NOT NULL CHECK(revision>0),
+        content TEXT, content_hash TEXT NOT NULL, source_task TEXT REFERENCES tasks(id),
+        evidence_refs TEXT NOT NULL, confirmed_at REAL, created_at REAL NOT NULL,
+        PRIMARY KEY(entry_id,revision))""",
+)
+MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA), (5, RESOURCE_SCHEMA), (6, VERIFICATION_SCHEMA), (7, INDEX_SCHEMA), (8, MEMORY_SCHEMA))
 
 
 def checksum(statements):
