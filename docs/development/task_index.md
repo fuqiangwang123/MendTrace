@@ -1669,7 +1669,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1677,8 +1677,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         "tests/unit/test_python_syntax.py"
       ],
       "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "832f46754727296cf61779cf78f18316bd83c85d",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {
@@ -1695,11 +1695,14 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "PENDING",
+      "status": "REVIEW_REQUIRED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
-      "evidence": [],
-      "checkpoint": null,
+      "evidence": [
+        "docs/development/F011-indexing.md",
+        "tests/unit/test_python_symbols.py"
+      ],
+      "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json",
       "commit_sha": null,
       "backup_status": "NOT_COMMITTED",
       "ci_status": "NOT_RUN"

@@ -475,3 +475,10 @@ F010.6实际固定8题无/有Skill各8/8，0差值；16请求/24动作分别保�
 完整中文学习记录、代码/测试质量/安全审查完成，原许可证/来源保留；已核验Public origin/develop及六条待同步功能提交。尚需最终提交、完整待Push历史/公开快照敏感检查、普通Push、远端SHA及该SHA的CI；门禁保持REVIEW_REQUIRED，不能以本地通过提前宣称F010远端完成。
 
 F010源码e34e818已普通Push并核对Public origin/develop，CI47001137686实际运行中、16 jobs中5 success/0 failure，仍REVIEW_REQUIRED。跨功能依赖未放行；F011只依赖已完成F002/F004/F005/F006，在同一guard开始.1。受限标准库语法解析与12项夹具测试先RED后GREEN，不执行源码，原byte hash/安全错误/编码/边界真实核验；缓存、地图、检索均尚未完成。
+
+## F011.2：定义、import及静态提示模型
+
+symbols.parse_python直接复用F011.1 parse_syntax，不再解析或执行源码。Symbol冻结kind/name/词法限定名/def行/结束行/装饰起始行；Import冻结import或from、module/name/as别名、相对层级及真实起止行。ParsedPython保留原字节hash、parser版本、三类不可变记录及parse_error，后续缓存无需存AST。
+NodeVisitor维护名称与class/function栈，区分类、方法、async方法、顶层或嵌套函数。相同方法名保留A.same/B.same。Name Load集合仅作静态提示，不把Attribute或动态绑定猜测成完整调用图。总记录至多10000（测试可取更小界限），超限、递归或内存错误丢弃局部结果并记录安全类型，不让半份索引冒充完整文件。只读当前语法树，源码依然真源。
+19项语法+符号测试先缺模块RED再GREEN（0.80秒）：夹具Outer行5—10、async方法7—10、嵌套8—9、装饰4/6；imports真实行1/2，另覆盖相对/星号/多import、中文名称/跨类同名/嵌套类、坏语法和记录超限无局部结果。未建数据库/查询或Map，没有产品模型/API调用。
+面试：方法为何用最近词法容器分类？类内函数是method，函数内的函数仍function；这表达源码结构而不是运行时描述符/装饰器语义。为什么缓存存记录而非AST？结构记录可校验和版本化，AST是解析器内部对象，不能作为跨版本事实源。下一步必须把repo/revision/path/content hash/parser版本全部纳入派生缓存键，防止两个候选Worktree串数据。
