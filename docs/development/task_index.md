@@ -1838,13 +1838,15 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "PENDING",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
-      "evidence": [],
-      "checkpoint": null,
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "evidence": [
+        "docs/development/F012-memory.md"
+      ],
+      "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json",
+      "commit_sha": "9d0e05477829f79b3120d03a0ac6cc02a21c1c88",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {

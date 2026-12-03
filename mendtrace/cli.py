@@ -103,6 +103,9 @@ def main(argv=None):
     if arguments and arguments[0] == 'doctor':
         from .execution.doctor import main as doctor_main
         return doctor_main(arguments[1:])
+    if arguments and arguments[0] == 'memory':
+        from .memory.cli import main as memory_main
+        return memory_main(arguments[1:])
     if arguments and arguments[0] == 'index':
         from .indexing.cli import main as index_main
         return index_main(arguments[1:])
