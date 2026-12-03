@@ -27,7 +27,7 @@ def _load_dotenv():
 @dataclass
 class Config:
     model: str = "gpt-5.5"
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)
     base_url: str | None = None
     max_tokens: int = 4096
     temperature: float = 0.0

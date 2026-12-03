@@ -4,6 +4,17 @@
 当前阶段：F001—F012均已完成远端验收；F012源码ae5db00对应CI47051975006全部16作业成功，最终系统8例全部verified且报告复算通过；定时任务未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
 
+## 独立审计（2026-12-03，本轮结果另记）
+
+从 develop/ae13649 开始重新核验；历史验收不代替本轮结果。发现并修复 Config repr 包含凭据的风险，
+新增假密钥测试2项通过；补正当前架构、计划历史时点及依赖说明。独立公开快照镜像构建通过，
+全新虚拟环境安装wheel，124源码一致、附加43 passed/1 skipped/1 warning；候选Gitleaks无命中。
+公开源码完整回归1440 passed/67 skipped/1 deselected，另增工程链接2项通过；Docker92 passed，
+新八题8/8准入及verified，16脚本请求/24动作/0工具失败，报告复算无问题。原工作区两次回归均仅有
+未跟踪草稿导致的统计断言失败；公开快照旧链接检查误报已修复并单独复验。Ruff/编译/依赖/Demo通过。
+最终远端门禁待核验；全项目逐行/核心文档全文审查未完整覆盖，不放行正式发布。
+本轮五份报告入口 [docs/audit/AUDIT_REPORT.md](docs/audit/AUDIT_REPORT.md)。既有未跟踪 model_factory.py 保留、不提交。
+
 ## F012 确认式Memory完整验收（2026-12-03）
 
 七个子任务分别提交并完成集中验收：SQLite v8表/修订、提案及人工确认、仓库/commit/TTL过滤、

@@ -83,7 +83,7 @@ mendtrace demo repair --case SYN-D01 --scripted --image-id sha256:<实际镜像I
 
 默认测试不依赖真实付费模型。完整构建/调试/聊天指令见 [开发流程](docs/development/workflow.md)，精确平台依赖记录见 [依赖说明](docs/development/dependencies.md)。
 
-## 计划中的能力
+## 正式功能范围
 
 F001—F009：结构化工具结果、Git 任务基线、SQLite 状态恢复、统一策略审批、证据报告、预算、Docker 执行、受控修复与独立验证、冻结评测。
 F010：显式、hash绑定的产品Skills Runtime已验收。F011：Python AST、SQLite派生缓存、当前源码符号查询与预算内RepoMap已实现并通过完整验收，证据见唯一队列。F012：提案/人工确认、仓库及版本/TTL过滤、关键词检索、修订/禁用/清理/删除、来源核验和预算内显式召回，见[Memory说明](docs/development/F012-memory.md)。项目开发Skills与产品Skills Runtime分别管理。

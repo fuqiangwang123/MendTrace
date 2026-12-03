@@ -1,6 +1,6 @@
 # ADR 0004-execution-and-verification: Docker 执行与独立验证
 
-状态：已确认的设计决定；实现情况按正文及 PROGRESS.md。
+状态：已确认的历史设计决定；正文的未来/未实现指设计时点，当前实现与验收以唯一任务队列、PROGRESS.md 和 docs/audit 为准。
 
 ## 背景
 

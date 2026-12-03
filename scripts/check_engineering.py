@@ -55,6 +55,12 @@ def feature_completion_errors(feature, record, tasks, graph, feature_acceptance,
     return errors
 
 
+def public_link_exists(root: Path, resolved: Path) -> bool:
+    """Private directories are relative to the repository, not its host parent."""
+    return (resolved.is_relative_to(root) and ".local" not in resolved.relative_to(root).parts
+            and resolved.exists())
+
+
 def main():
     root = Path(__file__).resolve().parent.parent
     problems = []
@@ -69,7 +75,7 @@ def main():
             if target:
                 link_count += 1
                 resolved = (document.parent / target).resolve()
-                if not resolved.is_relative_to(root) or ".local" in resolved.parts or not resolved.exists():
+                if not public_link_exists(root, resolved):
                     problems.append(f"{document.relative_to(root)}: invalid public link {target}")
         if re.search(r"[A-Za-z]:[/\\](?:shixi|Users|python)", text):
             problems.append(f"{document.relative_to(root)}: machine-specific absolute path")

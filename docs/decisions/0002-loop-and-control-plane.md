@@ -1,6 +1,6 @@
 # ADR 0002-loop-and-control-plane: 保留同步 Loop 与控制面边界
 
-状态：已确认的设计决定；实现情况按正文及 PROGRESS.md。
+状态：已确认的历史设计决定；正文的未来/未实现指设计时点，当前实现与验收以唯一任务队列、PROGRESS.md 和 docs/audit 为准。
 
 ## 背景
 
