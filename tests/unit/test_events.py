@@ -71,5 +71,5 @@ def test_v1_upgrade_preserves_existing_rows_and_migration_checksum(tmp_path, mon
     Database(path)
     with sqlite3.connect(path) as connection:
         assert connection.execute('SELECT source_identity FROM repositories').fetchone()[0] == 'original'
-        assert connection.execute('PRAGMA user_version').fetchone()[0] == 6
+        assert connection.execute('PRAGMA user_version').fetchone()[0] == 7
         assert connection.execute('SELECT checksum FROM schema_migrations WHERE version=1').fetchone()[0] == checksum(BASE_SCHEMA)

@@ -91,7 +91,32 @@ VERIFICATION_SCHEMA = (
         patch_hash TEXT, candidate_hash TEXT NOT NULL, verdict TEXT NOT NULL,
         result_json TEXT NOT NULL, created_at REAL NOT NULL)""",
 )
-MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA), (5, RESOURCE_SCHEMA), (6, VERIFICATION_SCHEMA))
+INDEX_SCHEMA = (
+    """CREATE TABLE index_files (
+        repository_id TEXT NOT NULL, revision TEXT NOT NULL, path TEXT NOT NULL, content_hash TEXT NOT NULL,
+        parser_version TEXT NOT NULL, parsed_json TEXT NOT NULL CHECK(length(parsed_json)<=4194304),
+        parsed_hash TEXT NOT NULL CHECK(length(parsed_hash)=64),
+        PRIMARY KEY(repository_id,revision,path,content_hash,parser_version))""",
+    """CREATE TABLE symbols (
+        repository_id TEXT NOT NULL, revision TEXT NOT NULL, path TEXT NOT NULL, content_hash TEXT NOT NULL,
+        parser_version TEXT NOT NULL, ordinal INTEGER NOT NULL CHECK(ordinal>=0), payload_json TEXT NOT NULL,
+        PRIMARY KEY(repository_id,revision,path,content_hash,parser_version,ordinal),
+        FOREIGN KEY(repository_id,revision,path,content_hash,parser_version)
+            REFERENCES index_files(repository_id,revision,path,content_hash,parser_version) ON DELETE CASCADE)""",
+    """CREATE TABLE index_manifests (
+        task_id TEXT NOT NULL REFERENCES tasks(id), input_hash TEXT NOT NULL, repository_id TEXT NOT NULL,
+        revision TEXT NOT NULL, parser_version TEXT NOT NULL, files_json TEXT NOT NULL,
+        manifest_hash TEXT NOT NULL CHECK(length(manifest_hash)=64), PRIMARY KEY(task_id,input_hash))""",
+    """CREATE TABLE index_members (
+        task_id TEXT NOT NULL, input_hash TEXT NOT NULL, repository_id TEXT NOT NULL, revision TEXT NOT NULL,
+        path TEXT NOT NULL, content_hash TEXT NOT NULL, parser_version TEXT NOT NULL,
+        PRIMARY KEY(task_id,input_hash,path),
+        UNIQUE(repository_id,revision,path,content_hash,parser_version,task_id,input_hash),
+        FOREIGN KEY(task_id,input_hash) REFERENCES index_manifests(task_id,input_hash) ON DELETE CASCADE,
+        FOREIGN KEY(repository_id,revision,path,content_hash,parser_version)
+            REFERENCES index_files(repository_id,revision,path,content_hash,parser_version) ON DELETE CASCADE)""",
+)
+MIGRATIONS = ((1, BASE_SCHEMA), (2, EVIDENCE_SCHEMA), (3, MODEL_SCHEMA), (4, PROFILE_SCHEMA), (5, RESOURCE_SCHEMA), (6, VERIFICATION_SCHEMA), (7, INDEX_SCHEMA))
 
 
 def checksum(statements):

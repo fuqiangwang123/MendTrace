@@ -482,3 +482,15 @@ symbols.parse_python直接复用F011.1 parse_syntax，不再解析或执行源�
 NodeVisitor维护名称与class/function栈，区分类、方法、async方法、顶层或嵌套函数。相同方法名保留A.same/B.same。Name Load集合仅作静态提示，不把Attribute或动态绑定猜测成完整调用图。总记录至多10000（测试可取更小界限），超限、递归或内存错误丢弃局部结果并记录安全类型，不让半份索引冒充完整文件。只读当前语法树，源码依然真源。
 19项语法+符号测试先缺模块RED再GREEN（0.80秒）：夹具Outer行5—10、async方法7—10、嵌套8—9、装饰4/6；imports真实行1/2，另覆盖相对/星号/多import、中文名称/跨类同名/嵌套类、坏语法和记录超限无局部结果。未建数据库/查询或Map，没有产品模型/API调用。
 面试：方法为何用最近词法容器分类？类内函数是method，函数内的函数仍function；这表达源码结构而不是运行时描述符/装饰器语义。为什么缓存存记录而非AST？结构记录可校验和版本化，AST是解析器内部对象，不能作为跨版本事实源。下一步必须把repo/revision/path/content hash/parser版本全部纳入派生缓存键，防止两个候选Worktree串数据。
+
+F010完整功能远端验收：e34e8182a36710478e66aa5512c8a21f89345642，[CI47001137686](https://github.com/fuqiangwang123/MendTrace/actions/runs/47001137686)实际completed/success、16/16成功；远端develop SHA已一致核验。全部六子任务及功能门禁COMPLETED，F011尚仅.1/.2本地完成，继续.3；此真实回执随下一已验收本地提交保存，不提前Push未验收F011历史。
+
+## F011.3：真实SQLite内容缓存与当前版本失效
+
+在原迁移1—6之后追加7，四个派生表index_files/symbols/index_manifests/index_members；旧六组源码逐字节未改，v6升级测试另验证真实ledger checksum、任务、冻结输入及事件行原样保留。默认schema检查仍fail closed，未知DDL损坏不擅自DROP或改权威表。
+IndexCache.refresh目前只接收调用方已经授权的Python原字节字典，不自行扫描或读取任意宿主路径。最多512文件/每文件1MiB/总32MiB，元数据4MiB上限；便携路径、敏感/隐藏排除和F002大小写布局校验先于SQL发布。实际Worktree读取、ignore、取消轮询和查询前版本再验仍属于F011.4，不能将低层缓存API当成读取授权。
+缓存键为repo/revision/path/content_hash/parser_version五元组，ParsedPython仅存结构派生值与checksum，没有原始源码正文。同仓库同基线的两个任务可保留不同字节版本；task+input_hash的manifest选定当前路径/hash，members显式关联缓存。新增/修改创建新版本，删除/重命名移除旧成员，并只回收不再被任何当前任务引用的缓存；不会破坏另一候选。采用成员表而非SQLite JSON扩展，保持原支持平台。
+命中省略解析，但仍原子发布经过验证的符号投影。UPSERT避免删除共享键时级联清掉其他候选成员；检查cached JSON checksum/类型/行界及symbols投影，损坏则从调用方新读字节重建。checksum用于发现缓存损坏，不冒充签名或源码授权。显式rebuild=True强制冷解析，其结果与冷建一致。
+先短事务读取当前冻结hash和派生记录，事务外解析；最终短事务复核task input_hash/cancellation，再更新四表和孤儿回收。SQL插入失败整次回滚，取消或旧冻结输入不发布。没有源文件或外部工具副作用，原SQLite任务/事件保持。
+扩大存储/任务/恢复/模型预算/语法测试181项通过（60.23秒），新增TEXT/BLOB损坏/v6冻结输入保存3项通过（6.20秒），显式重建1项通过（3.14秒）；独立候选重验覆盖本次最终修订。首次并发schema ledger测试仍只列1—6而真实DB已有7，保留失败并增强为精确1—7及22表，不删除旧checksum断言。一个错误测试文件名导致0 tests，已纠正且保留记录，不当作通过。
+面试：为什么不能以repo+commit+path作为唯一键？两个候选Worktree在相同基线可有不同未提交内容，后写会污染先写任务；必须按当前清单选择各自content hash。为什么索引删除不直接按path全局删除？其他候选仍可能需要这个path/hash版本，应移除当前manifest成员后仅回收孤儿。为什么解析不放在写事务？避免长锁阻塞取消和其他任务，同时最终再验冻结输入防止过时发布。
