@@ -60,3 +60,5 @@ Ruff 与 compileall 不是完整类型检查器。项目尚无本轮 mypy/pyrigh
 真实模型代码条件：OpenAI Chat Completions流式及可选LiteLLM；受控run必须--allow-api，有预算与独立Verifier；eval CLI仍只scripted。DeepSeek官方当前endpoint/模型示例来源及日期见用户指南02。本轮没有执行真实API请求、使用真实Key、付费或真实效果评测。
 
 专项压力本轮依用户要求取消，个人原型阶段非必要；已有正常取消、预算、SQLite、资源和固定规模仓库逻辑保持原标准。正式发布和真实人工验收尚未放行；所有人工案例保持待人工验收。完整类型诊断未通过，长篇历史材料未重新逐行校对的范围已披露，不把结构清点当逐行认证。
+
+追加兼容修正：AUD-006发现当前DeepSeek思考工具协议与受控推理剥离边界不匹配，增加显式disabled参数（Config/CLI/run/SingleAttemptModel），保留默认请求与隐私边界。不是重新开发模型层，具体离线验证及真实未验限制见TEST_VERIFICATION及用户指南02。

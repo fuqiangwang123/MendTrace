@@ -15,6 +15,7 @@ $secret = Read-Host '输入你的 API Key（不回显）' -AsSecureString
 $env:MENDTRACE_API_KEY = [System.Net.NetworkCredential]::new('', $secret).Password
 Remove-Variable secret
 $env:MENDTRACE_PROVIDER = 'openai'
+$env:MENDTRACE_THINKING_MODE = 'disabled'
 $env:MENDTRACE_BASE_URL = 'https://api.deepseek.com'
 $env:MENDTRACE_MODEL = 'deepseek-flash'
 $env:MENDTRACE_MAX_CONTEXT = '32000'
@@ -25,7 +26,7 @@ $env:MENDTRACE_MAX_TOKENS = '1024'
 
 不要 `echo` Key、打印Config对象、Get-ChildItem Env: 或贴整个环境。环境仅本进程有效。结束后 `Remove-Item Env:MENDTRACE_API_KEY`，关终端并不删除已保存的.env。
 
-替代：手动编辑 `.local\model.env`（不在source/tasks内），只写 MENDTRACE_API_KEY/MODEL/BASE_URL/PROVIDER/MAX_CONTEXT/OUTPUT_PARAMETER/FALLBACK_MODELS，然后受控run加 `--env-file (Resolve-Path .local\model.env)`。当前run在读env-file前检查显式模型，务必同时 `--model $env:MENDTRACE_MODEL` 或写明实际模型名。优先级：CLI覆盖 > 进程MENDTRACE_* > 显式文件 > 默认。不向目标/父目录搜索配置。chat另有兼容CORECODER_*和提供商通用变量，并自动寻找.env，勿在不可信目录使用。
+替代：手动编辑 `.local\model.env`（不在source/tasks内），只写 MENDTRACE_API_KEY/MODEL/BASE_URL/PROVIDER/MAX_CONTEXT/OUTPUT_PARAMETER/FALLBACK_MODELS/THINKING_MODE，然后受控run加 `--env-file (Resolve-Path .local\model.env)`。当前run在读env-file前检查显式模型，务必同时 `--model $env:MENDTRACE_MODEL` 或写明实际模型名。优先级：CLI覆盖 > 进程MENDTRACE_* > 显式文件 > 默认。不向目标/父目录搜索配置。chat另有兼容CORECODER_*和提供商通用变量，并自动寻找.env，勿在不可信目录使用。
 
 离线确认读取（不会建立客户端）：
 
@@ -62,3 +63,9 @@ Ctrl+C是手动终止；另终端可 `task cancel` 记录取消标记。不强�
 [阅读入口](00-START-HERE.md) · [案例](04-HANDS-ON-LABS.md) · [记录表](05-ACCEPTANCE-CHECKLIST.md)
 
 可复制的[配置示例](../../examples/hands-on/model-config.example.txt)仅含占位Key；复制到.local后手动填写，勿在聊天中粘贴凭据。
+
+## DeepSeek 当前思考模式的协议限制与修正
+
+2026-12-03再次核对[官方Thinking Mode协议](https://api-docs.deepseek.com/guides/thinking_mode/)：携带tools的思考模式要求后续回传reasoning_content。受控模式有意不把私有推理持久化，因此本轮增加显式 `MENDTRACE_THINKING_MODE=disabled`，将 `extra_body.thinking.type=disabled` 传入chat/受控单次适配器。默认不发送该供应商扩展，普通OpenAI兼容服务保持原行为；当前只接受disabled，不能配置enabled并声称完整支持思考模式工具链。
+
+使用上面的DeepSeek配置务必保留此行；换到不支持thinking扩展的服务时 `Remove-Item Env:MENDTRACE_THINKING_MODE -ErrorAction SilentlyContinue`。这是离线Mock验证的参数与接线修复，没有真实请求证明；实际DeepSeek连接和多轮工具调用仍待你验收。输出预算太小导致incomplete_model_response时先保存证据，不无限提高Token或自动重试。

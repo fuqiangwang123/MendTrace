@@ -543,3 +543,5 @@ F011正式验收回执（2026-12-03）：源提交aa300dbeb1d454099faa783d3d5b04
 已新增[中文用户指南](docs/user-guide/00-START-HERE.md)、12例体验（10基础/2综合）与74子任务映射，独立夹具支持新目录恢复。未改正式74项/38依赖/业务完成状态。无真实模型请求；人工验收全部待本人。类型诊断139条未通过及审阅覆盖限制见docs/audit；工程测试、Git及精确CI以本轮TEST_VERIFICATION后续回执为准。main/Release未操作，专项压力不纳入当前个人原型验收。
 
 本轮本地回执：公开快照1445 passed/67 skipped/1 deselected，wrapper全退出0；最终资源3 passed、49条CLI符合预期；25块PowerShell语法无误；打包/安装及敏感扫描通过。mypy139条仍未通过。新提交/Push/CI待提交后核实，不能与本地结果混写。
+
+后续协议补查修复AUD-006：DeepSeek思考工具协议要求推理回传，受控隐私边界不持久化推理；新增显式MENDTRACE_THINKING_MODE=disabled，默认供应商请求不变。公开组合124 passed，SDK本地HTTP等33 passed；重新打包/静态通过，mypy仍139条。最终以兼容修正提交的精确CI为准，无真实API。

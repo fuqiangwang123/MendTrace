@@ -130,6 +130,28 @@ def test_single_sdk_attempt_disables_hidden_retry_closes_stream_and_omits_reason
     assert response.usage_known and response.prompt_tokens == 5 and response.completion_tokens == 3 and stream.closed
 
 
+@pytest.mark.parametrize('lite', [False, True])
+@pytest.mark.parametrize('mode', [None, 'disabled'])
+def test_explicit_non_thinking_option_is_forwarded_without_changing_default(monkeypatch, lite, mode):
+    import sys
+    stream = Stream([chunk('answer'), chunk(finish='stop')])
+    provider = provider_with(stream, lite=lite)
+    completion = Mock(return_value=stream)
+    if lite:
+        monkeypatch.setitem(sys.modules, 'litellm', SimpleNamespace(completion=completion))
+    else:
+        completion = provider.client.with_options.return_value.chat.completions.create
+    response = SingleAttemptModel(provider, thinking_mode=mode).chat_once(
+        messages=[], tools=None, model='fixture', max_output_tokens=20, timeout=2)
+    assert response.content == 'answer' and stream.closed
+    arguments = completion.call_args.kwargs
+    if mode is None:
+        assert 'extra_body' not in arguments
+    else:
+        assert arguments['extra_body'] == {'thinking': {'type': 'disabled'}}
+    assert arguments['max_tokens'] == 20 and completion.call_count == 1
+
+
 @pytest.mark.parametrize('case', ['eof', 'cancel', 'output_limit', 'identity'])
 def test_bad_streams_close_without_retry(case):
     calls = [SimpleNamespace(index=0, id='first', function=SimpleNamespace(name='read_file', arguments='{')),
@@ -161,16 +183,18 @@ def test_litellm_single_attempt_explicitly_disables_both_retry_layers_and_fallba
     assert arguments['disable_fallbacks'] and arguments['fallbacks'] == [] and arguments['timeout'] == 2
 
 
-def test_real_openai_sdk_503_performs_one_local_http_request():
+@pytest.mark.parametrize('mode', [None, 'disabled'])
+def test_real_openai_sdk_503_performs_one_local_http_request(mode):
     import json
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     from openai import DefaultHttpxClient, InternalServerError, OpenAI
     class Handler(BaseHTTPRequestHandler):
         calls = 0
+        body = None
         def do_POST(self):
             type(self).calls += 1
-            self.rfile.read(int(self.headers['Content-Length']))
+            type(self).body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             payload = json.dumps({'error': {'message': 'offline fixture', 'type': 'server_error'}}).encode()
             self.send_response(503)
             self.send_header('Content-Type', 'application/json')
@@ -187,8 +211,10 @@ def test_real_openai_sdk_503_performs_one_local_http_request():
                              http_client=DefaultHttpxClient(trust_env=False))
     try:
         with pytest.raises(InternalServerError):
-            SingleAttemptModel(provider).chat_once(messages=[], tools=None, model='fixture', max_output_tokens=20, timeout=2)
+            SingleAttemptModel(provider, thinking_mode=mode).chat_once(
+                messages=[], tools=None, model='fixture', max_output_tokens=20, timeout=2)
         assert Handler.calls == 1
+        assert Handler.body.get('thinking') == ({'type': 'disabled'} if mode else None)
     finally:
         provider.client.close()
         server.shutdown()

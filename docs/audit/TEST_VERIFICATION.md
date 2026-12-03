@@ -68,3 +68,10 @@ Windows四个Python版本均1442 passed/67 skipped/1 deselected；Linux/macOS八
 最终fixture `python -m pytest tests/test_hands_on_fixture.py -q`：3 passed/0 failed/0 skipped，fixture-utf8.xml。49条离线命令（含预期失败的基线/拒绝）全部符合预期，覆盖单/多文件、终态重复、显式Skills/Memory、确认前后/禁用、索引、取消/检查及导出；单/多文件修复与两个增强均独立verified，无API。完整PowerShell手册25个代码块Parser检查0错误；真实API行只作语法/参数与源码校验，不执行。
 
 最终暂存候选重建sdist/wheel、Twine、分发私有边界检查均退出0：sdist350项、wheel131项。候选Gitleaks8.30.1扫描退出0无命中；不是绝对无秘密证明。提交新增历史扫描和精确CI在提交后核验。未改模型接口/核心安全代码，未做专项压力，未重复本地92项或八题全集；远端指定Docker门禁另记录。
+
+
+### AUD-006 兼容修正的后续验证
+
+前述1445项为兼容修正之前的本轮完整回归，不能替代新代码验证。新增显式关闭思考选项后，在不含草稿的兼容快照对模型/配置/故障/内核/chat/LiteLLM/凭据与夹具组合复验 **124 passed，24.39秒**；随后扩展真实OpenAI SDK本地HTTP参数检查，与模型/配置/故障组合 **33 passed，10.51秒**。两组有重叠，不相加为新测试总量。HTTP仅127.0.0.1、假Key、trust_env=False；验证thinking字段在HTTP JSON中实际出现/默认不出现，503只请求一次，无SDK隐式重试；没有真实服务请求。
+
+mypy新快照仍139 errors/43 files/124源码；Ruff/工程检查通过，重新Build/Twine/分发边界均退出0，代码行数在公开快照重算后回写，保留未跟踪草稿。原工作区一次内核组合120 passed/1 failed：仅现有草稿导致source-count期望125，与公开124不符；未删除草稿或降低断言，公开快照同断言通过。新代码精确完整回归/跨平台/Docker/安装以其后续提交CI为准。

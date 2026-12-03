@@ -34,6 +34,11 @@ class Config:
     max_context_tokens: int = 128_000
     provider: str = "openai"
     fallback_models: tuple[str, ...] = ()
+    thinking_mode: str | None = None
+
+    def __post_init__(self):
+        if self.thinking_mode not in (None, 'disabled'):
+            raise ValueError('only explicit disabled thinking mode is supported')
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -57,6 +62,7 @@ class Config:
             max_context_tokens=int(setting("MAX_CONTEXT", "128000")),
             provider=setting("PROVIDER", "openai"),
             fallback_models=tuple(model.strip() for model in setting("FALLBACK_MODELS").split(",") if model.strip()),
+            thinking_mode=setting('THINKING_MODE') or None,
         )
 
 
@@ -71,8 +77,11 @@ class ControlledConfig:
     fallback_models: tuple[str, ...] = ()
     source_names: tuple[str, ...] = ()
     output_parameter: str = 'max_tokens'
+    thinking_mode: str | None = None
 
     def __post_init__(self):
+        if self.thinking_mode not in (None, 'disabled'):
+            raise ValueError('only explicit disabled thinking mode is supported')
         if (not isinstance(self.model, str) or not self.model.strip() or len(self.model) > 128
                 or self.provider not in {'openai', 'litellm'} or self.output_parameter not in {'max_tokens', 'max_completion_tokens'}
                 or not isinstance(self.api_key, str)
@@ -98,7 +107,8 @@ class ControlledConfig:
 
         keys = {'model': 'MENDTRACE_MODEL', 'api_key': 'MENDTRACE_API_KEY', 'base_url': 'MENDTRACE_BASE_URL',
                 'provider': 'MENDTRACE_PROVIDER', 'max_context_tokens': 'MENDTRACE_MAX_CONTEXT',
-                'fallback_models': 'MENDTRACE_FALLBACK_MODELS', 'output_parameter': 'MENDTRACE_OUTPUT_PARAMETER'}
+                'fallback_models': 'MENDTRACE_FALLBACK_MODELS', 'output_parameter': 'MENDTRACE_OUTPUT_PARAMETER',
+                'thinking_mode': 'MENDTRACE_THINKING_MODE'}
         values = {}
         if env_file is not None:
             path = Path(env_file).absolute()

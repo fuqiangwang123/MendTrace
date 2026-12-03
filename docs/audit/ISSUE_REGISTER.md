@@ -47,3 +47,10 @@ final_feature_matrix.md首段和标题把2026-11-29“未实现”描述作当�
 初版用户手册从主仓库运行外部pytest，触发src导入失败；改为Push-Location到source/checkout再运行。初版夹具运行pytest后产生未跟踪__pycache__，后续新task被dirty拒绝；生成器现创建并提交仅忽略缓存的.gitignore，保留真实业务改动的dirty拒绝。强化原3项夹具测试：实际复现已知失败后仍可新建task。以上是本轮新增资源问题，原产品核心源码未改，失败证据保留本地。
 
 中文任务Prompt加入后，新增测试原先未显式指定read_text编码，在Windows本机GBK默认下2项失败；已显式UTF-8读取，并在手册设置进程级PYTHONUTF8，不修改全局环境。旧失败日志保留，复验见TEST_VERIFICATION。
+
+
+## AUD-006 / P2协议兼容 / 最小修正，真实服务仍待人工
+
+核对DeepSeek现行官方Thinking Mode协议：携带tools的后续请求必须回传reasoning_content，否则官方规定400。受控SingleAttemptModel/BudgetedModelClient按已有隐私边界剥离推理，且run无思考开关；当前DeepSeek默认思考模式，因而仅改Base URL/模型名不足以支持多轮工具使用。此结论来自源码与协议，不伪称真实400复现。
+
+最小修正：Config/ControlledConfig增加可选thinking_mode与MENDTRACE_THINKING_MODE，仅支持显式disabled；chat与task run传递到请求extra_body.thinking.type=disabled。不打开推理持久化，不允许任意extra_body，不改变默认请求、预算、重试和安全边界。默认OpenAI兼容服务不多发供应商参数，DeepSeek示例显式关闭思考。Mock覆盖两个后端/default与disabled及配置校验；真实服务仍未调用，验收待本人。来源与完整配置在用户指南02。

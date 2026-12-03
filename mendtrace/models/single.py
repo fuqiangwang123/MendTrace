@@ -14,13 +14,16 @@ class ModelProtocolError(RuntimeError):
 class SingleAttemptModel:
     network_enabled = True
 
-    def __init__(self, provider, *, output_parameter='max_tokens'):
+    def __init__(self, provider, *, output_parameter='max_tokens', thinking_mode=None):
         if type(provider) not in (LLM, LiteLLM):
             raise TypeError('a supported explicit provider is required')
         self.provider = provider
         if output_parameter not in {'max_tokens', 'max_completion_tokens'}:
             raise ValueError('explicit supported output token parameter required')
         self.output_parameter = output_parameter
+        if thinking_mode not in (None, 'disabled'):
+            raise ValueError('only explicit disabled thinking mode is supported')
+        self.thinking_mode = thinking_mode
 
     def chat_once(self, *, messages, tools, model, max_output_tokens, timeout,
                   on_token=None, on_reasoning=None, cancelled=None):
@@ -33,6 +36,8 @@ class SingleAttemptModel:
         params = dict(extra, model=model, messages=messages, stream=True,
                       stream_options={'include_usage': True})
         params[self.output_parameter] = max_output_tokens
+        if self.thinking_mode == 'disabled':
+            params['extra_body'] = {'thinking': {'type': 'disabled'}}
         if tools:
             params['tools'] = tools
         if isinstance(self.provider, LiteLLM):

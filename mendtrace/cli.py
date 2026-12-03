@@ -213,6 +213,7 @@ def main(argv=None):
         max_tokens=config.max_tokens,
         fallback_models=config.fallback_models,
         on_fallback=lambda model: err_console.print(f"[dim]Using fallback model: {model}[/dim]"),
+        **({'extra_body': {'thinking': {'type': 'disabled'}}} if config.thinking_mode == 'disabled' else {}),
     )
     # consent layer: ask in the REPL, refuse in one-shot mode, --yes skips it
     if args.yes:

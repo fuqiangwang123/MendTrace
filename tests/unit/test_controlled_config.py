@@ -3,7 +3,19 @@ from dataclasses import replace
 
 import pytest
 
-from mendtrace.config import ControlledConfig
+from mendtrace.config import Config, ControlledConfig
+
+
+def test_explicit_non_thinking_setting_is_opt_in_and_shared_by_chat(monkeypatch):
+    assert ControlledConfig.from_env(environ={}).thinking_mode is None
+    config = ControlledConfig.from_env(environ={'MENDTRACE_THINKING_MODE': 'disabled'})
+    assert config.thinking_mode == 'disabled' and 'MENDTRACE_THINKING_MODE' in config.source_names
+    monkeypatch.setenv('MENDTRACE_THINKING_MODE', 'disabled')
+    assert Config.from_env().thinking_mode == 'disabled'
+    with pytest.raises(ValueError):
+        ControlledConfig.from_env(environ={'MENDTRACE_THINKING_MODE': 'enabled'})
+    with pytest.raises(ValueError):
+        Config(thinking_mode='enabled')
 
 
 def test_target_parent_env_is_not_discovered(tmp_path, monkeypatch):

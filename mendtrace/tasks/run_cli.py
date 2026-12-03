@@ -93,7 +93,8 @@ def main(argv=None):
             provider_class = LLM if config.provider == 'openai' else LiteLLM
             provider = SingleAttemptModel(provider_class(config.model, config.api_key,
                                                          base_url=config.base_url or 'https://api.openai.com/v1'),
-                                           output_parameter=config.output_parameter)
+                                           output_parameter=config.output_parameter,
+                                           thinking_mode=config.thinking_mode)
             model_name = config.model
         database = Database(args.database)
         redactor = Redactor([config.api_key] if config else [])
