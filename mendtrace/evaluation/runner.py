@@ -41,11 +41,15 @@ def run_case(case, admission, output, cli, *, additions=(), limits=None, context
     if context_factory is not None:
         if additions:
             raise ValueError('one explicit enhancement source required')
-        additions = tuple(context_factory(store, handle, case, admission))
+        from ..indexing.repomap import RepoMapEvaluationProvider
+        if type(context_factory) is not RepoMapEvaluationProvider:
+            additions = tuple(context_factory(store, handle, case, admission))
+    from ..indexing.repomap import RepoMapEvaluationProvider
+    map_tokens = context_factory.token_budget if type(context_factory) is RepoMapEvaluationProvider else 0
     model = BudgetedModelClient(budget, scripted, 'scripted-repair')
     controller = TaskController(store, handle, model, ExecutionProfile('exec', verification.execution.image_id), verification,
                                 cli=cli, approval_plan=((ScopedWriteApproval('write_file', arguments, digest(case.source.encode())),),),
-                                context_additions=additions)
+                                context_additions=additions, repo_map_tokens=map_tokens)
     result = controller.run()
     report = ReportBuilder(store, controller.verifier.artifacts).build(spec.task_id, output / 'report', handle=handle)
     exported = json.loads(report.result.read_text(encoding='utf-8'))

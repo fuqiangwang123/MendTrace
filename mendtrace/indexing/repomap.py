@@ -69,3 +69,19 @@ class RepoMapContextProvider:
             return ()
         source_id = 'repomap:' + digest(canonical_json(asdict(result)).encode())
         return (ContextAddition(result.text, source_id, priority=-10),)
+
+
+@dataclass(frozen=True)
+class RepoMapEvaluationProvider:
+    """Frozen evaluation configuration, using the live controller request path."""
+
+    token_budget: int = 512
+
+    def __post_init__(self):
+        if type(self.token_budget) is not int or not 1 <= self.token_budget <= 8192:
+            raise ValueError('enabled bounded evaluation RepoMap allocation required')
+
+    @property
+    def sha256(self):
+        return digest(canonical_json({'kind': 'repomap', 'version': 1, 'token_budget': self.token_budget,
+                                      'refresh': 'each_request', 'query': 'frozen_issue_snapshot'}).encode())

@@ -50,3 +50,27 @@ def test_real_skill_enhancement_freezes_refs_and_exports_loaded_and_injected_sou
     assert len(loaded) == 1 and loaded[0]['source_id'] == provider.frozen_refs[0]
     assert assembly and assembly[0]['injected_sources'] == list(provider.frozen_refs)
     assert summarize_run(output)['evidence_issues'] == []
+
+
+def test_real_repomap_comparison_keeps_frozen_inputs_and_independent_evidence(docker_cli, docker_image):
+    import json
+
+    from mendtrace.evaluation.comparison import compare_outputs
+    from mendtrace.indexing.repomap import RepoMapEvaluationProvider
+
+    root = Path(__file__).resolve().parents[2] / '.local' / ('rm-' + uuid.uuid4().hex[:6])
+    assert not root.exists()
+    admit_tasks(root / 'admission', docker_image, docker_cli, case_ids=['SYN-D01'])
+    runner = EvaluationRunner(root / 'admission/admission.json', docker_cli)
+    baseline = runner.run(root / 'baseline')
+    provider = RepoMapEvaluationProvider(512)
+    enhanced = runner.run(root / 'enhanced', enhancement='repomap', context_factory=provider)
+    assert baseline['metrics']['verified'] == enhanced['metrics']['verified'] == 1
+    comparison = compare_outputs(root / 'baseline', root / 'enhanced')
+    assert comparison['verified_rate_delta'] == 0 and comparison['real_model_effect_measured'] is False
+    assert comparison['evidence_issues'] == {'baseline': [], 'enhanced': []}
+    report = json.loads((root / 'enhanced/SYN-D01/report/result.json').read_text(encoding='utf-8'))
+    assemblies = [json.loads(event['payload_json']) for event in report['events'] if event['type'] == 'context.assembled']
+    sources = [source for assembly in assemblies for source in assembly['injected_sources'] if source.startswith('repomap:')]
+    assert len(set(sources)) >= 2  # Actual accepted patch changes the source before the next request.
+    assert enhanced['run']['spec']['enhancement_hash'] == provider.sha256

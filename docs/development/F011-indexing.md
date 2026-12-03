@@ -28,3 +28,5 @@ IndexCache.refresh目前只接收调用方已经授权的Python原字节字典�
 F011.4接续验收：保留原运行全部实现与未提交成果，原先202项扩大回归及2项真实Docker证据保留；本轮核验查询/源读取/失效/CLI与工具41 passed（85.13秒）。修复读取中取消被StructuredTool归类普通异常的问题：IndexCancelled独立类型，native结果明确CANCELLED，持久动作cancelled、不发布index.queried、源码不变。专门审查确认当前hash/真实行号、原生实现与任务绑定、16KiB JSON完整性和默认不启用；未启用API工厂仍单独保留，不混入提交。当前为子任务局部验收，完整F011和远端CI仍待后续。
 
 F011.5实现预算内RepoMap：每行保留真实路径/行号/源码hash及命中依据，标准估算器在完整JSON行边界裁剪；地图是派生定位提示，不是调用图或权限。显式index map命令及task run --repo-map-tokens（默认0不扫描）。Agent每次受控请求重新读取Map，复用ContextAssembler可丢弃的低优先级ContextAddition，不挤占任务事实、当前请求或输出预留。原有31项地图/预算/Skills测试通过77.89秒；新增自然语言匹配、完整候选与真实Docker另验。原有未提交model_factory.py保持排除。F011整体尚未远端验收。
+
+F011.6固定检索对照：4份原始字节夹具、8个查询、16次真实受控分发（原grep与index_symbols各8）。覆盖顶层/限定方法/嵌套/async/import别名/语法错回退/装饰器/空结果；实际命中索引8/8、字面grep6/8（两项限定名与源码文本语义不同），索引JSON更大，不声称普遍召回、Token节约或真实模型修复提升。夹具SHA256=519a35e4e37201c39565aabbeb1ca31f08f8a5b2f598bf54337bc158c3ed494e；初次用Windows write_text导致预期LF hash与实际CRLF不同，保留失败并改用固定原字节，不改产品hash校验或断言。复用F009 EvaluationRunner与单变量repomap契约，通过冻结RepoMapEvaluationProvider参数走TaskController每请求刷新路径，避免评测复用编辑前旧地图；真实Docker及完整功能集中验收随后执行。
