@@ -158,3 +158,20 @@ def test_known_secret_in_skill_label_is_redacted_as_well_as_body(owned_workspace
     additions = provider(store, handle)
     assert 'user:diagnose' not in additions[0].content
     assert model.calls == []
+
+
+def test_loaded_provenance_failure_rolls_back_all_new_audit_rows(owned_workspace, tmp_path, monkeypatch):
+    provider, _, store, spec, handle, _, model, _ = setup(owned_workspace, tmp_path)
+    before = store.events.query(spec.task_id)
+    original = store.events.emit
+
+    def fail_after_insert(event, **kwargs):
+        result = original(event, **kwargs)
+        if event.type == 'context.skill_loaded':
+            raise StorageError('fake provenance failure after insert')
+        return result
+
+    monkeypatch.setattr(store.events, 'emit', fail_after_insert)
+    with pytest.raises(StorageError):
+        provider(store, handle)
+    assert store.events.query(spec.task_id) == before and model.calls == []

@@ -72,3 +72,38 @@ def test_python_module_entry_does_not_dump_return_objects(completed):
     assert result.returncode == 1  # blocked trials are an unsuccessful evaluation
     assert json.loads(result.stdout)['metrics']['denominator'] == 3
     assert result.stderr == ''
+
+
+def test_explicit_pinned_guidance_is_passed_as_single_enhancement(monkeypatch, tmp_path, capsys):
+    from mendtrace.execution import doctor
+    from mendtrace.tasks.spec import digest
+    from tests.unit.test_skill_discovery import make_skill
+
+    path = make_skill(tmp_path / 'registered')
+    raw_hash = digest(path.read_bytes())
+    captured = []
+    monkeypatch.setattr(doctor, 'DockerCLI', lambda: 'fake-docker-no-execution')
+
+    class Engine:
+        def __init__(self, *args):
+            pass
+
+        def run(self, output, **kwargs):
+            captured.append(kwargs)
+            return {'metrics': {'denominator': 1, 'verified': 1}}
+
+    monkeypatch.setattr(runner, 'EvaluationRunner', Engine)
+    eval_cli.main(['run', '--admission', 'frozen.json', '--output', 'new', '--skill-user-root', str(path.parent.parent),
+                   '--skill', 'user:diagnose@' + raw_hash])
+    assert captured[0]['enhancement'] == 'skills'
+    provider = captured[0]['context_factory']
+    assert provider.selected[0].content_hash == raw_hash and len(provider.frozen_refs) == 1
+    assert json.loads(capsys.readouterr().out)['metrics']['verified'] == 1
+
+
+def test_registered_root_without_selection_cannot_start_evaluation(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(runner, 'EvaluationRunner', lambda *a, **k: pytest.fail('do not prepare trials'))
+    with pytest.raises(SystemExit) as error:
+        eval_cli.main(['run', '--admission', 'frozen.json', '--output', 'new', '--skill-user-root', str(tmp_path)])
+    assert error.value.code == 2
+    assert json.loads(capsys.readouterr().out)['error'] == 'ValueError'

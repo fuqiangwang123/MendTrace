@@ -463,3 +463,5 @@ SkillContextProvider复用注册/加载器，对照handle.input_hash及全部ski
 SQLite短事务复核版本后写context.skill_loaded：限定来源、相对路径、原文件/正文/脱敏正文hash、冻结输入hash；不存原始正文。loaded不等于实际注入。Agent完成共享ContextAssembler组装后写context.assembled，明确保留/丢弃来源和估算tokens；其语义仅prepared request，不冒充模型已接收。审计写入失败阻止最终请求。新事件沿用既有TEXT事件表，不改DDL或历史migration checksum。
 真实SQLite/worktree集成8项通过（26.08秒）；扩大上下文/预算故障/事件/CLI35项通过（54.46秒）。测试覆盖未选正文、预算丢弃、篡改、引用不符、DB失败0模型调用、恶意指导写保护路径被denied、正文和标签脱敏。标签合成canary先RED失败，再补标签脱敏，原失败保留。离线脚本模型不代表真实推理能力，也没有API费用。
 手动调试可在provider.__call__核验输入hash、Agent._full_messages观察dropped_sources、ToolDispatcher权限判断和EventSink事务处设置断点。面试：为什么hash引用不能赋权？hash只冻结内容和可复现选择；授权仍由冻结任务/策略/审批决定。为什么分两种审计事件？加载只说明读取，预算可能丢弃，不能将加载计为注入。
+
+F010.6实际固定8题无/有Skill各8/8，0差值；16请求/24动作分别保留，Token/费用null，仅已知答案脚本协议验收。两侧全部报告再次校验且增强组逐题SQLite来源/注入事件一致，未测真实模型收益。provider引用在任务准备前冻结，eval CLI明确根与hash，没有付费模型入口；冻结引用转发先RED后16项软件GREEN，插入后审计故障回滚也通过。继续完整F010集中验收，不提前功能COMPLETED。

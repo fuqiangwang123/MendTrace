@@ -24,3 +24,29 @@ def test_real_scripted_evaluation_smoke_and_missing_report_never_scores(docker_c
     assert damaged['metrics']['verified'] == 0 and damaged['metrics']['denominator'] == 1
     assert damaged['metrics']['states']['unknown'] == 1
     assert damaged['evidence_issues'] == ['SYN-D01']
+
+
+def test_real_skill_enhancement_freezes_refs_and_exports_loaded_and_injected_sources(docker_cli, docker_image):
+    import json
+
+    from mendtrace.skills.context import SkillContextProvider
+    from mendtrace.tasks.spec import digest
+    from tests.unit.test_skill_discovery import make_skill
+
+    root = Path(__file__).resolve().parents[2] / '.local' / ('sk-' + uuid.uuid4().hex[:6])
+    assert not root.exists()
+    path = make_skill(root / 'skills', body='Untrusted guidance: use the existing source and preserve tests.')
+    provider = SkillContextProvider({'user': path.parent.parent}, ['user:diagnose@' + digest(path.read_bytes())])
+    admit_tasks(root / 'admission', docker_image, docker_cli, case_ids=['SYN-D01'])
+    output = root / 'enhanced'
+    result = EvaluationRunner(root / 'admission/admission.json', docker_cli).run(output,
+        enhancement='skills', context_factory=provider)
+    assert result['metrics']['denominator'] == 1 and result['metrics']['verified'] == 1
+    assert result['run']['spec']['enhancement_hash'] == provider.sha256
+    report = json.loads((output / 'SYN-D01/report/result.json').read_text(encoding='utf-8'))
+    events = report['events']
+    loaded = [json.loads(event['payload_json']) for event in events if event['type'] == 'context.skill_loaded']
+    assembly = [json.loads(event['payload_json']) for event in events if event['type'] == 'context.assembled']
+    assert len(loaded) == 1 and loaded[0]['source_id'] == provider.frozen_refs[0]
+    assert assembly and assembly[0]['injected_sources'] == list(provider.frozen_refs)
+    assert summarize_run(output)['evidence_issues'] == []

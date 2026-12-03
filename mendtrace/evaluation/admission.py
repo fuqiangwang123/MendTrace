@@ -20,7 +20,7 @@ from .dataset import checksum, load_frozen_dataset
 from .results import read_document, verify_report_bundle, write_document
 
 
-def prepare_case_task(case, source, commit, root, purpose):
+def prepare_case_task(case, source, commit, root, purpose, *, skill_refs=()):
     source, root = checked_path(Path(source).absolute()), checked_path(Path(root).absolute())
     if root.is_relative_to(source) or (root / 'facts.sqlite').exists() or (root / 'tasks').exists():
         raise ValueError('fresh task state outside the admitted source required')
@@ -29,7 +29,7 @@ def prepare_case_task(case, source, commit, root, purpose):
             or (source / 'tests/test_app.py').read_bytes() != case.tests.encode()):
         raise ValueError('admitted synthetic source changed')
     spec = TaskSpec(case.id + '-' + purpose + '-' + uuid.uuid4().hex[:8], 'local_issue', case.issue, snapshot.repository_id, commit,
-                    ('src/app.py',), (), ('tests', 'LICENSE'), 'exec', 'verify')
+                    ('src/app.py',), (), ('tests', 'LICENSE'), 'exec', 'verify', skill_refs=skill_refs)
     handle = prepare_workspace(snapshot, spec, root / 'tasks', profiles=ProfileCatalog(['exec'], ['verify']))
     store = TaskStore(Database(root / 'facts.sqlite'))
     store.create(spec)

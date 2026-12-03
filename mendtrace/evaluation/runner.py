@@ -30,7 +30,8 @@ def run_case(case, admission, output, cli, *, additions=(), limits=None, context
     verification = VerificationProfile.from_dict(admission['profile'])
     if verification.sha256 != admission['profile_hash']:
         raise ValueError('admitted profile changed')
-    store, spec, handle = prepare_case_task(case, source, admission['source_commit'], output, 'trial')
+    refs = getattr(context_factory, 'frozen_refs', ()) if context_factory is not None else ()
+    store, spec, handle = prepare_case_task(case, source, admission['source_commit'], output, 'trial', skill_refs=refs)
     if spec.repository_id != admission['repository_id'] or admission['case_content_sha256'] != case.content_sha256:
         raise ValueError('admitted source identity changed')
     arguments = {'file_path': 'src/app.py', 'content': case.fixed_source}

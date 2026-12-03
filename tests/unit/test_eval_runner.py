@@ -100,3 +100,24 @@ def test_engine_change_during_trial_cannot_be_verified(evaluation, tmp_path, mon
     result = engine.run(tmp_path / 'changed', case_ids=[ids[0]])
     assert result['results'][0]['verdict'] == 'unknown'
     assert result['results'][0]['reason'] == 'engine_changed_during_run'
+
+
+def test_selected_skill_refs_are_frozen_before_task_preparation(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    reference = 'skill-' + 'f' * 64
+    factory = SimpleNamespace(frozen_refs=(reference,))
+    case = load_frozen_dataset().cases[0]
+    admission = {'source': str(tmp_path / 'source'), 'source_commit': 'b' * 40,
+                 'profile': {}, 'profile_hash': 'a' * 64}
+    monkeypatch.setattr(runner.VerificationProfile, 'from_dict', lambda _: SimpleNamespace(sha256='a' * 64))
+    captured = []
+
+    def prepare(*args, **kwargs):
+        captured.append(kwargs.get('skill_refs'))
+        raise ValueError('stop before controller, Docker or model')
+
+    monkeypatch.setattr(runner, 'prepare_case_task', prepare)
+    with pytest.raises(ValueError, match='stop before controller'):
+        runner.run_case(case, admission, tmp_path / 'run', None, context_factory=factory)
+    assert captured == [(reference,)]

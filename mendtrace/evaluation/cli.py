@@ -16,6 +16,9 @@ def main(argv=None):
     execute.add_argument('--output', type=Path, required=True)
     execute.add_argument('--case', dest='case_ids', action='append')
     execute.add_argument('--model', choices=['scripted'], default='scripted')
+    execute.add_argument('--skill', action='append', default=[], help='Explicit qualified-name@hash')
+    execute.add_argument('--skill-user-root', type=Path)
+    execute.add_argument('--skill-project-root', type=Path)
     summary = commands.add_parser('summary', help='Recompute metrics from original case records and report evidence')
     summary.add_argument('output', type=Path)
     comparison = commands.add_parser('compare', help='Compare frozen runs changing exactly one enhancement')
@@ -30,7 +33,14 @@ def main(argv=None):
         from .runner import EvaluationRunner, summarize_run
         if args.action == 'run':
             from ..execution.doctor import DockerCLI
-            result = EvaluationRunner(args.admission, DockerCLI()).run(args.output, case_ids=args.case_ids)
+            options = {}
+            if args.skill:
+                from ..skills.context import SkillContextProvider
+                roots = {name: path for name, path in [('user', args.skill_user_root), ('project', args.skill_project_root)] if path is not None}
+                options = {'enhancement': 'skills', 'context_factory': SkillContextProvider(roots, args.skill)}
+            elif args.skill_user_root or args.skill_project_root:
+                raise ValueError('roots require explicit pinned skill selection')
+            result = EvaluationRunner(args.admission, DockerCLI()).run(args.output, case_ids=args.case_ids, **options)
         else:
             result = summarize_run(args.output)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False))
