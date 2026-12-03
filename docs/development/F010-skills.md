@@ -82,3 +82,11 @@ Python知识：frozen dataclass表达不可变元数据，但不使外部文件�
 同一实际源码指纹、Python/platform、已冻结8题准入、脚本答案、预算、镜像和有序分母下重新执行两组真实Agent→Docker→Verifier：无Skill8/8、有Skill8/8；各16请求/24动作、0工具失败，逐题耗时合计159.97秒和155.13秒。差值0，Token和费用null；这不是模型能力提升或性能优势结论。两组全部独立报告再验无问题，有Skill每题导出匹配的loaded与assembled来源事件。原工作树未使用的model_factory草稿包含在两组相同引擎指纹，未导入/调用或提交；接受候选排除该未归属草稿，不拿后续提交SHA替代原始指纹。
 
 转发冻结引用测试先RED失败（prepare_case_task未收到refs），后GREEN；扩大评测CLI/runner/对照16项通过，增加加载事件插入后故障回滚检查，旧事件逐字节未变且0模型调用。独立Docker smoke作为CI已有测试文件的新用例运行，保持原无增强/损坏报告测试，不降低断言。
+
+## F010完整功能本地集中验收（2026-12-03）
+
+六个子任务均已独立本地验收并实际提交：d9541b0、ce6fba5、76a3b0b、02a8492、a1017a7、6c7ab67。来源登记/名称/hash/只读资源/预算审计/对照均按真实实现复核，保留原MCP及chat路径。
+官方scripts/verify.py --short-temp --demo真实通过：1337 passed、63 skipped、1 deselected（561.63秒），工程/Ruff/compileall/pip check/离线demo全部0。63项跳过包含默认不启用Docker及Windows平台限制，不算通过；本功能另真实运行8+8题Docker及新增Skill smoke1 passed41.70秒。HTTP故障夹具stderr诊断保留。
+--short-temp是修复此前真实发现的Windows深路径测试工件问题：创建新的独立短TEMP并显式pytest basetemp，不改变检查项、断言或系统配置，不删除已有目录；独立测试证明父环境和已有用户标记未变，模型环境及PYTEST_ADDOPTS仍从子进程移除。默认模式兼容。旧F009深路径失败日志保留，不篡改成通过。
+打包/Twine/分发边界通过；安装wheel109个Python源逐字节匹配，资源43 passed/1 skipped（14.66秒，原warning保留），新增安装后真实skills list/show/hash错误退出检查。仅向专用wheel环境补装缺失的固定PyYAML6.0.4，项目环境已存在，不重复安装全套依赖或调用模型API。
+完整中文学习记录、代码/测试质量/安全审查完成，原许可证/来源保留；已核验Public origin/develop及六条待同步功能提交。尚需最终提交、完整待Push历史/公开快照敏感检查、普通Push、远端SHA及该SHA的CI；门禁保持REVIEW_REQUIRED，不能以本地通过提前宣称F010远端完成。

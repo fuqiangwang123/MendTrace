@@ -465,3 +465,11 @@ SQLite短事务复核版本后写context.skill_loaded：限定来源、相对路
 手动调试可在provider.__call__核验输入hash、Agent._full_messages观察dropped_sources、ToolDispatcher权限判断和EventSink事务处设置断点。面试：为什么hash引用不能赋权？hash只冻结内容和可复现选择；授权仍由冻结任务/策略/审批决定。为什么分两种审计事件？加载只说明读取，预算可能丢弃，不能将加载计为注入。
 
 F010.6实际固定8题无/有Skill各8/8，0差值；16请求/24动作分别保留，Token/费用null，仅已知答案脚本协议验收。两侧全部报告再次校验且增强组逐题SQLite来源/注入事件一致，未测真实模型收益。provider引用在任务准备前冻结，eval CLI明确根与hash，没有付费模型入口；冻结引用转发先RED后16项软件GREEN，插入后审计故障回滚也通过。继续完整F010集中验收，不提前功能COMPLETED。
+
+## F010完整功能本地集中验收（2026-12-03）
+
+六个子任务均已独立本地验收并实际提交：d9541b0、ce6fba5、76a3b0b、02a8492、a1017a7、6c7ab67。来源登记/名称/hash/只读资源/预算审计/对照均按真实实现复核，保留原MCP及chat路径。
+官方scripts/verify.py --short-temp --demo真实通过：1337 passed、63 skipped、1 deselected（561.63秒），工程/Ruff/compileall/pip check/离线demo全部0。63项跳过包含默认不启用Docker及Windows平台限制，不算通过；本功能另真实运行8+8题Docker及新增Skill smoke1 passed41.70秒。HTTP故障夹具stderr诊断保留。
+--short-temp是修复此前真实发现的Windows深路径测试工件问题：创建新的独立短TEMP并显式pytest basetemp，不改变检查项、断言或系统配置，不删除已有目录；独立测试证明父环境和已有用户标记未变，模型环境及PYTEST_ADDOPTS仍从子进程移除。默认模式兼容。旧F009深路径失败日志保留，不篡改成通过。
+打包/Twine/分发边界通过；安装wheel109个Python源逐字节匹配，资源43 passed/1 skipped（14.66秒，原warning保留），新增安装后真实skills list/show/hash错误退出检查。仅向专用wheel环境补装缺失的固定PyYAML6.0.4，项目环境已存在，不重复安装全套依赖或调用模型API。
+完整中文学习记录、代码/测试质量/安全审查完成，原许可证/来源保留；已核验Public origin/develop及六条待同步功能提交。尚需最终提交、完整待Push历史/公开快照敏感检查、普通Push、远端SHA及该SHA的CI；门禁保持REVIEW_REQUIRED，不能以本地通过提前宣称F010远端完成。

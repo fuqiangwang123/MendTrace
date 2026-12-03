@@ -1639,7 +1639,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "未选正文不注入；来源/hash固定；不执行脚本或扩权；超限拒绝",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1648,8 +1648,8 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         "tests/integration/test_eval_docker_smoke.py"
       ],
       "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json",
-      "commit_sha": null,
-      "backup_status": "NOT_COMMITTED",
+      "commit_sha": "6c7ab67b917cfa337d888d54b696c330d7cc9533",
+      "backup_status": "LOCAL_COMMITTED",
       "ci_status": "NOT_RUN"
     },
     {
@@ -2075,11 +2075,19 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "ci_status": "SUCCESS"
     },
     "F010": {
-      "status": "IN_PROGRESS",
-      "evidence": [],
+      "status": "REVIEW_REQUIRED",
+      "evidence": [
+        "docs/development/F010-skills.md",
+        "official scripts/verify.py --short-temp --demo:1337 passed,63 skipped,1 deselected; Ruff/compileall/pip check/engineering/demo passed",
+        "same-source scripted Docker comparison:8/8 baseline and8/8 skills,delta0; all16 reports revalidated; no real model effect",
+        "Docker selected-skill CI smoke:1 passed41.70s",
+        "build/Twine/distribution passed; installed wheel109 exact source files; resources43 passed1 skipped; explicit skills CLI verified",
+        "dedicated code/test quality/security review passed; awaiting source push and exact-SHA CI"
+      ],
       "commit_sha": null,
       "backup_status": "NOT_PUSHED",
-      "ci_status": "NOT_RUN"
+      "ci_status": "NOT_RUN",
+      "checkpoint": ".local/development/checkpoints/scheduled-20261202T223611Z.json"
     },
     "F011": {
       "status": "PENDING",
