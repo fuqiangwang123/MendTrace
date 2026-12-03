@@ -24,6 +24,10 @@ def main(argv=None):
     confirm.add_argument('--repository-scope', action='store_true')
     show = commands.add_parser('show')
     show.add_argument('entry_id')
+    search = commands.add_parser('search')
+    search.add_argument('--repository-id', required=True)
+    search.add_argument('--commit', required=True)
+    search.add_argument('--query', required=True)
     args = parser.parse_args(argv)
     try:
         if not args.database.is_file():
@@ -36,6 +40,9 @@ def main(argv=None):
         elif args.action == 'confirm':
             result = store.confirm(args.entry_id,args.revision,args.content_hash,
                                    human_confirmed=args.human_confirmed,repository_scope=args.repository_scope)
+        elif args.action == 'search':
+            from .retrieval import search
+            result = search(store,args.repository_id,args.commit,args.query)
         else:
             result = store.get(args.entry_id)
         print(json.dumps(result,ensure_ascii=False))

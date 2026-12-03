@@ -45,3 +45,15 @@ def test_filters_before_recall(memory):
     assert eligible(memory,'repo','b'*40) == []
     memory.clock = lambda: 101
     assert eligible(memory,'repo','a'*40) == []
+
+
+def test_search_is_explicit_filtered_and_deterministic(memory):
+    from mendtrace.memory.retrieval import search
+    entries = [memory.propose('repo','a'*40,body) for body in ['pytest tests', 'pytest unit', 'irrelevant']]
+    for entry in entries:
+        memory.confirm(entry['id'],1,entry['content_hash'],human_confirmed=True)
+    hits = search(memory,'repo','a'*40,'pytest')
+    assert [item['id'] for item in hits] == sorted(item['id'] for item in entries[:2])
+    assert search(memory,'other','a'*40,'pytest') == []
+    with pytest.raises(MemoryError):
+        search(memory,'repo','a'*40,'')
