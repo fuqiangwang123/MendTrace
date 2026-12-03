@@ -75,3 +75,14 @@ Windows四个Python版本均1442 passed/67 skipped/1 deselected；Linux/macOS八
 前述1445项为兼容修正之前的本轮完整回归，不能替代新代码验证。新增显式关闭思考选项后，在不含草稿的兼容快照对模型/配置/故障/内核/chat/LiteLLM/凭据与夹具组合复验 **124 passed，24.39秒**；随后扩展真实OpenAI SDK本地HTTP参数检查，与模型/配置/故障组合 **33 passed，10.51秒**。两组有重叠，不相加为新测试总量。HTTP仅127.0.0.1、假Key、trust_env=False；验证thinking字段在HTTP JSON中实际出现/默认不出现，503只请求一次，无SDK隐式重试；没有真实服务请求。
 
 mypy新快照仍139 errors/43 files/124源码；Ruff/工程检查通过，重新Build/Twine/分发边界均退出0，代码行数在公开快照重算后回写，保留未跟踪草稿。原工作区一次内核组合120 passed/1 failed：仅现有草稿导致source-count期望125，与公开124不符；未删除草稿或降低断言，公开快照同断言通过。新代码精确完整回归/跨平台/Docker/安装以其后续提交CI为准。
+
+
+### 兼容修正精确源码CI与交付回执
+
+源码 **7167db4288d0c45fcdc0f035b096ffe247539d23** 已普通push develop，[CI47090230041](https://github.com/fuqiangwang123/MendTrace/actions/runs/47090230041)实查completed/success，**16/16作业全部success**。覆盖Linux/macOS/Windows × Python3.10–3.13、指定Docker、lint、打包与安装。已抽取代表完整日志：Windows3.11 **1451 passed/67 skipped/1 deselected**（249.75秒）；Linux3.11 **1453 passed/65 skipped/1 deselected**（57.45秒）；macOS3.10 **1453 passed/65 skipped/1 deselected**（225.46秒）；Docker **92 passed**（133.49秒）。矩阵不能相加当不同测试总量，也不外推任意系统配置。
+
+新模型修正wheel再次独立安装验证：124源文件逐字节一致，43 passed/1 skipped/1 anyio重写warning，15.44秒，compat-wheel.log。源提交4c335d8的CI47089104522也已completed/success；它不代替后续模型修正7167db4的门禁。旧回执7a45c19的CI47074933758已解除TLS遗留。CLI查询曾TLS超时，使用GitHub连接器实际取得状态/作业/日志，非推测成功。
+
+候选及7a45c19后两项提交历史Gitleaks均退出0无命中；未跟踪工厂草稿不提交。main仍c5d1127，未合并、打正式标签或Release。最终纯文档回执的轻量CI在其提交后另验，最终交付说明列实际SHA/状态，不用旧源码绿色冒充新提交。
+
+本轮停止边界：用户指南/人工环境已可用；139条类型诊断和审阅覆盖限制如实保留；全部真实模型案例待本人；无真实模型API请求或相关消费，无专项压力。正式发布仍未放行。

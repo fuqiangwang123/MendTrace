@@ -62,3 +62,5 @@ Ruff 与 compileall 不是完整类型检查器。项目尚无本轮 mypy/pyrigh
 专项压力本轮依用户要求取消，个人原型阶段非必要；已有正常取消、预算、SQLite、资源和固定规模仓库逻辑保持原标准。正式发布和真实人工验收尚未放行；所有人工案例保持待人工验收。完整类型诊断未通过，长篇历史材料未重新逐行校对的范围已披露，不把结构清点当逐行认证。
 
 追加兼容修正：AUD-006发现当前DeepSeek思考工具协议与受控推理剥离边界不匹配，增加显式disabled参数（Config/CLI/run/SingleAttemptModel），保留默认请求与隐私边界。不是重新开发模型层，具体离线验证及真实未验限制见TEST_VERIFICATION及用户指南02。
+
+最终源码7167db4已push，[CI47090230041](https://github.com/fuqiangwang123/MendTrace/actions/runs/47090230041)16/16 success；新DeepSeek配置修正纳入完整矩阵。详细数量/跳过/范围见TEST_VERIFICATION。手册与体验资源已具备，类型139条未通过和非逐行审阅边界保留，真实模型均待本人，不放行正式发布。

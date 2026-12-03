@@ -14,7 +14,7 @@ git --version
 docker version
 ```
 
-预期：前两条显示版本，Docker 同时显示 Client/Server；只有 Client 不代表执行面可用。Python 不存在时安装自己的 Python，Git 不存在则安装 Git；Docker 不可用时仍可做 L01–L03、Skills/Memory离线操作，但不能验收受控修复。不要使用宿主回退。
+预期：前两条显示版本，Docker 同时显示 Client/Server；只有 Client 不代表执行面可用。Python 不存在时安装自己的 Python，Git 不存在则安装 Git；Docker 不可用时仍可做 L01/L02；已有夹具可继续Skills/Memory离线管理。首次准备本手册统一夹具需先取得真实镜像ID，L03按完整环境准备后操作；不能验收受控修复。不要使用宿主回退。
 
 已有 `.venv` 时直接使用其中解释器。首次安装且不存在该目录时：
 

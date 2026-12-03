@@ -26,3 +26,5 @@
 开发分支保持develop；不合并main、不创建正式标签/Release、不修改可见性、不操作定时任务。按用户指南先体验，再据真实反馈决定发布。
 
 DeepSeek协议补查发现AUD-006：已通过最小显式关闭思考的配置修正接入路径，默认请求不变；用户指南02配置增加MENDTRACE_THINKING_MODE=disabled。此前纯文档/资源提交的CI不能替代该后续代码修正的精确CI。真实DeepSeek仍需本人执行。
+
+最终源码门禁：[7167db4 / CI47090230041](https://github.com/fuqiangwang123/MendTrace/actions/runs/47090230041)全部16作业成功，含当前兼容修正、跨平台、92项Docker与安装。工程门禁通过不改变类型139条未通过和本人真实验收待做的结论；手册及人工环境准备完成，正式发布仍待评审。

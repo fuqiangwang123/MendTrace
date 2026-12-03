@@ -145,7 +145,7 @@ Pop-Location
 
 观察位置：证据C的state/approvals/计数、checkout diff、独立报告；本例无任务输出时记录终端和源码状态。常见失败先按统一归因及06检查。退出D、恢复E适用；从失败现场保存证据再开新任务，不覆盖。
 
-学习与阅读顺序：TaskController._repair → Agent → ToolDispatcher → DockerBackend → Verifier.verify_candidate；理解模型意图和事实分离。
+学习与阅读顺序：TaskController._repair → Agent → ToolDispatcher → DockerBackend → Verifier.verify_patch；理解模型意图和事实分离。
 
 ## L06 拒绝写入、精确审批与路径边界
 

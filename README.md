@@ -97,3 +97,5 @@ F010：显式、hash绑定的产品Skills Runtime已验收。F011：Python AST�
 ## 中文用户操作与人工验收
 
 从[用户指南唯一入口](docs/user-guide/00-START-HERE.md)开始：安装、模型配置、12个体验案例、74子任务覆盖表与学习路线。真实模型操作仅由使用者亲自执行，所有人工验收状态初始均待验。
+
+当前DeepSeek多轮工具体验请按[模型配置指南](docs/user-guide/02-MODEL-CONFIGURATION.md)显式设置 `MENDTRACE_THINKING_MODE=disabled`；受控模式不回传私有推理，不能仅改Base URL就保证默认思考协议可用。真实服务尚待使用者亲自验证。

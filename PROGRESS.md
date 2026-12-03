@@ -545,3 +545,5 @@ F011正式验收回执（2026-12-03）：源提交aa300dbeb1d454099faa783d3d5b04
 本轮本地回执：公开快照1445 passed/67 skipped/1 deselected，wrapper全退出0；最终资源3 passed、49条CLI符合预期；25块PowerShell语法无误；打包/安装及敏感扫描通过。mypy139条仍未通过。新提交/Push/CI待提交后核实，不能与本地结果混写。
 
 后续协议补查修复AUD-006：DeepSeek思考工具协议要求推理回传，受控隐私边界不持久化推理；新增显式MENDTRACE_THINKING_MODE=disabled，默认供应商请求不变。公开组合124 passed，SDK本地HTTP等33 passed；重新打包/静态通过，mypy仍139条。最终以兼容修正提交的精确CI为准，无真实API。
+
+最终源码7167db4已push，[CI47090230041](https://github.com/fuqiangwang123/MendTrace/actions/runs/47090230041)16/16 success，代表Windows1451、Linux/macOS1453，Docker92，独立wheel43 passed/1 skipped。中文指南及人工环境准备完成；类型139条未通过，真实模型人工验收全部待本人，main/Release未操作。最终文档回执CI单独核验。
