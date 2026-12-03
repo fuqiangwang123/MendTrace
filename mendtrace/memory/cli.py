@@ -28,6 +28,13 @@ def main(argv=None):
     search.add_argument('--repository-id', required=True)
     search.add_argument('--commit', required=True)
     search.add_argument('--query', required=True)
+    for name in ('update','disable','delete'):
+        command = commands.add_parser(name)
+        command.add_argument('entry_id')
+        command.add_argument('--revision',type=int,required=True)
+        if name == 'update':
+            command.add_argument('--content-file',type=Path,required=True)
+    commands.add_parser('cleanup')
     args = parser.parse_args(argv)
     try:
         if not args.database.is_file():
@@ -43,6 +50,14 @@ def main(argv=None):
         elif args.action == 'search':
             from .retrieval import search
             result = search(store,args.repository_id,args.commit,args.query)
+        elif args.action == 'update':
+            with args.content_file.open('rb') as stream:
+                content = stream.read(16385).decode('utf-8')
+            result = store.update(args.entry_id,args.revision,content)
+        elif args.action in {'disable','delete'}:
+            result = store.change_status(args.entry_id,args.revision,delete=args.action == 'delete')
+        elif args.action == 'cleanup':
+            result = store.cleanup_expired()
         else:
             result = store.get(args.entry_id)
         print(json.dumps(result,ensure_ascii=False))

@@ -65,3 +65,36 @@ class MemoryStore:
             connection.execute('UPDATE memory_revisions SET confirmed_at=? WHERE entry_id=? AND revision=?',
                                (self.clock(), entry_id, revision))
         return self.get(entry_id)
+
+    def update(self, entry_id, expected_revision, content):
+        hashed = content_hash(content)
+        with self.database.transaction() as connection:
+            row = connection.execute('SELECT * FROM memory_entries WHERE id=?', (entry_id,)).fetchone()
+            if row is None or row['status'] in {'deleted','expired'} or type(expected_revision) is not int or row['current_revision'] != expected_revision:
+                raise MemoryError('memory revision conflict or unavailable')
+            revision = expected_revision + 1
+            # A new body always requires a new explicit human confirmation.
+            connection.execute('UPDATE memory_entries SET current_revision=?,status=? WHERE id=?', (revision,'proposed',entry_id))
+            connection.execute('INSERT INTO memory_revisions VALUES (?,?,?, ?,NULL,?,NULL,?)',
+                               (entry_id,revision,content,hashed,json.dumps(['manual']),self.clock()))
+        return self.get(entry_id)
+
+    def change_status(self, entry_id, expected_revision, *, delete=False):
+        with self.database.transaction() as connection:
+            row = connection.execute('SELECT * FROM memory_entries WHERE id=?',(entry_id,)).fetchone()
+            if row is None or type(expected_revision) is not int or row['current_revision'] != expected_revision or row['status'] == 'deleted':
+                raise MemoryError('memory revision conflict or unavailable')
+            connection.execute('UPDATE memory_entries SET status=? WHERE id=?',('deleted' if delete else 'disabled',entry_id))
+            if delete:
+                connection.execute('PRAGMA secure_delete=ON')
+                connection.execute("UPDATE memory_revisions SET content=NULL,evidence_refs='[]' WHERE entry_id=?",(entry_id,))
+        return self.get(entry_id)
+
+    def cleanup_expired(self):
+        with self.database.transaction() as connection:
+            connection.execute('PRAGMA secure_delete=ON')
+            ids = [row[0] for row in connection.execute("SELECT id FROM memory_entries WHERE expires_at<=? AND status NOT IN ('deleted','expired')",(self.clock(),))]
+            for entry_id in ids:
+                connection.execute("UPDATE memory_entries SET status='expired' WHERE id=?",(entry_id,))
+                connection.execute("UPDATE memory_revisions SET content=NULL,evidence_refs='[]' WHERE entry_id=?",(entry_id,))
+        return {'expired_entries':len(ids)}
