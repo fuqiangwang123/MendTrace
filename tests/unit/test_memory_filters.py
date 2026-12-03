@@ -1,5 +1,6 @@
 import pytest
 
+from mendtrace.memory.retrieval import eligible
 from mendtrace.memory.store import MemoryError, MemoryStore
 from mendtrace.storage.database import Database
 
@@ -33,3 +34,14 @@ def test_unknown_repository_and_duplicate_rejected(memory):
     memory.propose('repo', 'a'*40, 'text')
     with pytest.raises(MemoryError):
         memory.propose('repo', 'a'*40, 'text')
+
+
+def test_filters_before_recall(memory):
+    entry = memory.propose('repo','a'*40,'pytest',expires_at=101)
+    assert eligible(memory,'repo','a'*40) == []
+    memory.confirm(entry['id'],1,entry['content_hash'],human_confirmed=True)
+    assert len(eligible(memory,'repo','a'*40)) == 1
+    assert eligible(memory,'other','a'*40) == []
+    assert eligible(memory,'repo','b'*40) == []
+    memory.clock = lambda: 101
+    assert eligible(memory,'repo','a'*40) == []
