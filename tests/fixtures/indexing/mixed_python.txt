@@ -1,0 +1,12 @@
+import os.path as p
+from .local import name as alias
+
+@decorate
+class Outer:
+    @wrap
+    async def work(self):
+        def nested():
+            return alias
+        return nested()
+
+raise RuntimeError("fixture must never be imported or executed")

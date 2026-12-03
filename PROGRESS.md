@@ -473,3 +473,5 @@ F010.6实际固定8题无/有Skill各8/8，0差值；16请求/24动作分别保�
 --short-temp是修复此前真实发现的Windows深路径测试工件问题：创建新的独立短TEMP并显式pytest basetemp，不改变检查项、断言或系统配置，不删除已有目录；独立测试证明父环境和已有用户标记未变，模型环境及PYTEST_ADDOPTS仍从子进程移除。默认模式兼容。旧F009深路径失败日志保留，不篡改成通过。
 打包/Twine/分发边界通过；安装wheel109个Python源逐字节匹配，资源43 passed/1 skipped（14.66秒，原warning保留），新增安装后真实skills list/show/hash错误退出检查。仅向专用wheel环境补装缺失的固定PyYAML6.0.4，项目环境已存在，不重复安装全套依赖或调用模型API。
 完整中文学习记录、代码/测试质量/安全审查完成，原许可证/来源保留；已核验Public origin/develop及六条待同步功能提交。尚需最终提交、完整待Push历史/公开快照敏感检查、普通Push、远端SHA及该SHA的CI；门禁保持REVIEW_REQUIRED，不能以本地通过提前宣称F010远端完成。
+
+F010源码e34e818已普通Push并核对Public origin/develop，CI47001137686实际运行中、16 jobs中5 success/0 failure，仍REVIEW_REQUIRED。跨功能依赖未放行；F011只依赖已完成F002/F004/F005/F006，在同一guard开始.1。受限标准库语法解析与12项夹具测试先RED后GREEN，不执行源码，原byte hash/安全错误/编码/边界真实核验；缓存、地图、检索均尚未完成。
