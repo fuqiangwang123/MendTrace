@@ -20,13 +20,19 @@ class MemoryStore:
     def __init__(self, database, *, clock=time.time):
         self.database, self.clock = database, clock
 
-    def propose(self, repository_id, commit, content, *, expires_at=None):
+    def propose(self, repository_id, commit, content, *, expires_at=None, source_task=None, verification_id=None):
         hashed = content_hash(content)
         if not isinstance(commit, str) or len(commit) != 40 or any(c not in '0123456789abcdef' for c in commit):
             raise MemoryError('exact commit required')
         if expires_at is not None and (type(expires_at) not in (int, float) or not math.isfinite(expires_at) or expires_at <= self.clock()):
             raise MemoryError('future finite expiration required')
         entry_id = uuid.uuid4().hex
+        references = ['manual']
+        if source_task is not None:
+            from .sources import check_source
+            references = check_source(self,source_task,verification_id,repository_id,commit)
+        elif verification_id is not None:
+            raise MemoryError('verification requires source task')
         with self.database.transaction() as connection:
             if not connection.execute('SELECT 1 FROM repositories WHERE id=?', (repository_id,)).fetchone():
                 raise MemoryError('registered repository required')
@@ -37,8 +43,8 @@ class MemoryStore:
                 raise MemoryError('duplicate proposal')
             connection.execute('INSERT INTO memory_entries VALUES (?,?,?,?,?,1)',
                                (entry_id, repository_id, commit, 'proposed', expires_at))
-            connection.execute('INSERT INTO memory_revisions VALUES (?,1,?,?,NULL,?,NULL,?)',
-                               (entry_id, content, hashed, json.dumps(['manual']), self.clock()))
+            connection.execute('INSERT INTO memory_revisions VALUES (?,1,?,?,?,?,NULL,?)',
+                               (entry_id, content, hashed, source_task, json.dumps(references), self.clock()))
         return self.get(entry_id)
 
     def get(self, entry_id):

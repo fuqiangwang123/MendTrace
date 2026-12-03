@@ -46,7 +46,7 @@ class ScopedWriteApproval:
 
 class TaskController:
     def __init__(self, store, handle, model, execution_profile, verification_profile, *, cli=None, lease=None,
-                 max_candidates=3, approval_plan=(), context_additions=(), index_tools=False, repo_map_tokens=0):
+                 max_candidates=3, approval_plan=(), context_additions=(), index_tools=False, repo_map_tokens=0, memory_refs=()):
         spec, _ = verify_handle(handle)
         if (not isinstance(model, BudgetedModelClient) or model.manager.store is not store or model.manager.task_id != spec.task_id
                 or store.spec(spec.task_id).input_hash != spec.input_hash or execution_profile.id != spec.execution_profile_id
@@ -69,6 +69,8 @@ class TaskController:
         self.execution_profile, self.verification_profile, self.cli = execution_profile, verification_profile, cli
         self.lease, self.max_candidates, self.approval_plan = lease, max_candidates, tuple(tuple(batch) for batch in approval_plan)
         self.additions = tuple(context_additions)
+        from ..memory.context import MemoryContextProvider
+        self.memory_provider = MemoryContextProvider(store,spec,memory_refs)
         self.agent = self.backend = self.verifier = None
         self.failure_type = None
         self.run_id, self.session_id = uuid.uuid4().hex, 'task-' + digest(spec.task_id.encode())[:12] + '-' + uuid.uuid4().hex
@@ -164,10 +166,12 @@ class TaskController:
             self.agent = Agent(self.model, dispatcher=dispatcher, max_rounds=self.model.manager.limits.max_rounds,
                                max_context_tokens=self.model.capabilities.context_window, on_checkpoint=self._checkpoint)
             self.agent.context_additions = list(self.additions)
+            if self.spec.memory_refs:
+                self.agent.context_providers.append(self.memory_provider)
             if self.repo_map_tokens:
                 from ..indexing.query import IndexService
                 from ..indexing.repomap import RepoMapContextProvider
-                self.agent.context_providers = [RepoMapContextProvider(IndexService(self.store, self.handle), self.repo_map_tokens)]
+                self.agent.context_providers.append(RepoMapContextProvider(IndexService(self.store, self.handle), self.repo_map_tokens))
             self._checkpoint(self.agent)
             self.store.link_session(self.spec.task_id, self.session_id, lease=self.lease)
             with self.store.database.transaction() as connection:

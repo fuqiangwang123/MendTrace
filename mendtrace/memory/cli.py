@@ -16,6 +16,8 @@ def main(argv=None):
     propose.add_argument('--commit', required=True)
     propose.add_argument('--content-file', type=Path, required=True)
     propose.add_argument('--expires-at', type=float)
+    propose.add_argument('--source-task')
+    propose.add_argument('--verification-id')
     confirm = commands.add_parser('confirm')
     confirm.add_argument('entry_id')
     confirm.add_argument('--revision', type=int, required=True)
@@ -43,7 +45,8 @@ def main(argv=None):
         if args.action == 'propose':
             with args.content_file.open('rb') as stream:
                 raw = stream.read(16385)
-            result = store.propose(args.repository_id, args.commit, raw.decode('utf-8'), expires_at=args.expires_at)
+            result = store.propose(args.repository_id, args.commit, raw.decode('utf-8'), expires_at=args.expires_at,
+                                   source_task=args.source_task,verification_id=args.verification_id)
         elif args.action == 'confirm':
             result = store.confirm(args.entry_id,args.revision,args.content_hash,
                                    human_confirmed=args.human_confirmed,repository_scope=args.repository_scope)
@@ -60,6 +63,9 @@ def main(argv=None):
             result = store.cleanup_expired()
         else:
             result = store.get(args.entry_id)
+        from .context import reference
+        if isinstance(result,dict) and 'current_revision' in result:
+            result['reference_id'] = reference(result)
         print(json.dumps(result,ensure_ascii=False))
         return 0
     except (ValueError,OSError,StorageError):

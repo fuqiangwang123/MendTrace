@@ -13,7 +13,8 @@ def eligible(store, repository_id, commit):
             WHERE e.repository_id=? AND e.version_scope IN (?, '*') AND e.status='confirmed'
             AND (e.expires_at IS NULL OR e.expires_at>?) AND r.confirmed_at IS NOT NULL AND r.content IS NOT NULL''',
             (repository_id, commit, store.clock())).fetchall()
-    return [dict(row) for row in rows]
+    from .sources import source_available
+    return [dict(row) for row in rows if source_available(store,dict(row))]
 
 
 def search(store, repository_id, commit, query, *, limit=10):
