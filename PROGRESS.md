@@ -1,8 +1,23 @@
 # MendTrace 工程进度
 
 更新：2026-12-03（Asia/Shanghai）。版本0.1.0；未发布PyPI/Release。
-当前阶段：F001—F011已完成远端验收；用户2026-12-03授权一次性完成F012，现已实现确认式Memory并进入集中验收，尚未宣称远端通过；定时任务未操作。权威状态见
+当前阶段：F001—F012均已完成远端验收；F012源码ae5db00对应CI47051975006全部16作业成功，最终系统8例全部verified且报告复算通过；定时任务未操作。权威状态见
 [任务队列](docs/development/task_index.md)，范围/依赖以PLANS及阶段七规格为准。
+
+## F012 确认式Memory完整验收（2026-12-03）
+
+七个子任务分别提交并完成集中验收：SQLite v8表/修订、提案及人工确认、仓库/commit/TTL过滤、
+显式关键词检索、更新重新确认/禁用/到期清理/删除、来源和F006预算上下文、固定无/有Memory对照。
+公开源码最终1438 passed/67 skipped/1 deselected，工程/Ruff/编译/依赖/Demo通过；
+真实Docker链路含来源确认→重启→另一Worktree召回与工件损坏拒绝；固定对照双方verified各2次脚本调用。
+公开wheel124个源码文件一致，安装wheel57 passed/1 warning，Build/Twine及敏感检查通过。
+最终源码普通push develop并核验精确CI：Linux/macOS/Windows、Python3.10—3.13等16作业全部成功，
+其中指定Docker92 passed143.18秒。原无关未跟踪模块保留且未进入公开提交或包。
+首次失败与修复记录见[F012中文学习笔记](docs/development/F012-memory.md)，
+系统检查及20问答见[系统验收](docs/development/system-acceptance.md)。不声称真实模型效果或用户已经掌握。
+CI证据：https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006 。main未合并，未发布Release/PyPI。
+系统最终8个冻结合成任务8/8准入及verified，16次脚本请求、24动作、0工具失败，报告复算无证据问题。
+准入加运行338.437秒；不据此宣称真实模型修复效果、Token收益或生产性能。完整20问答已交付系统验收文档。
 
 ## 已核验基线与授权
 

@@ -1838,7 +1838,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1847,12 +1847,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         ".local/development/f012/migration-final.xml:60 passed",
         ".local/development/f012/public-memory-final.xml:1 passed48.03s; fixed no/with Memory both verified,2 scripted calls each; verified source/restart/other Worktree and damaged evidence tested",
         ".local/development/f012/short-public-eval.xml:3 passed138.65s",
-        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured"
+        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006",
+        "docs/development/system-acceptance.md",
+        "Final clean public source:1438 passed67 skipped1 deselected762.24s; engineering/Ruff/compile/dependency/demo all0",
+        ".local/development/f012/final-system-evaluation.json:8/8 admitted and verified;16 scripted requests24 actions0 tool failures; all reports recomputed without evidence issues"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json",
       "commit_sha": "9d0e05477829f79b3120d03a0ac6cc02a21c1c88",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F012.2",
@@ -1868,7 +1872,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1877,12 +1881,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         ".local/development/f012/migration-final.xml:60 passed",
         ".local/development/f012/public-memory-final.xml:1 passed48.03s; fixed no/with Memory both verified,2 scripted calls each; verified source/restart/other Worktree and damaged evidence tested",
         ".local/development/f012/short-public-eval.xml:3 passed138.65s",
-        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured"
+        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006",
+        "docs/development/system-acceptance.md",
+        "Final clean public source:1438 passed67 skipped1 deselected762.24s; engineering/Ruff/compile/dependency/demo all0",
+        ".local/development/f012/final-system-evaluation.json:8/8 admitted and verified;16 scripted requests24 actions0 tool failures; all reports recomputed without evidence issues"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json",
       "commit_sha": "df899ce63cedb7ee2bd5119b6b0f3a02db2bfc5a",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F012.3",
@@ -1898,7 +1906,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1907,12 +1915,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         ".local/development/f012/migration-final.xml:60 passed",
         ".local/development/f012/public-memory-final.xml:1 passed48.03s; fixed no/with Memory both verified,2 scripted calls each; verified source/restart/other Worktree and damaged evidence tested",
         ".local/development/f012/short-public-eval.xml:3 passed138.65s",
-        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured"
+        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006",
+        "docs/development/system-acceptance.md",
+        "Final clean public source:1438 passed67 skipped1 deselected762.24s; engineering/Ruff/compile/dependency/demo all0",
+        ".local/development/f012/final-system-evaluation.json:8/8 admitted and verified;16 scripted requests24 actions0 tool failures; all reports recomputed without evidence issues"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json",
       "commit_sha": "16c6855aa25b8b8e87711d700aa909a412f94d5b",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F012.4",
@@ -1928,7 +1940,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1937,12 +1949,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         ".local/development/f012/migration-final.xml:60 passed",
         ".local/development/f012/public-memory-final.xml:1 passed48.03s; fixed no/with Memory both verified,2 scripted calls each; verified source/restart/other Worktree and damaged evidence tested",
         ".local/development/f012/short-public-eval.xml:3 passed138.65s",
-        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured"
+        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006",
+        "docs/development/system-acceptance.md",
+        "Final clean public source:1438 passed67 skipped1 deselected762.24s; engineering/Ruff/compile/dependency/demo all0",
+        ".local/development/f012/final-system-evaluation.json:8/8 admitted and verified;16 scripted requests24 actions0 tool failures; all reports recomputed without evidence issues"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json",
       "commit_sha": "92a7dda0c86ab819f581df111293d843d24a9b15",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F012.5",
@@ -1958,7 +1974,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1967,12 +1983,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         ".local/development/f012/migration-final.xml:60 passed",
         ".local/development/f012/public-memory-final.xml:1 passed48.03s; fixed no/with Memory both verified,2 scripted calls each; verified source/restart/other Worktree and damaged evidence tested",
         ".local/development/f012/short-public-eval.xml:3 passed138.65s",
-        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured"
+        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006",
+        "docs/development/system-acceptance.md",
+        "Final clean public source:1438 passed67 skipped1 deselected762.24s; engineering/Ruff/compile/dependency/demo all0",
+        ".local/development/f012/final-system-evaluation.json:8/8 admitted and verified;16 scripted requests24 actions0 tool failures; all reports recomputed without evidence issues"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json",
       "commit_sha": "81286736e091823b97584478ac97f4d3a8a1ddb8",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F012.6",
@@ -1988,7 +2008,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -1997,12 +2017,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         ".local/development/f012/migration-final.xml:60 passed",
         ".local/development/f012/public-memory-final.xml:1 passed48.03s; fixed no/with Memory both verified,2 scripted calls each; verified source/restart/other Worktree and damaged evidence tested",
         ".local/development/f012/short-public-eval.xml:3 passed138.65s",
-        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured"
+        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006",
+        "docs/development/system-acceptance.md",
+        "Final clean public source:1438 passed67 skipped1 deselected762.24s; engineering/Ruff/compile/dependency/demo all0",
+        ".local/development/f012/final-system-evaluation.json:8/8 admitted and verified;16 scripted requests24 actions0 tool failures; all reports recomputed without evidence issues"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json",
       "commit_sha": "159d4617b38549314a9a9b63fd48dc59ef273610",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     },
     {
       "id": "F012.7",
@@ -2018,7 +2042,7 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "LOCAL_COMPLETED",
+      "status": "COMPLETED",
       "acceptance": "未确认不召回；过滤生效；来源/revision可追溯；删除正文及索引；不扩权",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [
@@ -2027,12 +2051,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
         ".local/development/f012/migration-final.xml:60 passed",
         ".local/development/f012/public-memory-final.xml:1 passed48.03s; fixed no/with Memory both verified,2 scripted calls each; verified source/restart/other Worktree and damaged evidence tested",
         ".local/development/f012/short-public-eval.xml:3 passed138.65s",
-        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured"
+        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006",
+        "docs/development/system-acceptance.md",
+        "Final clean public source:1438 passed67 skipped1 deselected762.24s; engineering/Ruff/compile/dependency/demo all0",
+        ".local/development/f012/final-system-evaluation.json:8/8 admitted and verified;16 scripted requests24 actions0 tool failures; all reports recomputed without evidence issues"
       ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json",
       "commit_sha": "e78cbb0827ca0be484969f373c894af620fe0041",
-      "backup_status": "LOCAL_COMMITTED",
-      "ci_status": "NOT_RUN"
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS"
     }
   ],
   "execution_policy": {
@@ -2183,18 +2211,22 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json"
     },
     "F012": {
-      "status": "REVIEW_REQUIRED",
+      "status": "COMPLETED",
       "evidence": [
         "docs/development/F012-memory.md",
+        "docs/development/system-acceptance.md",
+        "Final clean public source:1438 passed67 skipped1 deselected762.24s; engineering/Ruff/compile/dependency/demo all0",
+        ".local/development/f012/final-system-evaluation.json:8/8 admitted and verified;16 scripted requests24 actions0 tool failures; all reports recomputed without evidence issues",
         ".local/development/f012/public-full-final.log",
         ".local/development/f012/migration-final.xml:60 passed",
         ".local/development/f012/public-memory-final.xml:1 passed48.03s; fixed no/with Memory both verified,2 scripted calls each; verified source/restart/other Worktree and damaged evidence tested",
         ".local/development/f012/short-public-eval.xml:3 passed138.65s",
-        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured"
+        ".local/development/f012/wheel-tests.xml:57 passed1 warning; public wheel124 exact source files; Build/Twine/secrets passed; no real model effect measured",
+        "https://github.com/fuqiangwang123/MendTrace/actions/runs/47051975006"
       ],
-      "commit_sha": "e78cbb0827ca0be484969f373c894af620fe0041",
-      "backup_status": "NOT_PUSHED",
-      "ci_status": "NOT_RUN",
+      "commit_sha": "ae5db00e5ef378a4c92d18f206ded1d10b0a3e06",
+      "backup_status": "PUSH_VERIFIED",
+      "ci_status": "SUCCESS",
       "checkpoint": ".local/development/checkpoints/interactive-20261203-f012.json"
     }
   },

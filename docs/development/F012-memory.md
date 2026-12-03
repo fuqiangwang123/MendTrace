@@ -76,6 +76,18 @@ VS Code断点建议依次放在MemoryStore.confirm、retrieval.eligible、Memory
 最终公开源码全量回归、重启跨Worktree链路和远端CI仍以真实收尾补记为准。
 重启跨Worktree链路已通过：公开源码镜像Docker最终测试1 passed48.03秒；
 同时覆盖无/有Memory两次独立verified、确认来源知识、重启、另一Worktree召回及工件损坏后的过滤。
+公开源码最终完整回归已通过：`python scripts/verify.py --short-temp --demo`，
+1438 passed/67 skipped/1 deselected，762.24秒；工程检查、Ruff、compileall、pip check及离线Demo全部退出0。
+环境为本机Windows/Python3.11，使用项目现有.venv在独立短路径公开源码副本运行；
+67项跳过包含需显式Docker镜像的用例及Windows缺少resource模块，Docker验收另行实际执行，未用跳过冒充隔离通过。
+安装包及公开源码检查均排除了原工作区已有的无关未跟踪模块；原文件原地保留。
+首次远端Docker作业因新增测试路径在YAML中多缩进被折叠为独立Shell命令失败，
+已统一缩进，并实际解析YAML确认单条完整pytest命令含新测试及require-docker标志；修复后重新验CI，不删测试。
+最终精确源码ae5db00已普通push develop，CI47051975006全部16作业成功；
+三OS及Python3.10—3.13矩阵、包和静态检查通过，指定Docker92 passed143.18秒。
+最终状态为F012完整验收通过；系统检查与20道项目问答另见system-acceptance.md。
+全部功能系统收尾：8个冻结合成任务全部准入、全部verified，16次脚本模型请求，24动作，0工具失败，
+报告复算evidence_issues为空；包含准入总耗时338.437秒，不声称真实模型效果。
 
 ## 面试问答与独立练习
 
