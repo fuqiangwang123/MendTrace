@@ -46,7 +46,7 @@ class ScopedWriteApproval:
 
 class TaskController:
     def __init__(self, store, handle, model, execution_profile, verification_profile, *, cli=None, lease=None,
-                 max_candidates=3, approval_plan=(), context_additions=(), index_tools=False):
+                 max_candidates=3, approval_plan=(), context_additions=(), index_tools=False, repo_map_tokens=0):
         spec, _ = verify_handle(handle)
         if (not isinstance(model, BudgetedModelClient) or model.manager.store is not store or model.manager.task_id != spec.task_id
                 or store.spec(spec.task_id).input_hash != spec.input_hash or execution_profile.id != spec.execution_profile_id
@@ -62,6 +62,9 @@ class TaskController:
         if type(index_tools) is not bool:
             raise ValueError('explicit index tool enablement required')
         self.index_tools = index_tools
+        if type(repo_map_tokens) is not int or not 0 <= repo_map_tokens <= 8192:
+            raise ValueError('explicit bounded RepoMap allocation required')
+        self.repo_map_tokens = repo_map_tokens
         self.store, self.handle, self.model, self.spec = store, handle, model, spec
         self.execution_profile, self.verification_profile, self.cli = execution_profile, verification_profile, cli
         self.lease, self.max_candidates, self.approval_plan = lease, max_candidates, tuple(tuple(batch) for batch in approval_plan)
@@ -161,6 +164,10 @@ class TaskController:
             self.agent = Agent(self.model, dispatcher=dispatcher, max_rounds=self.model.manager.limits.max_rounds,
                                max_context_tokens=self.model.capabilities.context_window, on_checkpoint=self._checkpoint)
             self.agent.context_additions = list(self.additions)
+            if self.repo_map_tokens:
+                from ..indexing.query import IndexService
+                from ..indexing.repomap import RepoMapContextProvider
+                self.agent.context_providers = [RepoMapContextProvider(IndexService(self.store, self.handle), self.repo_map_tokens)]
             self._checkpoint(self.agent)
             self.store.link_session(self.spec.task_id, self.session_id, lease=self.lease)
             with self.store.database.transaction() as connection:

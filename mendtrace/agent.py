@@ -82,6 +82,7 @@ class Agent:
         self.plan_mode = False  # toggled by /plan; while on, mutating tools are refused
         self.context_assembler = None
         self.context_additions = []
+        self.context_providers = []
         self.last_context_assembly = None
         if isinstance(llm, BudgetedModelClient):
             if (dispatcher is None or llm.manager.store is not self.task_store or llm.manager.task_id != self.task_id):
@@ -109,11 +110,14 @@ class Agent:
                 system += "\n\n# Current task list\n" + rendered
         messages = [{"role": "system", "content": system}] + self.messages
         if self.context_assembler is not None:
-            self.last_context_assembly = self.context_assembler.build(self.task_id, messages, self.context_additions,
+            additions = list(self.context_additions)
+            for provider in self.context_providers:
+                additions.extend(provider())
+            self.last_context_assembly = self.context_assembler.build(self.task_id, messages, additions,
                                                                       tools=self._tool_schemas())
-            if self.context_additions:
+            if additions:
                 dropped = self.last_context_assembly.dropped_sources
-                included = [item.source_id for item in sorted(self.context_additions, key=lambda item: item.priority, reverse=True)
+                included = [item.source_id for item in sorted(additions, key=lambda item: item.priority, reverse=True)
                             if item.source_id not in dropped]
                 self.task_store.events.emit(Event(self.task_id, 'context.assembled', {
                     'injected_sources': included, 'dropped_sources': list(dropped),

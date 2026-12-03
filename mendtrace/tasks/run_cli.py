@@ -57,6 +57,7 @@ def main(argv=None):
     parser.add_argument('--docker-executable')
     parser.add_argument('--docker-endpoint')
     parser.add_argument('--index-tools', action='store_true', help='Explicitly enable current-source read-only symbol lookup')
+    parser.add_argument('--repo-map-tokens', type=int, default=0, help='Explicit optional RepoMap allocation; zero disables scanning')
     parser.add_argument('--skill', action='append', default=[], help='Explicit qualified-name@hash, matching frozen skill_refs')
     parser.add_argument('--skill-user-root', type=Path)
     parser.add_argument('--skill-project-root', type=Path)
@@ -113,7 +114,8 @@ def main(argv=None):
         approvals = tuple(tuple(ScopedWriteApproval(**item) for item in batch) for batch in plan)
         controller = TaskController(store, handle, client, execution[spec.execution_profile_id], verification,
                                     cli=DockerCLI(executable=args.docker_executable, endpoint=args.docker_endpoint),
-                                    max_candidates=args.max_candidates, approval_plan=approvals, context_additions=additions, index_tools=args.index_tools)
+                                    max_candidates=args.max_candidates, approval_plan=approvals, context_additions=additions,
+                                    index_tools=args.index_tools, repo_map_tokens=args.repo_map_tokens)
         result = controller.run()
         artifacts = ArtifactStore(database, database.path.parent / 'artifacts', events=store.events, redactor=redactor)
         bundle = ReportBuilder(store, artifacts).build(args.task_id, output, handle=handle)

@@ -1747,12 +1747,16 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "REVIEW_REQUIRED",
+      "status": "LOCAL_COMPLETED",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
-      "evidence": [],
+      "evidence": [
+        "docs/development/F011-indexing.md",
+        ".local/development/interactive-20261203-resume/F011.4-candidate.xml",
+        "42 passed101.24s; candidate engineering/Ruff/Gitleaks passed; inherited actual Docker2 passed58.57s"
+      ],
       "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json",
-      "commit_sha": null,
+      "commit_sha": "17600a0473ba58cca8c8ce0eb344de460c933b0b",
       "backup_status": "NOT_COMMITTED",
       "ci_status": "NOT_RUN"
     },
@@ -1770,11 +1774,11 @@ F003.foundation保存原F003.1–.5基础集中验收（含Push/CI），其消�
       "design_approved": true,
       "execution_authorized": true,
       "human_review_required": false,
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "acceptance": "真实行号/hash；新增/修改/删除失效；候选缓存不串；语法失败回退文本",
       "verification": "对应规格第20–24节；先验证原实现，再按真实缺口增量；默认离线",
       "evidence": [],
-      "checkpoint": null,
+      "checkpoint": ".local/development/checkpoints/interactive-20261203-resume.json",
       "commit_sha": null,
       "backup_status": "NOT_COMMITTED",
       "ci_status": "NOT_RUN"

@@ -130,6 +130,8 @@ class IndexService:
                     score,basis=60,'qualified_name_contains'
                 elif terms and terms<=set(re.findall(r'\w+',qualified)):
                     score,basis=50,'name_terms'
+                elif terms & set(re.findall(r'\w+',qualified)):
+                    score,basis=35,'related_name_term'
                 elif path_match:
                     score,basis=15,'related_path'
                 else:

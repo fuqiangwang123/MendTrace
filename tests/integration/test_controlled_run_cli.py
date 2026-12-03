@@ -10,8 +10,8 @@ from mendtrace.tasks.spec import digest
 from tests.integration.test_verification_baseline import frozen_profile
 
 
-@pytest.mark.parametrize('index_tools', [False, True])
-def test_real_offline_cli_returns_verified_report_without_api(repair_input, tmp_path, docker_cli, docker_image, capsys, index_tools):
+@pytest.mark.parametrize('index_tools,repo_map_tokens', [(False, 0), (True, 0), (False, 512)])
+def test_real_offline_cli_returns_verified_report_without_api(repair_input, tmp_path, docker_cli, docker_image, capsys, index_tools, repo_map_tokens):
     _, spec, handle, store, lease, tests = repair_input
     store.release_lease(lease)
     execution = ExecutionProfile('exec', docker_image)
@@ -30,7 +30,8 @@ def test_real_offline_cli_returns_verified_report_without_api(repair_input, tmp_
     result = main(['--task-id', spec.task_id, '--managed-root', str(handle.manager_root), '--database', str(store.database.path),
                    '--profiles', str(catalog), '--verification-profile', str(profile), '--script', str(script),
                    '--approval-plan', str(approvals), '--output', str(tmp_path / 'report'),
-                   '--docker-executable', str(docker_cli.executable), '--docker-endpoint', docker_cli.endpoint, *(['--index-tools'] if index_tools else [])])
+                   '--docker-executable', str(docker_cli.executable), '--docker-endpoint', docker_cli.endpoint,
+                   '--repo-map-tokens', str(repo_map_tokens), *(['--index-tools'] if index_tools else [])])
     data = json.loads(capsys.readouterr().out)
     assert result == 0 and data['verdict'] == 'verified' and data['state'] == 'verified'
     assert data['budget']['requests'] == (3 if index_tools else 2) and data['budget']['cost'] is None
@@ -39,3 +40,7 @@ def test_real_offline_cli_returns_verified_report_without_api(repair_input, tmp_
         result = json.loads(lookup['result_json'])
         assert result['status'] == 'ok' and json.loads(result['summary'])['hits'][0]['path'] == 'src/app.py'
         assert any(event['type'] == 'index.queried' for event in store.events.query(spec.task_id))
+    if repo_map_tokens:
+        assert any(event['type'] == 'context.assembled' and
+                   any(source.startswith('repomap:') for source in event['payload']['injected_sources'])
+                   for event in store.events.query(spec.task_id))
