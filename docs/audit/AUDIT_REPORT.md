@@ -4,6 +4,8 @@
 
 当前确认3个问题：P2一项、P3两项，已实施相应低风险修复与局部复验。公开源码完整回归1440 passed，新增工程链接2项另验通过；指定Docker92 passed，八题脚本闭环8/8 verified，独立wheel43 passed/1 skipped。不是实测真实模型成绩，也不表示所有审阅缺口已消除。
 
+最终源码516edb6已普通推送develop；[CI47073537419](https://github.com/fuqiangwang123/MendTrace/actions/runs/47073537419)16/16成功，Windows完整1442通过、Linux/macOS完整1444通过，指定Docker92通过。新增4个测试均纳入最终矩阵。完整命令、失败及范围区别见TEST_VERIFICATION；main未合并，未创建Release。
+
 ## 范围与证据边界
 
 已完整读取项目 AGENTS、PLANS、开发 workflow，并核对任务索引与历史进度。工作区四份个人资料及学习记录只作本地背景，不进入公开报告。当前工具目录没有 update_running_summary 工具；使用本地证据、Git 与 checkpoint 留痕。实际模型/推理强度无法从本轮工具核验，记 UNVERIFIED。

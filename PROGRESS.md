@@ -12,7 +12,9 @@
 公开源码完整回归1440 passed/67 skipped/1 deselected，另增工程链接2项通过；Docker92 passed，
 新八题8/8准入及verified，16脚本请求/24动作/0工具失败，报告复算无问题。原工作区两次回归均仅有
 未跟踪草稿导致的统计断言失败；公开快照旧链接检查误报已修复并单独复验。Ruff/编译/依赖/Demo通过。
-最终远端门禁待核验；全项目逐行/核心文档全文审查未完整覆盖，不放行正式发布。
+最终源码516edb6已普通push develop，CI47073537419全16作业success：Windows1442通过，
+Linux/macOS1444通过，指定Docker92通过；新增4测试进入完整矩阵。全项目逐行/核心文档全文审查未完整覆盖，
+真实模型效果未测，不放行正式发布。main仍c5d1127，未创建Release。
 本轮五份报告入口 [docs/audit/AUDIT_REPORT.md](docs/audit/AUDIT_REPORT.md)。既有未跟踪 model_factory.py 保留、不提交。
 
 ## F012 确认式Memory完整验收（2026-12-03）

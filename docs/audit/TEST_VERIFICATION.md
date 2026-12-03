@@ -31,6 +31,12 @@
 
 ## 未执行或需额外条件
 
-本轮尚未取得最终提交的 Linux/macOS 矩阵结果；真实模型、完整性能/并发压力、全量类型检查、全量覆盖率/变异测试未执行。八题脚本全集已完成，详见上文。远端验证另补精确SHA回执。
+Linux/macOS 矩阵结果见下节；真实模型、完整性能/并发压力、全量类型检查、全量覆盖率/变异测试未执行。八题脚本全集已完成，详见上文。
+
+## 精确提交远端完整验收
+
+源码 `516edb68502c39636a024a1ff3139a6b63532a0c` 已普通推送 develop，[CI47073537419](https://github.com/fuqiangwang123/MendTrace/actions/runs/47073537419) 实际 completed/success，16/16作业成功。完整日志已重新取得并保存 ci-source.log。
+
+Windows四个Python版本均1442 passed/67 skipped/1 deselected；Linux/macOS八组均1444 passed/65 skipped/1 deselected。指定Linux Docker 92 passed（161.66秒）。这些是各矩阵单次结果，不能相加当作不同测试数量。最终完整矩阵包含本轮新增4个测试用例，补齐本地新增链接测试单独执行的边界。打包/安装、Ruff及工程门禁同源通过。真实模型未运行。后续纯文档回执CI不冒充这次完整矩阵。
 
 过程只读命令曾误读不存在的 tests/test_config.py、tests/integration/test_task_storage.py；已转向实际 test_core、unit/test_controlled_config、unit/test_database。这些失败不是产品测试失败，也未计通过。
