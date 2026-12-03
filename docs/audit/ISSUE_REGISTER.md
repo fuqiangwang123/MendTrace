@@ -30,3 +30,20 @@
 - 验证：tests/test_audit_public_links.py 正向覆盖父目录为 `.local`，负向覆盖仓库内私有目录、越界及缺失链接。与配置回归组合4 passed；原工作区工程检查64文档/117链接无问题，Ruff通过。
 
 三项修复的最终源码516edb6通过CI47073537419全部16作业；新增4个用例已在完整矩阵执行。历史设计正文及全项目审阅覆盖限制仍按AUDIT_REPORT披露，不把CI绿色当作所有潜在缺陷已排除。
+
+
+## AUD-004 / P3 / 本轮修复：功能矩阵历史状态误导
+
+final_feature_matrix.md首段和标题把2026-11-29“未实现”描述作当前状态；已将该表明确标为历史差距，链接唯一队列与用户指南。保留原设计/候选记录，不伪改历史能力。工程链接与diff复验。
+
+## AUD-005 / P3工程欠账 / 未修复：完整类型诊断不通过
+
+项目无既定mypy/pyright标准；本轮仅在项目.venv安装mypy 2.4.1，未改全局设置/依赖标准。实际命令 `python -m mypy --check-untyped-defs mendtrace`；公开124文件139 errors/43 files，原工作区125文件也是139条，非草稿导致。
+
+分类：arg-type29、union-attr21、var-annotated19、assignment17、attr-defined14、override13、misc12、import-untyped5、call-arg2、index2、import-not-found2、operator2、return-value1。部分为运行时归一化和duck typing与静态声明不匹配，部分为Optional/本地变量类型收窄欠账，需逐项判断。尚未确认为新增P0/P1运行缺陷；不把Ruff通过当类型通过。不新增宽泛ignore/Any，不为本轮操作准备大规模重构。发布前若要声明类型安全，此项仍阻塞该声明。
+
+## 本轮体验资源试运行中的修正
+
+初版用户手册从主仓库运行外部pytest，触发src导入失败；改为Push-Location到source/checkout再运行。初版夹具运行pytest后产生未跟踪__pycache__，后续新task被dirty拒绝；生成器现创建并提交仅忽略缓存的.gitignore，保留真实业务改动的dirty拒绝。强化原3项夹具测试：实际复现已知失败后仍可新建task。以上是本轮新增资源问题，原产品核心源码未改，失败证据保留本地。
+
+中文任务Prompt加入后，新增测试原先未显式指定read_text编码，在Windows本机GBK默认下2项失败；已显式UTF-8读取，并在手册设置进程级PYTHONUTF8，不修改全局环境。旧失败日志保留，复验见TEST_VERIFICATION。

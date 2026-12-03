@@ -1,0 +1,8 @@
+# Copy manually to a private file outside source/tasks. Never commit your real key.
+MENDTRACE_API_KEY=replace-with-your-api-key
+MENDTRACE_BASE_URL=https://api.deepseek.com
+MENDTRACE_MODEL=deepseek-flash
+MENDTRACE_PROVIDER=openai
+MENDTRACE_MAX_CONTEXT=32000
+MENDTRACE_OUTPUT_PARAMETER=max_tokens
+MENDTRACE_FALLBACK_MODELS=

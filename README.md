@@ -93,3 +93,7 @@ F010：显式、hash绑定的产品Skills Runtime已验收。F011：Python AST�
 ## Acknowledgements / Credits
 
 实际复用了 [CoreCoder](https://github.com/he-yufeng/CoreCoder) 0.23.0 的Agent内核及测试，保留原MIT版权与许可；新仓库从当前代码快照开始，原提交历史仅在本地备份。OpenHarness、mini-swe-agent、Trae Agent和Aider为设计参考，G0没有复制它们的实现。继承代码不声明为完全原创，个人增量与上游能力分列，见 [UPSTREAM](UPSTREAM.md)、[第三方说明](THIRD_PARTY_NOTICES.md)、[LICENSE](LICENSE)。
+
+## 中文用户操作与人工验收
+
+从[用户指南唯一入口](docs/user-guide/00-START-HERE.md)开始：安装、模型配置、12个体验案例、74子任务覆盖表与学习路线。真实模型操作仅由使用者亲自执行，所有人工验收状态初始均待验。

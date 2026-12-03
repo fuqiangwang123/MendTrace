@@ -1,5 +1,8 @@
 # 独立测试验证（2026-12-03）
 
+> 历史首轮记录保留；当前人工体验准备轮结论见本文追加末节及[审计覆盖](AUDIT_COVERAGE.md)。真实人工验收始终另记。
+
+
 所有数字只来自本轮运行；不复用历史 1438/92/8 项结果。原始日志留 `.local/audit-20261203`，不上传运行状态、Memory、私有路径或密钥。
 
 ## 已实际执行并通过
@@ -40,3 +43,28 @@ Linux/macOS 矩阵结果见下节；真实模型、完整性能/并发压力、�
 Windows四个Python版本均1442 passed/67 skipped/1 deselected；Linux/macOS八组均1444 passed/65 skipped/1 deselected。指定Linux Docker 92 passed（161.66秒）。这些是各矩阵单次结果，不能相加当作不同测试数量。最终完整矩阵包含本轮新增4个测试用例，补齐本地新增链接测试单独执行的边界。打包/安装、Ruff及工程门禁同源通过。真实模型未运行。后续纯文档回执CI不冒充这次完整矩阵。
 
 过程只读命令曾误读不存在的 tests/test_config.py、tests/integration/test_task_storage.py；已转向实际 test_core、unit/test_controlled_config、unit/test_database。这些失败不是产品测试失败，也未计通过。
+
+
+## 最终人工体验准备轮（2026-12-03）
+
+环境：同一Windows持久项目.venv、Python3.11.1、PowerShell7；Docker Linux Server29.10.1。私有证据 `.local/final-hands-on-20261203`。执行前检查verify/conftest、CLI脚本分支和夹具，无真实模型调用；公开快照排除保留的未跟踪工厂草稿。
+
+- 类型：`python -m mypy --check-untyped-defs mendtrace`，退出1，公开124源码139条/43文件；不是通过。原工作区125文件同139条。mypy.log含全部诊断，分类见ISSUE_REGISTER。无既定mypy门禁，没有引入宽泛ignore或弱化规则。
+- 受影响测试：`python -m pytest tests/test_hands_on_fixture.py tests/unit/test_policy_approvals.py tests/unit/test_budget.py tests/integration/test_model_budget_faults.py -q`，34 passed/0 failed/0 skipped，29.26秒，focused.xml/log。后续中文Prompt与编码修正的最终3项另验，不能与34简单相加。
+- 本轮独立安装：公开快照build、Twine、check_distribution均退出0；独立wheel安装成功，124包源码逐字节一致；`python -I tests/check_installed_wheel.py ...whl`，43 passed/1 skipped/1 anyio插件重写warning，17.73秒，installed-wheel.log。不是模型效果证据。
+- 首次单文件Docker脚本实验独立verified：2次脚本调用、2轮，26.266秒；未知usage/费用保留null。随后离线命令矩阵含单/多文件、Skills、Memory各自真实Docker独立验证，审批拒绝按预期退出2、未改业务文件；终态run没有新执行。完整命令及预期退出码在cli-commands.json，不把有意失败的基线测试算产品回归失败。
+- 镜像复用上一轮公开核心源码一致的不可变ID（本轮未改mendtrace包），实际Server重新连通。没有重复整套92项本地Docker和8题全集；新增体验资源走真实Docker，最新提交CI执行完整指定Docker门禁。历史8/8仍只作历史工程证据。
+- Ruff/工程链接当前通过；完整回归、最终fixture与提交CI结果见本节后续回执。
+
+试运行失败保留：初版外部pytest从错误cwd执行产生src导入失败（退出2，非预期基线失败）；切换source/checkout运行后获得预期失败/通过。缓存造成源dirty的拒绝通过夹具.gitignore修正；中文Prompt新增后Windows默认GBK读文件造成2 failed/1 passed，测试显式UTF-8修正后另验。没有删断言、改核心策略或把异常当通过。
+
+真实模型、实际API连接/usage/余额/效果、人工验收均未执行；所有案例待本人，专项压力依本轮范围不执行。没有做新的Linux/macOS本地验证，跨平台结果只按最新CI实际状态记录。
+
+
+### 本轮本地最终回执
+
+公开快照执行 `python scripts/verify.py --short-temp --demo` 总退出0；完整pytest **1445 passed、0 failed、67 skipped、1 deselected，814.10秒**，工程/Ruff/compileall/pip check/离线demo全部退出0，证据public/.local/verification/run-fhkqzay_。这是本轮新运行，非沿用历史数字。回归开始后体验资源进行了缓存忽略/中文Prompt/UTF-8测试修正，核心包124文件未变；最终资源另经3 passed（15.84秒）及49/49离线命令预期退出复验，最终精确提交全套以远端CI为准，不称本地快照等于最终字节。
+
+最终fixture `python -m pytest tests/test_hands_on_fixture.py -q`：3 passed/0 failed/0 skipped，fixture-utf8.xml。49条离线命令（含预期失败的基线/拒绝）全部符合预期，覆盖单/多文件、终态重复、显式Skills/Memory、确认前后/禁用、索引、取消/检查及导出；单/多文件修复与两个增强均独立verified，无API。完整PowerShell手册25个代码块Parser检查0错误；真实API行只作语法/参数与源码校验，不执行。
+
+最终暂存候选重建sdist/wheel、Twine、分发私有边界检查均退出0：sdist350项、wheel131项。候选Gitleaks8.30.1扫描退出0无命中；不是绝对无秘密证明。提交新增历史扫描和精确CI在提交后核验。未改模型接口/核心安全代码，未做专项压力，未重复本地92项或八题全集；远端指定Docker门禁另记录。

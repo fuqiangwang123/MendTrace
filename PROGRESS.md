@@ -536,3 +536,10 @@ F011最终本地集中验收：最终加固候选全量1422 passed66 skipped1 de
 
 
 F011正式验收回执（2026-12-03）：源提交aa300dbeb1d454099faa783d3d5b04c34d829580已普通Push并核验origin/develop一致；[对应完整CI](https://github.com/fuqiangwang123/MendTrace/actions/runs/47045446518) completed/success16/16，涵盖三平台×Python3.10—3.13、Docker、打包、代码质量和工程门禁。唯一队列的6个F011子任务及功能门禁现为COMPLETED，保留真实子任务SHA与验证证据。F012七个子任务仍PENDING，本轮不启动，未改定时任务、不合并main。原有未跟踪mendtrace/evaluation/model_factory.py保留本地并排除所有提交/安装包。当前回执仅同步已验证状态，CI源码以aa300db为准，不创建重复任务或重跑功能开发；锁在本轮收尾时释放，实际关闭证据保存在本地运行记录。
+
+
+## 2026-12-03：最终操作手册与人工验收准备
+
+已新增[中文用户指南](docs/user-guide/00-START-HERE.md)、12例体验（10基础/2综合）与74子任务映射，独立夹具支持新目录恢复。未改正式74项/38依赖/业务完成状态。无真实模型请求；人工验收全部待本人。类型诊断139条未通过及审阅覆盖限制见docs/audit；工程测试、Git及精确CI以本轮TEST_VERIFICATION后续回执为准。main/Release未操作，专项压力不纳入当前个人原型验收。
+
+本轮本地回执：公开快照1445 passed/67 skipped/1 deselected，wrapper全退出0；最终资源3 passed、49条CLI符合预期；25块PowerShell语法无误；打包/安装及敏感扫描通过。mypy139条仍未通过。新提交/Push/CI待提交后核实，不能与本地结果混写。
