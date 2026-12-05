@@ -21,7 +21,7 @@ def boundary_error(name):
         return 'invalid archive/index path'
     if (parts[0].casefold() in PRIVATE_ROOTS or name in PRIVATE_FILES
             or (len(parts) > 1 and parts[0] == 'docs' and parts[1] in PRIVATE_DOCS)
-            or any(part in {'__pycache__', '.pytest_cache', '.ruff_cache', '.mypy_cache'} for part in parts)):
+            or any(part in {'.agents', '.codex', '.local', '.vscode', '.venv', '__pycache__', '.pytest_cache', '.ruff_cache', '.mypy_cache'} for part in parts)):
         return 'private or generated path'
     leaf = path.name.lower()
     if (leaf == '.env' or (leaf.startswith('.env.') and name != '.env.example')
@@ -72,7 +72,7 @@ def inspect_tree(contents):
             parts = []
             for part in (PurePosixPath(name).parent / target).parts:
                 if part == '..':
-                    if parts:
+                    if parts and parts[-1] != '..':
                         parts.pop()
                     else:
                         parts.append('..')
