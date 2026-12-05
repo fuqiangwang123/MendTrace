@@ -1,6 +1,6 @@
 # 模型配置、安全与成本
 
-先按[使用路线](USAGE.md)选择普通 chat 或受控 task。配置读取成功只说明字段有效，不代表网络连接、多轮工具调用或真实修复已验收。本次未调用真实模型。
+先按[使用路线](usage.md)选择普通 chat 或受控 task。配置读取成功只说明字段有效，不代表网络连接、多轮工具调用或真实修复已验收。本次未调用真实模型。
 
 ## 首次准备：手动编辑文件
 
@@ -76,13 +76,13 @@ git check-ignore -v .local/model.env
 
 这条检查忽略进程变量以确认指定文件。预期 key_present 为 True、sources 含字段名；不会创建客户端。False 时检查内容、文件名和目录，异常时按脱敏错误检查字段。不要打印 c、c.api_key 或变量全集。实际任务仍须明确 --env-file 的绝对路径和 --model，前者不会自动满足 CLI 的显式模型门槛。
 
-受控配置优先级：CLI 覆盖 > 进程 MENDTRACE_* > 显式文件 > 默认。不搜索目标 .env，不使用 CORECODER_* 或 OPENAI_API_KEY 兼容回退。准确字段见 [config.py](../../mendtrace/config.py)，入口见 [run_cli.py](../../mendtrace/tasks/run_cli.py)。
+受控配置优先级：CLI 覆盖 > 进程 MENDTRACE_* > 显式文件 > 默认。不搜索目标 .env，不使用 CORECODER_* 或 OPENAI_API_KEY 兼容回退。准确字段见 [config.py](../mendtrace/config.py)，入口见 [run_cli.py](../mendtrace/tasks/run_cli.py)。
 
 ## 每次启动与每个任务
 
 chat 进入可信目标项目后运行 mendtrace chat，会产生模型请求，可能收费。受控模式在冻结任务准备完成后用 task run --allow-api；它不是交互聊天，需求来自冻结的 TaskSpec。离线 --script 不发真实请求，不能与 env-file/model 混用。
 
-每个任务记录 task-id、database、managed-root、profiles、verification-profile、approval-plan、报告目录和配置文件绝对路径，不记录 Key。重开终端从记录恢复，不依赖旧变量。终态或 unknown 写入不能盲目重放，参见[使用路线](USAGE.md)。
+每个任务记录 task-id、database、managed-root、profiles、verification-profile、approval-plan、报告目录和配置文件绝对路径，不记录 Key。重开终端从记录恢复，不依赖旧变量。终态或 unknown 写入不能盲目重放，参见[使用路线](usage.md)。
 
 ## 停用或清除
 
@@ -98,4 +98,26 @@ chat 进入可信目标项目后运行 mendtrace chat，会产生模型请求，
 
 OpenAI SDK Chat Completions 和可选 LiteLLM 不等于所有供应商都已认证。外部连接、多轮工具表现和真实修复质量仍未完成用户体验。
 
-[阅读入口](00-START-HERE.md) · [开发者案例](04-HANDS-ON-LABS.md)
+[快速开始](quickstart.md) · [操作手册](usage.md)
+
+## 完整配置参考
+
+以下名称均带 `MENDTRACE_` 前缀，具体校验以 [config.py](../mendtrace/config.py) 为准。
+
+| 后缀 | 默认值及范围 | 使用范围 |
+|---|---|---|
+| MODEL | gpt-5.5；实际服务可用名称 | chat / task |
+| API_KEY | 空；仅本机配置 | chat / task |
+| BASE_URL | 未指定；由适配器选择 | chat / task |
+| PROVIDER | openai；或另装 litellm | chat / task |
+| MAX_TOKENS | 4096 | 仅 chat 输出上限 |
+| TEMPERATURE | 0 | 仅 chat |
+| MAX_CONTEXT | 128000；受控为正整数且不超过 10^7 | chat / task |
+| FALLBACK_MODELS | 空；逗号分隔，受控最多四个 | chat / task |
+| THINKING_MODE | 未设置；仅支持显式 disabled | chat / task |
+| OUTPUT_PARAMETER | max_tokens 或 max_completion_tokens | 仅受控 |
+| HOME | 默认 ~/.mendtrace；启动进程前设置 | 产品状态 |
+
+普通 chat 的提供商回退包含 OPENAI_API_KEY、DEEPSEEK_API_KEY 和 OPENAI_BASE_URL；受控配置不使用这些回退。MENDTRACE_HOME 不从 .env 初始化，不读取旧 CoreCoder 状态目录。MCP 位于状态目录的 mcp.json；Hooks 位于 hooks.json，来自显式可信宿主配置。
+
+chat 适配器具有重试与 fallback；受控 SingleAttemptModel 关闭 SDK 隐式重试，预算客户端管理可追踪尝试。请求/任务超时、轮数、请求数、总 Token 和输出限额由 TaskSpec.budget_limits 给出，且只能降低控制面可信上限。CLI 没有可承诺精确金额保障的可信价格注入入口。未知计费值保持 null。

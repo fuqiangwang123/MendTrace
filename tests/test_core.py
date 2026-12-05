@@ -24,36 +24,6 @@ def test_version():
     assert __version__ == m.group(1)
 
 
-def test_documented_code_metrics_are_current():
-    # Preserve upstream source-count assertions in maintained engineering docs.
-    root = Path(__file__).resolve().parent.parent
-    engine_files = [
-        root / "mendtrace" / name
-        for name in ("agent.py", "llm.py", "context.py", "session.py")
-    ]
-    engine_files += sorted((root / "mendtrace" / "tools").glob("*.py"))
-    package_files = sorted((root / "mendtrace").rglob("*.py"))
-
-    def net_lines(path: Path) -> int:
-        return sum(
-            1
-            for line in path.read_text(encoding="utf-8").splitlines()
-            if line.strip() and not line.strip().startswith("#")
-        )
-
-    engine = sum(net_lines(f) for f in engine_files)
-    physical = sum(
-        len(f.read_text(encoding="utf-8").splitlines()) for f in package_files
-    )
-    package_net = sum(net_lines(f) for f in package_files)
-
-    readme = (root / "docs/development/code_metrics.md").read_text(encoding="utf-8")
-    assert f"engine-{engine}_LoC" in readme
-    assert f"{len(package_files)} files" in readme
-    assert f"{physical:,} physical lines" in readme
-    assert f"{package_net:,} net" in readme
-
-
 def test_doc_python_line_references_are_current():
     # Prose across the READMEs and essays cites per-file line counts like
     # `agent.py` (240 lines) / `agent.py`（240 行）/ `llm.py`, 332 lines. Those
@@ -76,8 +46,8 @@ def test_doc_python_line_references_are_current():
         return None
 
     docs = [root / name for name in (
-        "README.md", "README_CN.md", "docs/architecture.md",
-        "docs/development/workflow.md", "docs/development/code_metrics.md",
+        "README.md", "CONTRIBUTING.md", "docs/architecture.md",
+        "docs/usage.md", "docs/configuration.md",
     )]
     stale = []
     for doc in docs:
