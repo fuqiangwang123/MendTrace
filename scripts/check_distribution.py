@@ -1,4 +1,5 @@
 """Inspect every sdist/wheel member and require the complete product payload."""
+import subprocess
 import sys
 import tarfile
 import zipfile
@@ -6,6 +7,15 @@ from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_engineering import SECRET, boundary_error, inspect_tree
+
+
+def product_sources(root):
+    """Bind release checks to the staged product, including in a dirty workspace."""
+    if (root / '.git').exists():
+        names = subprocess.check_output(['git', 'ls-files', '-z', '--', 'mendtrace'], cwd=root).decode().split('\0')
+        return {name: subprocess.check_output(['git', 'show', ':' + name], cwd=root) for name in names if name}
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in (root / 'mendtrace').rglob('*')
+            if p.is_file() and '__pycache__' not in p.parts and not p.name.endswith('.pyc')}
 
 
 def main():
@@ -16,8 +26,7 @@ def main():
     required = {'README.md', 'CONTRIBUTING.md', 'LICENSE', 'UPSTREAM.md', 'THIRD_PARTY_NOTICES.md',
                 'scripts/check_engineering.py', 'scripts/check_distribution.py', 'docker/Dockerfile.executor',
                 'docs/usage.md', 'requirements/dev-windows-py311.txt'}
-    sources = {p.relative_to(root).as_posix(): p.read_bytes() for p in (root / 'mendtrace').rglob('*')
-               if p.is_file() and '__pycache__' not in p.parts and not p.name.endswith('.pyc')}
+    sources = product_sources(root)
     for path in archives:
         if path.suffix == '.whl':
             with zipfile.ZipFile(path) as archive:
@@ -43,6 +52,10 @@ def main():
         for name, data in contents.items():
             if SECRET.search(data.decode('utf-8', errors='replace')):
                 raise SystemExit(f'{path.name}: potential credential in {name}; review privately')
+        allowed_notices = {'mendtrace/_notices/UPSTREAM.md', 'mendtrace/_notices/THIRD_PARTY_NOTICES.md'}
+        unexpected_product = {name for name in contents if name.startswith('mendtrace/')} - set(sources) - allowed_notices
+        if unexpected_product:
+            raise SystemExit(f'{path.name}: untracked product payload {sorted(unexpected_product)}')
         for name, expected in sources.items():
             if contents.get(name) != expected:
                 raise SystemExit(f'{path.name}: missing or changed product resource {name}')
