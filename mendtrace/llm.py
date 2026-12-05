@@ -257,7 +257,9 @@ class LLM:
                 if attempt < 2:
                     time.sleep(2**attempt)
                     stream = self._create_stream(params)
+            assert last_err is not None
             raise last_err
+        assert last_err is not None
         raise last_err
 
     def _drain(self, stream, on_token, on_reasoning, model: str | None = None) -> LLMResponse:
@@ -416,7 +418,8 @@ class LiteLLM(LLM):
 
     def _call_with_retry(self, params: dict, max_retries: int = 3):
         """Retry on transient errors with exponential backoff via litellm."""
-        import litellm
+        from importlib import import_module
+        litellm = import_module("litellm")
 
         params["drop_params"] = True
         if self.api_key:

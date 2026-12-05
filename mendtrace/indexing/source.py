@@ -79,7 +79,8 @@ class IndexSource:
             ignored = set(git(self.handle.checkout,'ls-files','--cached','--ignored','--exclude-standard','-z').decode('utf-8').split('\0'))
             if len(names) > 10001:
                 raise ValueError('index_enumeration_limit')
-            files, total = {}, 0
+            files: dict[str, bytes] = {}
+            total = 0
             for name in sorted(set(names)-ignored):
                 if not name or name not in physical or not name.endswith('.py'):
                     continue

@@ -3,6 +3,7 @@
 import atexit
 import os
 import tempfile
+import uuid
 
 import pytest
 
@@ -42,6 +43,16 @@ def docker_cli(request, docker_image):
     from mendtrace.execution.doctor import DockerCLI
     return DockerCLI(executable=request.config.getoption('--docker-executable'),
                      endpoint=request.config.getoption('--docker-endpoint'))
+
+
+@pytest.fixture
+def docker_evaluation_root(tmp_path_factory):
+    """Use the selected temp root, not checkout depth, for Desktop bind mounts.
+
+    A short --basetemp remains necessary on Windows. Preserve files for failure
+    inspection; never shorten a test by dropping any evidence assertion.
+    """
+    return tmp_path_factory.getbasetemp() / ('eval-' + uuid.uuid4().hex[:8])
 
 
 @pytest.fixture(autouse=True)

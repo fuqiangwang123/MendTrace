@@ -15,7 +15,7 @@ F001；第一个业务功能。规范工具输入、结果和错误，不新增 
 
 补充PACK-F03/F04/F08：保留流式坏JSON/EOF解析错误；注册重名和Schema错误须可解释；MCP适配不得绕参数校验。校验失败实际执行为0，未知usage不属于本功能伪造字段。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实施状态以唯一任务队列为准。
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实施状态以唯一任务队列为准。
 
 ## 3. 实际工程问题
 
@@ -112,6 +112,6 @@ Agent 保留 messages 和 tool_call_id 对应；LLM 仍返回原 LLMResponse；T
 
 JSON Schema、协议版本、异常分类、dataclass序列化、兼容接口与分发责任。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 可解释为什么文本工具接口不足以支持恢复；如何在不重写Loop的情况下引入可验证结果，以及迁移为什么不能依赖Error前缀。

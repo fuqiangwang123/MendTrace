@@ -155,6 +155,7 @@ jobs:
           tests/integration/test_task_backend_recovery.py
           tests/integration/test_memory_docker.py
           tests/integration/test_eval_admission.py tests/integration/test_eval_docker_smoke.py
+          tests/integration/test_parallel_repairs.py
           -q --require-docker --docker-endpoint unix:///var/run/docker.sock
           --docker-image-id ${{ steps.image.outputs.image_id }}
 
@@ -174,3 +175,15 @@ jobs:
 
       - name: Ruff check
         run: ruff check mendtrace tests examples scripts
+
+  typing:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[typing]"
+      - run: python -m mypy --check-untyped-defs mendtrace

@@ -65,7 +65,7 @@ class EditFileTool(StructuredTool):
                 # file's most common line ending instead of the platform's
                 crlf = raw.count("\r\n")
                 counts = {"\n": raw.count("\n") - crlf, "\r\n": crlf, "\r": raw.count("\r") - crlf}
-                eol = max(counts, key=counts.get) if any(counts.values()) else os.linesep
+                eol = max(counts, key=lambda newline: counts[newline]) if any(counts.values()) else os.linesep
                 content = raw.replace("\r\n", "\n").replace("\r", "\n")
                 old_string = old_string.replace("\r\n", "\n")
                 new_string = new_string.replace("\r\n", "\n")

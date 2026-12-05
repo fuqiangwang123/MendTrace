@@ -1,5 +1,7 @@
 # F006 上下文、模型预算与有界恢复
 
+> 分模块历史实现记录：数值绑定文中原提交；当前集成验证见[工程验证](../audit/TEST_VERIFICATION.md)。历史 main 状态不表示当前远端状态。
+
 ## 实施设计
 
 保留原同步 Agent Loop、ContextManager 压缩算法与旧 chat。受控路径使用 BudgetedModelClient 包装每次实际单次尝试；真实适配器明确关闭 SDK 隐式重试，不借用旧 LLM.chat 的多层重试。默认离线，真实调用必须显式 allow_api 和有限 BudgetLimits；本轮验证不调用模型付费 API。
@@ -44,8 +46,6 @@ F006.6：71项限额/单次入口/重试/配置/上下文/故障组合通过。�
 
 SQLite v3保存budget_usage的冻结配置/起始时间/逻辑轮数/停止原因，llm_attempts保存预留、实际开始、结果、usage和费用。事件与账本同事务。网络不放事务里；开始记录与真实请求之间仍有崩溃窗口，所以未决记录不能证明请求没有发送，也不能随意释放/重放。
 
-已知usage用provider实际返回值结算，未知时保存null并保守占用估算输入+最大输出。输入token只是旧估算器的估计，实际返回可能更大：保存真实超量并阻止后续调用，而不改小结果使预算好看。价格未提供时费用unknown；显式可信零价与缺价格不同。金额约束缺价格直接拒绝。这不是查询ChatGPT Plus/Codex剩余额度的能力，也不是供应商精确账单硬限。
-
 ## 核心源码与Python知识
 
 - BudgetLimits/ModelCapabilities为frozen dataclass，校验bool不充当int、非有限数、上下界和输出预留。frozen只限制属性重新赋值，不自动深度冻结嵌套容器；权威状态仍重新查询数据库。
@@ -71,30 +71,3 @@ python scripts/verify.py --demo
 ```
 
 在BudgetManager.reserve/start/record、ContextAssembler.build、Agent._full_messages、SingleAttemptModel.chat_once打断点，查看请求前的预留、真实usage/null、父尝试事件和每轮SQL事实。单测中的本地HTTP/SSE不是外部模型API。低请求额度的真实TaskStore/Dispatcher脚本夹具可观察task.state=stopped、stop_reason=request_limit和导出的尝试，原始源码/测试不改。
-
-## 面试问答
-
-1. 为什么max_rounds不够？摘要和多层重试不一定对应新Loop轮次，必须在实际尝试边界记账。
-2. 为什么unknown不能填0？失败/断流可能已经收费，0代表已知没有消耗；混写会放大请求和误导评测。
-3. 摘要如何不扩大权限？只压缩对话，固定Commit、写范围和保护事实每轮从SQLite重建，工具仍走策略分发。
-4. 为什么先裁可选增强？RepoMap/Skill/Memory不能挤掉授权和验证事实；能本地裁剪时不必先花请求摘要。
-5. 为什么关闭两层retry？SDK和外层同时重试会乘法放大，账本只见一次函数调用无法解释真实请求。
-6. token估算是否为费用硬限？不是；必须区分输入估算、provider usage、可信价格和未知账单，并报告实际超量。
-
-## 集中验收（2026-12-02）
-
-scripts/verify.py --demo：1068 passed、2 skipped（Windows POSIX mode/resource）、1 deselected（付费live），345.72秒。Ruff/compileall/pip check/工程门禁/离线Demo均通过；sdist/wheel、Twine、分发隐私排除、独立安装69源码一致和43通过1跳过资源回归通过。所有真实SDK验证均为本地HTTP/SSE，不调用外部付费模型；原HTTP夹具stderr及anyio告警保留。
-
-本功能为控制面预算/上下文，不依赖尚未实现的F007容器后端来通过自身逻辑验收，避免反向循环依赖；F007/F008和F003恢复的真实Docker门禁继续独立执行，不降低标准。专门自审/测试质量/安全检查已完成，新提交历史敏感扫描通过；远端CI待验，尚不标完整功能COMPLETED。
-
-## 预先核对的接口与测试计划
-
-既有 LLM.chat 同时包含创建流重试、400 参数适配、流中断重试和模型 fallback，因此不能在它外面简单包一层次数计数。新的单次入口必须绕开这些循环，并在 finally 关闭实际 stream；旧 chat 的断流、reasoning passthrough、LiteLLM 回归保留。
-
-既有 LLMResponse 的数字 0 默认值继续兼容旧 UI，但新增 usage_known 后受控账本只把实际收到且类型有效的 usage 视为已知。缺失、空/null、失败流不把 0 写成已测账单；私密推理不进入受控历史或事件。
-
-离线验收计划包含：摘要与主请求共享次数、失败请求和 fallback 分别计数、重启保留预算、未知 usage/价格、取消优先、429 Retry-After、认证/400 不重试、SDK 单次请求与 finally close、超长 System/Schema/必需事实停止、多轮压缩事实保真、工具调用配对及原 chat 兼容。真实模型修复率不在离线结果中声称。
-
-2026-12-02核对 [LiteLLM 官方 routing 文档](https://docs.litellm.ai/docs/routing)：num_retries 与 provider SDK 的 max_retries 是不同层级。受控适配不能只关闭其中一层，也不能默认继承 Router 或服务端的自动 fallback；不支持可核验单次语义的配置须明确拒绝，不能假装完整计数。资料核对没有发起模型 API 请求。
-
-远端验收：源提交`cc397f2953f830860261a8a3525697f2924c2ad8`，[CI 46808278597](https://github.com/fuqiangwang123/MendTrace/actions/runs/46808278597)全15项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。

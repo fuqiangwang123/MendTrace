@@ -101,6 +101,7 @@ def main(argv=None):
                         'SELECT id,operation_hash,policy_version,scope,state FROM approval_requests WHERE task_id=? ORDER BY id',
                         (args.task_id,))]}
             elif args.action == "register":
+                assert handle is not None
                 spec, _ = verify_handle(handle)
                 store.create(spec)
                 result = store.get(args.task_id)

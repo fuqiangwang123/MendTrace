@@ -15,7 +15,7 @@ F005。用可追溯事件和有界工件保存任务证据，导出JSON/Markdown
 
 补充PACK-F02：事件版本、task/run/session/action/tool关联、耗时、可选父ID；run/model/tool/denied/cancelled/checkpoint事件映射现有语义。SQLite真源，JSONL仅导出；查询按ID/序列定位，损坏末行/超长payload/磁盘失败须明确，不吞主错误；必要审计失败阻止新副作用。不记录私密推理。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实现状态以任务索引和当前代码为准。
 
 ## 3. 实际工程问题
 
@@ -112,6 +112,6 @@ F005.1事件类型/顺序；.2工件落位/hash；.3有界捕获/脱敏；.4动�
 
 流处理、背压、原子文件、哈希、脱敏、状态/事件一致性和证据链。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 解释为什么截断终端输出没有解决内存问题，以及日志、审计和业务事实为何要分清真源。

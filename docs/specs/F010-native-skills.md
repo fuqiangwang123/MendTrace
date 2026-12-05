@@ -15,7 +15,7 @@ F010。原生SKILL.md发现、显式加载、版本记录和预算内注入，�
 
 补充PACK-F08：metadata/正文/可选资源按需分离；来源优先级必须透明、重名消歧、路径/hash/长度限制；只加载被显式选择内容，恶意指令不得扩权。开发用.agents/skills不算产品原生Skills；本地夹具检验，不下载未知server或自动跑脚本。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实现状态以任务索引和当前代码为准。
 
 ## 3. 实际工程问题
 
@@ -112,6 +112,6 @@ Skill只作不可信指导，不覆盖Plan、路径、验证和预算。正文�
 
 Frontmatter、注册表、渐进上下文、安全解析、提示注入与权限分离。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 解释Skills与工具/MCP的区别、渐进披露的收益边界和为什么安全YAML加载不能解决所有内容信任问题。

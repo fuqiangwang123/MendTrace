@@ -1,30 +1,7 @@
-# 发布准备度（2026-12-03）
+# Integrated baseline gates
 
-> 历史首轮记录保留；当前人工体验准备轮结论见本文追加末节及[审计覆盖](AUDIT_COVERAGE.md)。真实人工验收始终另记。
+This release target is the GitHub main learning/contributor baseline, not PyPI or server deployment. No extra tag or GitHub Release is required by the current process.
 
+Before integration require: targeted and full offline tests; complete mypy/Ruff/compile/dependency gates; immutable-image required-Docker verification including concurrent repairs; finite stability checks; sdist/wheel inventory and independent installation; exact staged/tree/commit/package privacy scans; and final-head CI. Repository review/protection rules must be respected even when local checks pass.
 
-当前结论：暂不放行正式发布。工程结构具备受控修复、持久证据与独立验证基础，本轮公开源码1440项软件回归、92项Docker、8题脚本闭环和独立安装包验证通过；完整审阅覆盖及最终远端门禁仍有限制。
-
-## 门禁与剩余阻塞
-
-1. 本轮本地门禁及源码精确CI已通过：516edb6 / CI47073537419，16/16成功，包含新增4个测试的完整跨平台矩阵。
-2. 最终源码 diff、候选及新增提交敏感扫描通过，已普通push develop；main未变。文档回执提交另行核验轻量门禁。
-3. 用户要求的所有核心文档全文及全项目逐模块深入审查尚未完整覆盖；本报告明确区分目录清点、抽查和完整审阅。
-4. 真实模型效果未测；真实模型公开评测 runner 尚未接入。若要发布为可展示的工程原型，必须显著标注该限制；若声称真实自主修复效果，则这是必要阻塞。
-
-## 安全与部署边界
-
-不自动合并 main、创建 Release/PyPI、修改可见性或购买 API。Docker 是按动作的执行面，不存在需验收的常驻 Web 服务。新环境安装成功与命令帮助正常不代表真实模型和任意仓库可用。系统级配置、旧文件及未跟踪草稿保留。
-
-
-## 人工体验准备轮的发布边界（2026-12-03）
-
-旧回执7a45c19精确CI47074933758已核实success；此前TLS查询遗留解除。9份中文指南、12例（10基础/2综合）、74子任务映射和可安全重建的离线夹具现已交付，所有真实人工验收仍待本人。最终工程测试/新提交CI见TEST_VERIFICATION回执。
-
-仍不放行正式发布：真实连接和修复效果未由本人验收；诊断性完整类型检查139条未清零，不能宣称类型安全；历史长文档与剩余低风险源码未声称逐行形式审计。eval只scripted是明确范围，不因缺真实评测CLI判产品无真实模型能力，也不为发布新增平台。专项压力当前原型阶段非必要，不列为本轮阻塞。
-
-开发分支保持develop；不合并main、不创建正式标签/Release、不修改可见性、不操作定时任务。按用户指南先体验，再据真实反馈决定发布。
-
-DeepSeek协议补查发现AUD-006：已通过最小显式关闭思考的配置修正接入路径，默认请求不变；用户指南02配置增加MENDTRACE_THINKING_MODE=disabled。此前纯文档/资源提交的CI不能替代该后续代码修正的精确CI。真实DeepSeek仍需本人执行。
-
-最终源码门禁：[7167db4 / CI47090230041](https://github.com/fuqiangwang123/MendTrace/actions/runs/47090230041)全部16作业成功，含当前兼容修正、跨平台、92项Docker与安装。工程门禁通过不改变类型139条未通过和本人真实验收待做的结论；手册及人工环境准备完成，正式发布仍待评审。
+Merge with a permitted normal method and expected head SHA, then verify remote main, the actual merge commit, its tree and post-merge CI. Do not force push, rewrite history, alter visibility/protection or infer main status from a develop push. Actual local results and remaining product limits are [recorded separately](TEST_VERIFICATION.md).

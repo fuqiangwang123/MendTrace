@@ -1,34 +1,7 @@
-# 后续验收与评测（2026-12-03）
+# Maintenance after integration
 
-> 历史首轮记录保留；当前人工体验准备轮结论见本文追加末节及[审计覆盖](AUDIT_COVERAGE.md)。真实人工验收始终另记。
+Read [the user route](../user-guide/USAGE.md) for ordinary chat and the supported controlled-repair setup. Synthetic repositories and L01–L12 are optional developer acceptance tools, not daily-use prerequisites.
 
+Future work should respond to actual defects or a separately specified capability: real-provider evaluation with explicit budget/data/protocol; simpler trustworthy arbitrary-repository setup; broader language/index support; or production capacity measurements. None is claimed by scripted acceptance. Preserve upstream licenses, fixed test assertions, evidence boundaries and exact CI receipts.
 
-## 当前优先级
-
-本轮源码516edb6的本地验证、敏感检查及精确CI47073537419全部通过并已推送develop。下一步优先补齐尚未完整覆盖的长篇历史文档及剩余实现审阅，再按下列方案完成有限真实模型协议验证；先不扩充产品功能或合并 main。
-
-## 真实模型评测准备
-
-产品已有 ControlledConfig → SingleAttemptModel → BudgetedModelClient → TaskController 连接方式。进程配置结构已实际校验有效，但 MENDTRACE_API_KEY 与显式 endpoint 均未提供；项目根目录也未发现 `.env`。没有建立网络连接，不代表其他本地配置文件一定不存在。不会搜集或输出实际密钥。
-
-现有 eval CLI/runner 把脚本和标准答案绑定，不能只换模型名称就声称真实评测；已有未跟踪 ApiModelFactory 是草稿，需用户确认归属并开发审核后才能接入。建议沿用现有准入、RunSpec、分母、逐题报告与 Verifier，增加显式真实模型工厂及配置/模型/价格指纹，禁止标准补丁进入真实模型上下文。不要新增独立评测平台。
-
-| 场景 | 输入与预期验证 |
-| --- | --- |
-| 基础对话 | 无工具的固定问题；人工 rubric 核实响应，记录 finish 状态 |
-| 工具调用 | 允许读取与被拒越界请求；核对实际 tool args/result/执行次数 |
-| 多步骤任务 | 固定失败 Python 仓库；读→定位→候选→独立验证，不能用完成话术评分 |
-| Memory | 手工确认/未确认、版本不匹配、重启召回；核对修订引用与实际注入 |
-| 检索 | 预标注符号和相关文件；报告 recall@k/MRR，不能用脚本修复率代替 |
-| 错误恢复 | 无副作用故障注入、限额与取消、已确认读取恢复；unknown 写不得重放 |
-| 复杂任务 | 冻结多文件小仓库和目标测试，先标准补丁准入，失败/阻塞均留在分母 |
-| 使用量 | 每次请求 usage、缺失标记、wall latency、p50/p95（足够样本时）、可信价格对应费用 |
-
-第一轮只建议单题有限请求的连接与协议验证，再评审是否扩到冻结8题；实际模型、请求/Token/输出上限、超时、可信单价、总金额上限和数据授权须先确定。没有这些条件不执行 API。开发助手 Plus 额度不等于产品模型 API 免费。未知价格/usage 保存 null；Token 估计不能承诺精确账单硬限。真实仓库与公开合成数据分开报告，公开题不声称盲测。
-
-
-## 本轮之后的唯一建议路径（2026-12-03）
-
-此前增加真实模型eval工厂的建议不作为本轮待办：用户本轮明确不开发真实评测CLI、不调用任何真实模型API。先打开[中文指南入口](../user-guide/00-START-HERE.md)，从L01离线启动开始；本人按02配置Key/Base URL/模型，再L03基础交互、L04脚本链、L05真实单文件；L06–L10分模块，L11证据评测，L12多文件综合。所有人工记录默认待验。
-
-先在私人副本填写05表，问题用06模板附版本、脱敏命令、diff、测试与实际报告；不要发.env/全数据库/Key。保留139条类型诊断的逐项复核欠账，以及历史长文档未逐行重校的范围。正式发布前评审人工结果、类型声明和已知限制，再另行决定main合并、版本标签与Release；不得自动发布。专项压力当前阶段非必要，不额外建设平台。
+Personal learning, interview and job materials are local-only. Contributor architecture and reproducible engineering summaries remain public.

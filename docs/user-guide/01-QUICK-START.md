@@ -1,5 +1,7 @@
 # Windows 11 / PowerShell 快速入门
 
+> 本文是可选的开发者功能验收参考。日常使用先读[使用路线](USAGE.md)，模拟仓库不是前置条件。此模板未记录任何使用者的通过结果；自动化和脚本不替代真实模型体验，案例也不是每位使用者的发布前必做流程。
+
 本手册按 PowerShell 7 验证（`$PSVersionTable.PSVersion` 查看版本）；Windows PowerShell 5.1 的文本编码行为不同。`PYTHONUTF8`只设置当前进程，不改系统环境。所有代码块默认在项目根目录执行。命令失败先停止该步骤，读取错误；不依靠修改系统 ExecutionPolicy 解决激活问题。
 
 ## 环境与安装

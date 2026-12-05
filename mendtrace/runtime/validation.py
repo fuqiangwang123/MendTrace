@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import inspect
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import cast
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
@@ -50,7 +52,7 @@ def _check_references(value):
 
 
 def _no_retrieve(uri):
-    raise NoSuchResource(ref=uri)
+    raise cast(Callable[..., NoSuchResource], NoSuchResource)(ref=uri)
 
 
 class SchemaRegistry:
@@ -68,7 +70,7 @@ class SchemaRegistry:
                 raise ValueError("tool arguments schema must describe an object")
             _check_references(snapshot)
             Draft202012Validator.check_schema(snapshot)
-            validator = Draft202012Validator(snapshot, registry=Registry(retrieve=_no_retrieve))
+            validator = Draft202012Validator(snapshot, registry=cast(Callable[..., Registry], Registry)(retrieve=_no_retrieve))
             signature = inspect.signature(operation)
         except (ValueError, TypeError, SchemaError, RecursionError):
             raise SchemaRegistrationError("invalid tool schema or operation signature") from None

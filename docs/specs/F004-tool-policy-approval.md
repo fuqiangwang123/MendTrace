@@ -15,7 +15,7 @@ F004。统一受控模式的参数、路径、Plan、授权和扩展信任边界
 
 补充PACK-F04/F08：覆盖junction/UNC/大小写/链接及执行前变化；登记工具能力与唯一名称，审批不能批准强制拒绝；受信任MCP最小环境转发、名称冲突、schema/timeout/关闭及本地fake测试。仅显式可信服务器可装配，不默认开启受控MCP、不重写现有协议。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实现状态以任务索引和当前代码为准。
 
 ## 3. 实际工程问题
 
@@ -112,6 +112,6 @@ chat原y/a/n、Plan优先、Hook exit2语义保持；受控新路径不重复执
 
 授权作用域、策略优先级、信任边界、路径规范化和TOCTOU。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 能讲清“用户同意工具”为什么不等于任意资源授权，以及工具/扩展统一入口如何防绕行。

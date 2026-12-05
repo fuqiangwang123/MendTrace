@@ -1,5 +1,7 @@
 # F005 事件、工件与报告
 
+> 分模块历史实现记录：数值绑定文中原提交；当前集成验证见[工程验证](../audit/TEST_VERIFICATION.md)。历史 main 状态不表示当前远端状态。
+
 ## 实施设计与边界
 
 SQLite 为任务事实唯一真源。追加 v2 迁移，不修改已发布 v1 SQL；events 按 task_id 单调排序，动作意图/结果与事件共用短事务。JSONL 仅为导出，不参与恢复。事件只保存版本化结构化字段，不记录私密推理、完整配置或环境。
@@ -56,32 +58,3 @@ mendtrace task export --task-id <ID> --managed-root <任务根> --database <控�
 局部功能集 42 passed；完整回归及真实容器捕获结果见后续集中验收记录。默认无付费模型调用；合成进程用于验证输出与故障语义，不是模型修复率。
 
 VS Code 断点建议：EventSink._append、TaskStore.begin_action、ArtifactStore.capture_output 的 consume、ReportBuilder.build。观察 sequence 在回滚后没有假记录、preview 与 observed_bytes 的差别、hash 变化后 verify 报错。练习只在临时目录修改捕获工件，重复导出不会覆盖旧结果。
-
-## 面试问答
-
-1. 为什么截断打印不解决内存问题？如果先 capture_output 全量读入，再切字符串，内存峰值已经发生；必须在读取时限额并持续排空。
-2. 为什么 stdout/stderr 需要同时读取？一个管道满会阻塞子进程，若控制面只等待另一个流结束，可能死锁。
-3. 为什么审计失败阻止新动作？没有持久意图无法区分未执行和已执行未落结果，恢复时可能重复副作用。
-4. 工件 hash 能证明测试通过吗？只能证明字节一致，是否通过取决于可信命令、完整捕获和独立 Verifier；模型的成功文本不能替代。
-5. 为什么 usage/验证未知不能写零或成功？未知描述证据缺口，零和成功是已测事实，混写会让预算或验收错误放行。
-6. 原子改名与数据库能否一起 exactly-once？不能。保留可检查孤儿并先验证后登记，比登记一个不存在的“有效文件”更安全。
-
-## 集中验收记录（2026-12-02）
-
-首次完整回归 994 passed、1 failed、2 skipped、1 deselected；失败为工作区源码统计文档滞后，更新统计后该测试独立通过，完整第二轮执行中。业务断言与测试没有删除或降低。
-
-第二轮 scripts/verify.py --demo 实际 995 passed、2 skipped（Windows POSIX mode/resource）、1 deselected（付费 live），319.81 秒；工程门禁、Ruff、compileall、pip check、离线 Demo 全部通过。首轮记录保留，远端 CI 门禁另核对。
-
-真实 Docker Linux 合成捕获使用已有 Alpine 固定镜像 ID sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf，无网络、只读根、cap-drop、no-new-privileges 和资源限制。stdout/stderr 各实际读取 1048576 字节，总落盘 65536 字节，exit=0，evidence_complete=false；逐文件 hash 校验通过，容器已清理。该证据只证明捕获链路，不替代 F007 隔离或 F003/F008 恢复/验证验收。
-
-sdist/wheel 构建、Twine 元数据、分发隐私排除检查通过；独立安装 wheel 后全部 60 个 Python 源文件逐字节一致，CLI/Session/资源回归 43 passed、1 skipped。默认 live 模型测试未启用，不调用付费 API；旧 HTTP 夹具 stderr 与 anyio 重写警告真实保留。
-
-专门代码与测试质量审查覆盖短事务边界、动作关联/幂等、数据库失败零执行、捕获限额/排空、原子文件/孤儿、路径与硬链接、跨块脱敏、报告未知结论、旧 CLI/Session 兼容及 Public 敏感信息边界。源码提交历史扫描未发现秘密。完整功能远端 CI 尚待核验，不提前标记 COMPLETED。
-
-最终路径审查进一步发现数据库损坏时 artifact ID 不能当输出文件名使用；改为 SHA256(ID).bin，原 ID 只作为 JSON 数据保留。新增 ../../outside 损坏 ID 负向测试，确认不会创建报告外文件。该修复单独局部验收后重新做完整回归及精确源码 CI，未把已知问题留给下游。
-
-路径修复提交 818baa1178f9e0d87ace30cce646d8882a5c3930：相关负向组合23 passed；最终完整回归996 passed、2 skipped、1 deselected（299.21秒），全部verify检查通过。重建sdist/wheel及独立安装60源码一致/43通过1跳过再次通过。此前6aeaef1的CI 46801674721已15/15成功，但最终门禁以包含本修复的新源码CI为准。
-
-额外真实Docker超时捕获：2秒超时、stdout中的秘密夹具脱敏，两个输出工件完整且hash有效；exit_code仍null、timed_out=true，按实际ID和owner标签核验后删除所属容器，确认不存在。完整输出不代表执行成功。
-
-远端验收：源提交`a84d818ad41742b629c745079030edf46828d5ed`，[CI 46802942755](https://github.com/fuqiangwang123/MendTrace/actions/runs/46802942755)全15项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。

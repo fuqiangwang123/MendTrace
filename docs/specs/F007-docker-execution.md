@@ -15,7 +15,7 @@ F007。将受控文件操作与登记命令放入本地Docker Linux执行面，�
 
 补充PACK-F04/F05/F12：真实进程树回收、输出上限、Windows路径/挂载与权限差异须实测；模型不能请求任意shell。编码/EOL共用工具算法；Docker缺失为blocked，Fake通过不能替代容器验收。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实现状态以任务索引和当前代码为准。
 
 ## 3. 实际工程问题
 
@@ -112,6 +112,6 @@ argv无shell注入、敏感env不传、mount计划保护交叠、路径Windows�
 
 控制/执行分面、容器挂载、资源限额、进程生命周期、跨平台路径和协议隔离。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 解释为什么只把Bash放进Docker仍不够、如何避免候选代码shadow Worker、取消如何覆盖子进程。

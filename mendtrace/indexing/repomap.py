@@ -31,7 +31,8 @@ def build_repo_map(service, query, token_budget, *, scope='.'):
     # Retain the same lock across query and final publication validation.
     with FILE_MUTATION_LOCK:
         result = service.find(query, scope=scope, top_k=20)
-        rows, paths = [], []
+        rows: list[str] = []
+        paths: list[str] = []
         truncated = result['truncated']
         for hit in result['hits']:
             row = canonical_json({key: hit[key] for key in (

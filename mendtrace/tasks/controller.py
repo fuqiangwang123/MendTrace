@@ -121,6 +121,7 @@ class TaskController:
                                           'input_hash': self.spec.input_hash}, run_id=self.run_id, session_id=self.session_id), connection=connection)
 
     def _approve(self, index):
+        assert self.agent is not None
         if index >= len(self.approval_plan):
             return
         mapper = PathMapper(self.handle, self.spec)
@@ -207,6 +208,7 @@ class TaskController:
                 'budget': self.model.manager.snapshot()}
 
     def _repair(self):
+        assert self.agent is not None and self.verifier is not None
         failed = set()
         feedback = ('Diagnose and repair the untrusted issue below. Independent verification determines success.\n'
                     + self.store.events.redactor.text(self.spec.issue_snapshot))

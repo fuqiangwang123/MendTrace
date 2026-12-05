@@ -15,7 +15,7 @@ F011。Python定义/import派生索引、符号定位和预算内仓库地图。
 
 补充PACK-F10：ignore与敏感排除、文件大小/数量/top-k、取消、真实行号片段/命中依据；解析失败回退文本，引用只是静态提示非完整LSP/调用图。新增/编辑/重命名/删除正确失效，读取前重新核对版本与授权；不默认embedding或向量服务。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实现状态以任务索引和当前代码为准。
 
 ## 3. 实际工程问题
 
@@ -112,6 +112,6 @@ F011.1解析夹具；.2定义/import模型；.3hash缓存和删除；.4符号查
 
 AST、符号、限定名、缓存失效、派生数据、检索排序和Token裁剪。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 能比较grep、AST、tree-sitter和向量检索，解释为何先做单语言轻量索引及其动态分析局限。

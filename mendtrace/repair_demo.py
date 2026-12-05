@@ -46,7 +46,7 @@ def run_demo(output, image_id, *, cli=None):
     snapshot = inspect_repository(source, sha)
     spec = TaskSpec('SYN-D01-' + uuid.uuid4().hex[:8], 'local_issue', 'Repair add without modifying the fixed tests.',
                     snapshot.repository_id, sha, ('src/app.py',), (), ('tests',), 'exec', 'verify')
-    handle = prepare_workspace(snapshot, spec, root / 'tasks', profiles=ProfileCatalog(['exec'], ['verify']))
+    handle = prepare_workspace(snapshot, spec, root / 'tasks', profiles=ProfileCatalog(frozenset({'exec'}), frozenset({'verify'})))
     store = TaskStore(Database(root / 'facts.sqlite'))
     store.create(spec)
     verification = freeze_profile(handle, ExecutionProfile('verify', image_id), CASE_IDS, (CASE_IDS[0],))
@@ -56,6 +56,7 @@ def run_demo(output, image_id, *, cli=None):
     controller = TaskController(store, handle, model, execution, verification, cli=cli,
                                 approval_plan=((ScopedWriteApproval('write_file', arguments, digest(SOURCE)),),))
     result = controller.run()
+    assert controller.verifier is not None
     report = ReportBuilder(store, controller.verifier.artifacts).build(spec.task_id, root / 'report', handle=handle)
     verdict = json.loads(report.result.read_text(encoding='utf-8'))['verdict']
     return {**result, 'verdict': verdict, 'report': str(report.output), 'case_id': 'SYN-D01',

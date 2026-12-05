@@ -20,10 +20,17 @@ class Tool(ABC):
 
     name: str
     description: str
-    parameters: dict  # JSON Schema for the function args
+    @property
+    def parameters(self) -> dict:
+        """Tool schemas may be class constants or per-instance MCP metadata."""
+        return self._parameters
+
+    @parameters.setter
+    def parameters(self, value: dict) -> None:
+        self._parameters = value
 
     @abstractmethod
-    def execute(self, **kwargs) -> str:
+    def execute(self, *args, **kwargs) -> str:
         """Run the tool and return a text result."""
         ...
 
@@ -84,7 +91,7 @@ class StructuredTool(Tool):
     """Both public paths share _operate; execution facts are explicit at each return."""
 
     @abstractmethod
-    def _operate(self, **kwargs) -> OperationOutcome:
+    def _operate(self, *args, **kwargs) -> OperationOutcome:
         ...
 
     @property

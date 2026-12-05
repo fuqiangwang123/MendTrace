@@ -66,6 +66,13 @@ def _unique_object(pairs):
     return value
 
 
+def path_allowed(path: str, allowed_write_files, allowed_write_dirs, protected_paths) -> bool:
+    relative_path(path)
+    if intrinsic_protected(path) or any(overlaps(path, protected) for protected in protected_paths):
+        return False
+    return path in allowed_write_files or any(path.startswith(directory + "/") for directory in allowed_write_dirs)
+
+
 @dataclass(frozen=True)
 class ProfileCatalog:
     execution: frozenset[str]
@@ -154,10 +161,7 @@ class TaskSpec:
         return digest(self.issue_snapshot.encode("utf-8"))
 
     def allows(self, path: str) -> bool:
-        relative_path(path)
-        if intrinsic_protected(path) or any(overlaps(path, protected) for protected in self.protected_paths):
-            return False
-        return path in self.allowed_write_files or any(path.startswith(directory + "/") for directory in self.allowed_write_dirs)
+        return path_allowed(path, self.allowed_write_files, self.allowed_write_dirs, self.protected_paths)
 
 
 def task_spec_from_dict(value: dict) -> TaskSpec:

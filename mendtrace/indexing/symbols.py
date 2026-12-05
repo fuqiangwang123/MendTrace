@@ -48,7 +48,9 @@ def parse_python(data: bytes, *, max_bytes: int = MAX_SOURCE_BYTES, max_entries:
         return ParsedPython(syntax.content_hash, syntax.parser_version, (), (), (), reason)
     if syntax.parse_error:
         return failed(syntax.parse_error)
-    symbols, imports, references = [], [], set()
+    symbols: list[Symbol] = []
+    imports: list[Import] = []
+    references: set[str] = set()
 
     class Definitions(ast.NodeVisitor):
         def __init__(self):
@@ -95,6 +97,7 @@ def parse_python(data: bytes, *, max_bytes: int = MAX_SOURCE_BYTES, max_entries:
                 self.bound()
 
     try:
+        assert syntax.tree is not None
         Definitions().visit(syntax.tree)
     except _RecordLimit:
         return failed('symbol_limit_exceeded')

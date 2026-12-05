@@ -45,6 +45,7 @@ def parse_junit(raw):
                 key, outcome = {'failure': ('failures', 'failed'), 'error': ('errors', 'error'),
                                 'skipped': ('skipped', 'xfailed' if state.get('type') == 'pytest.xfail' else 'skipped')}[state.tag]
                 counts[key] += 1
+            assert ids[0] is not None
             result.append(TestOutcome(ids[0], outcome))
             if len(result) > 1000:
                 raise ValueError('JUnit case limit exceeded')

@@ -1,5 +1,7 @@
 # F003 SQLite状态基础实施记录
 
+> 分模块历史实现记录：数值绑定文中原提交；当前集成验证见[工程验证](../audit/TEST_VERIFICATION.md)。历史 main 状态不表示当前远端状态。
+
 本轮范围：按唯一队列推进F003基础，基础远端门禁后再推进F004/F005；F003.6保持后置于F007/F008。
 不修改任务依赖、不把文件Session或owner清单当作SQLite任务状态真源。
 
@@ -28,11 +30,6 @@ SQLite事务只能保证库内事实一致，不能回滚外部Shell。迁移基
 手动运行：python -m pytest tests/unit/test_database.py -q。
 断点：Database._migrate、Database.transaction。后续结果以实际测试及唯一任务队列记录为准。
 
-面试：为何不用JSON？需要关系、事务和并发约束。为何独立row_version？输入版本与状态变更次数含义不同。
-为何检查迁移checksum？相同版本号不代表执行过相同DDL；不能在旧库上悄悄替换迁移。
-
-2026-12-02环境更新：用户已安装Docker Desktop；本轮docker version已实际连通desktop-linux的Linux引擎（Client/Server 29.10.1）。引擎可用不等于业务容器验收通过。后续连续运行先核验引擎，再按依赖恢复Docker待验收任务并执行对应镜像、挂载、资源限制和独立验证；失败保留PENDING_DOCKER_VERIFICATION及真实原因，其他无依赖任务继续。未实际补测前不改业务完成状态，不伪造通过、不采用宿主回退；不自动安装Docker/WSL、不改系统环境，不操作桌面定时任务，不增加付费服务。
-
 ## 生命周期、动作和租约实现
 
 TaskStore.create把TaskSpec及hash以短事务写入tasks/task_versions，重复相同输入幂等，冲突输入拒绝。
@@ -52,16 +49,6 @@ CLI：先task register --task-id <ID> --managed-root <托管根> --database <控
 数据库不可置本任务资源根内；旧工作区不会从Session自动猜测导入。
 
 ### 输入输出、取舍和调试
-
-输入为冻结TaskSpec、预期版本、Lease和ToolResult；输出是持久行、动作ID或明确冲突。
-调用链：CLI→TaskStore/RecoveryService→Database.transaction→SQL提交→返回事实，不在事务中调用外部执行者。
-CAS决定并发状态竞争赢家；generation封住已释放token；资源仍可能活着，所以TTL不能替代Inspector。
-Python知识：frozen dataclass承载token，contextmanager保证回滚/关闭，Protocol约束后端检查接口。
-断点：TaskStore.transition/_lease/begin_action/finish_action、RecoveryService.inspect。
-测试涵盖完整10×10迁移矩阵、冲突、取消、重复结果、过期租约、两个独立进程抢占和真实Git工作区检查。
-实际自审补上unknown动作阻止继续执行的限制，保持原Session/Undo行为；未来事件事务由F005增加，当前不宣称审计已实现。
-面试：租约过期能否抢占？不能，外部动作未必终止。为何动作提交幂等还要拒绝重复调用？幂等记账不等于外部写入可重放。
-练习：创建临时任务并取消，重开数据库查看取消标记；构造旧row_version确认状态不变。
 
 审查补充：Agent可显式绑定task_store/task_id，在模型、压缩和工具入口检查持久取消；默认chat保持兼容。
 TaskStore持久保存观测到的基线集合和Session ID关联；终态恢复建议明确拒绝。
@@ -90,8 +77,6 @@ CLI默认`task resume --inspect`保持离线只读；显式`--docker-executable 
 已运行：首批10项真实Docker57.37秒；CLI/次数上限/重复调用3 passed（27.91秒）；真实数据库状态/迁移/事件141 passed（23.97秒）；离线CLI8 passed（15.96秒）。新增重复ID测试曾误用异常断言（1 failed、2 passed），真实Dispatcher契约是结构化denied；已改为严格检查固定拒绝原因、容器零启动、动作/结果不变后重测通过，失败日志保留。扩大Docker与全量/打包/远端验收尚未完成，不据此标COMPLETED。
 
 学习与调试：dataclass Lease是owner+generation的值对象；Protocol只定义可信Inspector接口，实例是否真实执行Docker仍需集成证据。SQLite短事务里的CAS防止两个恢复者同时获租约；Task row_version还会随取消改变。断点设在resume_readonly的两次快照、Inspector.observe和事务内current!=old检查；只用合成临时仓库，不展示真实密钥或私人Session。
-
-面试：为什么TTL到期还需查Docker？时钟到期不能证明进程停止；先观察实际资源再fence旧执行者。为什么不把unknown写成failed后重跑？外部写可能已经发生，改标签不能消除副作用；这里保留文件和原记录并阻塞。为什么只读也限制三次？避免故障下无限续租/重试，后续需要显式诊断。恢复为何不加载Session就继续？历史只能作提示，不能授予lease、工具权限或verified。
 
 F003.6集中本地验收：扩大真实Docker28 passed（239.11秒）；审批边界1 passed（7.65秒），恢复blocked只读任务不批准待处理写入；最终镜像sha256:c8696631c49175d4d88fb46e45afb4ac0a02d275008f0ec1a962d015b2733869复核3 passed（39.05秒）。软件全量1217 passed、58 skipped（56项指定Docker已另验+2项Windows平台）、1 deselected（529.39秒）；新增审批用例在全量采集后独立补验。构建/Twine/分发通过（262项sdist/97项wheel），92个Python源码一致、wheel资源43 passed1 skipped（14.91秒）。Ruff/compileall/pip check/demo/工程门禁通过。专门代码与测试质量审查补强了损坏资源Profile/Operation错误及实际资源移除要求；未知读写/命令/验证不自动重放，原动作/文件/预算保留。完整功能远端CI尚待，不提前COMPLETED。
 

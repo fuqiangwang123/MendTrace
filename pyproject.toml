@@ -44,15 +44,16 @@ packages = ["mendtrace"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/mendtrace/**", "/tests/**", "/examples/**", "/scripts/**",
-    "/docs/**", "/evals/**", "/requirements/**", "/.agents/**", "/docker/**",
+    "/docs/**", "/evals/**", "/requirements/**", "/docker/**",
     "/.github/**", "/.vscode/**", "/*.md", "/pyproject.toml",
     "/LICENSE", "/.env.example", "/.gitignore",
 ]
-exclude = ["/.local/**", "/.venv/**", "/dist/**", "/build/**", "**/__pycache__/**", "*.pyc"]
+exclude = ["/.agents/**", "/.codex/**", "/.local/**", "/.venv/**", "/dist/**", "/build/**", "**/__pycache__/**", "*.pyc"]
 
 [project.optional-dependencies]
 litellm = ["litellm>=1.60.0,<2.0.0"]
 dev = ["pytest>=7.0", "ruff>=0.9.0"]
+typing = ["mypy==2.4.1", "types-PyYAML==6.0.12.20261122", "types-jsonschema==4.26.0.20261006"]
 
 [project.scripts]
 mendtrace = "mendtrace.cli:main"

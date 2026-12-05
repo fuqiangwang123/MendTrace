@@ -1,5 +1,7 @@
 # F002学习：冻结任务输入、隔离Git副本与可追溯补丁
 
+> 分模块历史实现记录：数值绑定文中原提交；当前集成验证见[工程验证](../audit/TEST_VERIFICATION.md)。历史 main 状态不表示当前远端状态。
+
 ## 功能背景和实际用途
 
 修复请求需要回答“修哪个版本、允许改哪里、补丁来自谁”。直接在用户目录改文件，容易把用户草稿混入结果，
@@ -140,42 +142,3 @@ validate未提供--profiles只验契约并输出profiles_resolved=false；create
 新增/删除/CRLF、坏布局、恶意clean/smudge filter及Hook canary、所有权篡改、失败清理、并发编辑/导出、受保护撤销和CLI生命周期。
 平台可执行位检查在Windows不适用，由Linux/macOS CI覆盖；付费模型测试默认排除。集中验收的实际结果在后续记录中追加，
 不预填测试成功或真实模型修复率。Docker/SQLite对本功能离线准入链不适用，对后续正式功能仍为硬要求。
-
-## 面试问答和独立练习
-
-1. Worktree和容器有什么区别？前者共享Git对象并给出独立checkout，进程仍有宿主权限；后者提供执行边界，后续必须独立实现并验证。
-2. 为什么先独立bare缓存？避免用户源工作区Git元数据被任务管理写入；--no-hardlinks避免对象和源共享可写inode。
-3. 为什么不用git status判断源dirty？它可能执行仓库配置的clean filter；读取原始索引/blob更保守，代价是CRLF规范化可能误判dirty。
-4. 新文件如何进入patch？建立含全部候选文件的临时索引，用原始字节hash-object和update-index，再对固定基线diff；普通未暂存diff会漏untracked。
-5. 为什么撤销需要当前hash？否则用户后续编辑会被旧备份覆盖；还要核验task owner、journal、备份和权限，不只看文件名。
-6. 多文件预检是否就是事务？不是。预检可阻止一开始就不满足条件的批次；写入期间仍可能冲突，必须记录已写子集并保留现场。
-7. 如何防止错误清理？绝对根及owner核验、完整缓存清单、候选必须回到干净基线、所有工件前检、无force，失败状态不自动重放。
-
-练习：运行集成测试观察patch中新增和删除文件；在临时任务候选写入“user draft”，确认cleanup拒绝。
-再为两个文件构造一个错误预期hash，观察整个预检阶段零写入。不要在原学习参考仓库做可写演示。
-
-## 正式验收条目与证据
-
-| 标准 | 实际验证 |
-| --- | --- |
-| F002-A1 固定SHA/hash及独立副本 | test_task_spec、test_two_commits_and_workspaces_are_independent_and_no_hardlinks及真实common-dir身份测试 |
-| F002-A2 源dirty保留 | 源HEAD/索引原始字节/tracked草稿/untracked笔记前后相等，默认拒绝及明确ignore-dirty测试 |
-| F002-A3 完整允许范围patch | 真实git apply --check --index及apply后字节一致，新增/删除/CRLF/属性显示场景，越界/二进制/坏布局负例 |
-| F002-A4 安全Git及清理 | Git argv审查、Hook/filter canary零执行、owner/cache/frozen输入篡改、清理前检、ignored文件及失败状态测试 |
-
-## 集中验收记录（2026-12-01）
-
-Windows Python3.11，scripts/verify.py --demo：694 passed、2 skipped（POSIX可执行位、resource）、1 deselected（live）。
-补充的.gitattributes文本补丁实际apply测试单独1 passed，未修改实现。完整命令/JUnit保存在本地忽略目录。
-Ruff、compileall、pip check、工程门禁及离线demo通过；sdist/wheel、Twine及分发隐私检查通过。
-独立wheel环境39个Python源码逐字节一致，旧入口及新task validate/--help通过；资源测试43 passed、1 skipped，
-保留anyio已导入重写警告及原HTTP测试服务stderr诊断。没有删测试、降断言或停用工作流。
-代码/测试质量审查覆盖需求、异常、并发、资源释放、路径/命令风险、敏感输出和旧接口兼容；修复见上文真实问题。
-此前集中验收记录的远端门禁待核验，当前最新成功回执见下文；Docker、SQLite和真实Agent Evaluation后续按原依赖实现。
-
-最终源码追加验收：补上仅带remote.*.promisor标记的部分克隆拒绝，相关34项通过；
-再次完整运行scripts/verify.py --demo：696 passed、2 skipped、1 deselected（205.87秒），所有工程/静态/依赖/离线演示检查通过。
-重新构建并验证最新wheel，39源码一致及离线task入口通过，资源测试43 passed、1 skipped。
-最终本地证据在忽略的验证目录，最新远端结果见下方回执。
-
-远端验收：源提交`eb11459e124a807d7679d7390438184cb91dd895`，[CI 46637153766](https://github.com/fuqiangwang123/MendTrace/actions/runs/46637153766)全15项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。

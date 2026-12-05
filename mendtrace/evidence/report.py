@@ -23,7 +23,7 @@ class ReportBundle:
 
 def read_jsonl(source):
     """An export reader only; never a source for task recovery or authorization."""
-    previous = {}
+    previous: dict[str, int] = {}
     while True:
         line = source.readline(131073)
         if not line:
@@ -125,8 +125,7 @@ class ReportBuilder:
         issues = self._action_issues(snapshot, snapshot['artifacts'])
         for row in snapshot['artifacts']:
             try:
-                ref = ArtifactRef(**{key: bool(row[key]) if key == 'complete' else row[key]
-                                      for key in ('id', 'relative_path', 'sha256', 'media_type', 'bytes', 'complete')})
+                ref = ArtifactRef(id=row['id'], relative_path=row['relative_path'], sha256=row['sha256'], media_type=row['media_type'], bytes=row['bytes'], complete=bool(row['complete']))
                 self.artifacts.verify(ref, task_id=task_id)
             except (ValueError, TypeError, KeyError, EvidenceError, OSError):
                 issues.append({'artifact_id': row['id'], 'reason': 'artifact_missing_corrupt_or_incomplete'})
@@ -154,8 +153,7 @@ class ReportBuilder:
         issues = self._action_issues(snapshot, artifact_rows)
         exported_artifacts = []
         for row in artifact_rows:
-            ref = ArtifactRef(**{key: bool(row[key]) if key == 'complete' else row[key]
-                                  for key in ('id', 'relative_path', 'sha256', 'media_type', 'bytes', 'complete')})
+            ref = ArtifactRef(id=row['id'], relative_path=row['relative_path'], sha256=row['sha256'], media_type=row['media_type'], bytes=row['bytes'], complete=bool(row['complete']))
             item = {'ref': asdict(ref), 'observed_bytes': row['observed_bytes'], 'preview': row['preview'],
                     'preview_truncated': bool(row['preview_truncated']), 'error': row['error']}
             try:

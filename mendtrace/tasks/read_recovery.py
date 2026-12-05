@@ -58,7 +58,10 @@ def resume_readonly(service, task_id, handle, *, expected_version, candidate_has
             operation = json.loads(resource['operation_json'])
             if not isinstance(operation, dict):
                 raise TypeError
-            scoped = Operation(operation.get('operation_scope')).to_dict()
+            scope_text = operation.get('operation_scope')
+            if not isinstance(scope_text, str):
+                raise TypeError('invalid operation scope')
+            scoped = Operation(scope_text).to_dict()
             result = ToolResult.from_dict(json.loads(action['result_json'] or 'null'))
         except (ValueError, TypeError, KeyError, RecursionError):
             raise StateConflict('corrupt confirmed read facts') from None

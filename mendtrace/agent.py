@@ -12,13 +12,15 @@ which means it's done working and ready to report back.
 import concurrent.futures
 import threading
 import uuid
+from collections.abc import Callable, Iterable
+from typing import Generic, TypeVar
 
 from .context import ContextManager
-from .contextual.assembly import ContextAssembler
+from .contextual.assembly import ContextAddition, ContextAssembler, ContextAssembly
 from .contextual.facts import TaskFactsProvider
 from .evidence.events import Event
-from .llm import LLM
 from .models.client import BudgetedModelClient
+from .models.protocol import ChatModel
 from .permissions import Permission
 from .prompt import PLAN_MODE_PROMPT, system_prompt
 from .runtime.budget import BudgetStop
@@ -30,11 +32,13 @@ from .tools.agent import AgentTool
 from .tools.base import Tool
 from .tools.todo import TodoWriteTool
 
+ChatModelType = TypeVar('ChatModelType', bound=ChatModel)
 
-class Agent:
+
+class Agent(Generic[ChatModelType]):
     def __init__(
         self,
-        llm: LLM,
+        llm: ChatModelType,
         tools: list[Tool] | None = None,
         max_context_tokens: int = 128_000,
         max_rounds: int = 50,
@@ -81,9 +85,9 @@ class Agent:
         self._system = system_prompt(self.tools)
         self.plan_mode = False  # toggled by /plan; while on, mutating tools are refused
         self.context_assembler = None
-        self.context_additions = []
-        self.context_providers = []
-        self.last_context_assembly = None
+        self.context_additions: list[ContextAddition] = []
+        self.context_providers: list[Callable[[], Iterable[ContextAddition]]] = []
+        self.last_context_assembly: ContextAssembly | None = None
         if isinstance(llm, BudgetedModelClient):
             if (dispatcher is None or llm.manager.store is not self.task_store or llm.manager.task_id != self.task_id):
                 raise ValueError('budgeted task models require the matching controlled dispatcher')
@@ -398,8 +402,11 @@ class Agent:
                     session_cwd = worker_cwd
                     set_tracked_cwd(worker_cwd)
         for i in futures:
-            self._post_hooks(tool_calls[i], results[i])
-        return results
+            output = results[i]
+            assert isinstance(output, str)
+            self._post_hooks(tool_calls[i], output)
+        assert all(isinstance(result, str) for result in results)
+        return [str(result) for result in results]
 
     def _answer_pending_tool_calls(self, tool_calls):
         """Backfill a tool reply for every call that didn't get one.

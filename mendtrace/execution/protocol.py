@@ -3,7 +3,7 @@ import json
 import re
 from dataclasses import dataclass
 
-from ..tasks.spec import TaskSpec, _unique_object, identifier, relative_path
+from ..tasks.spec import _unique_object, identifier, path_allowed, relative_path
 
 MAX_PROTOCOL_BYTES = 1024 * 1024
 HASH = re.compile(r'[0-9a-f]{64}\Z')
@@ -24,7 +24,7 @@ class WorkerScope:
             object.__setattr__(self, name, tuple(relative_path(path) for path in values))
 
     def allows(self, name):
-        return TaskSpec.allows(self, name)
+        return path_allowed(name, self.allowed_write_files, self.allowed_write_dirs, self.protected_paths)
 
 
 def parse_request(raw):

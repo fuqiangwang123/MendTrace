@@ -41,7 +41,7 @@ class TrustedServer:
 class TrustedExtensions:
     """Never searches target configuration, starts unknown servers, or trusts readOnlyHint."""
     def __init__(self, servers=()):
-        self.servers = {}
+        self.servers: dict[str, TrustedServer] = {}
         self.clients = {}
         for server in servers:
             if not isinstance(server, TrustedServer) or server.name in self.servers:

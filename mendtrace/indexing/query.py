@@ -157,7 +157,8 @@ class IndexService:
         with FILE_MUTATION_LOCK:
             for rebuild in (False,True):
                 source,indexed=self._prepare(scope,rebuild)
-                selected,count=[],0
+                selected: list[tuple[tuple[float, str, int, str], int, SymbolHit]] = []
+                count=0
                 try:
                     for hit in self._candidates(indexed,source,query.strip()):
                         if hit is None:

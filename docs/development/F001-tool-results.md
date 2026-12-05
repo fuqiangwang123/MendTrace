@@ -1,5 +1,7 @@
 # F001：结构化工具结果与参数校验源码学习
 
+> 分模块历史实现记录：数值绑定文中原提交；当前集成验证见[工程验证](../audit/TEST_VERIFICATION.md)。历史 main 状态不表示当前远端状态。
+
 ## 背景与实际边界
 
 旧Tool.execute返回文本：正文出现Error并不证明读取失败，未抛异常也不证明编辑成功。
@@ -58,25 +60,3 @@ Docker、SQLite任务持久化和真实模型效果不是F001验收项，尚不�
 体验命令：python -m pytest tests/unit/test_structured_tools.py tests/unit/test_tool_parsing.py tests/unit/test_structured_dispatch.py -q。
 真实修复：迁移最初让直接Todo.execute抛Schema错误，恢复原直接文本语义；MCP退出异常丢失类别，增加稳定code；
 补上非法身份先于写入、重复历史ID及返回结果ID校验。没有删测试或降低断言。
-
-## 面试问答与练习
-
-1. 为什么不能按Error前缀判断状态？文本是数据，实际失败应由操作分支报告；测试同时覆盖Error正文和无Error的失败摘要。
-2. 为什么同时保留execute和execute_result？兼容原调用者与消息，同时给后续状态/审计提供机器可验证事实；二者共享算法。
-3. 参数绑定TypeError和工具内部TypeError如何区别？先Schema/签名校验，再执行；内部异常归tool_exception。
-4. 为什么legacy结果必须unknown？没有真实状态证据，不能因为文本看似成功就宣称成功。
-5. 并行结果如何不串ID？先认领唯一ID，工具结果核对身份，再按原输入顺序写消息。
-6. JSON往返和脚本测试能否证明修复率？只能证明工程协议和执行链，不能替代真实评测与Docker独立验证。
-
-练习：构造正文含Error的临时文件，分别调用旧文本接口和结构化接口，比较summary相同而status有独立事实；
-然后传负offset并用spy确认实际读取次数为0。
-
-## 集中验收记录（2026-12-01）
-
-F001独立提交快照运行scripts/verify.py --demo：627 passed、1 skipped（Windows无resource）、1 deselected（live）。
-Ruff、compileall、pip check、工程门禁及离线脚本演示通过；sdist/wheel构建、Twine、分发隐私检查通过。
-首次回归发现位置参数兼容及中断记录缺name的问题，保留原断言并修复；较长验证目录触发Windows路径限制，
-改用较短的隔离验证副本后原断言通过。HTTP测试服务stderr诊断保留，不伪造完全无诊断。
-本地运行证据仅保留在被忽略的验证目录；真实远端CI及完整功能状态见任务队列与PROGRESS。
-
-远端验收：源提交`67caeca3fa8196b2a97664bd42d4510766eea16b`，[CI 46632142473](https://github.com/fuqiangwang123/MendTrace/actions/runs/46632142473)全15项通过（Linux/macOS/Windows × Python 3.10—3.13、lint、打包与工程门禁）。真实远端develop SHA已核对；main未合并。

@@ -3,6 +3,7 @@
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TypedDict, cast
 from urllib.parse import urlsplit
 
 
@@ -22,6 +23,18 @@ def _load_dotenv():
                 break
             cur = cur.parent
     load_dotenv(env_path, override=False)
+
+
+class _ControlledArguments(TypedDict, total=False):
+    model: str
+    api_key: str
+    base_url: str | None
+    provider: str
+    max_context_tokens: int
+    fallback_models: tuple[str, ...]
+    source_names: tuple[str, ...]
+    output_parameter: str
+    thinking_mode: str | None
 
 
 @dataclass
@@ -117,17 +130,17 @@ class ControlledConfig:
             values.update({key: value for key, value in dotenv_values(path, interpolate=False).items() if key in keys.values()})
         process = os.environ if environ is None else environ
         values.update({key: process[key] for key in keys.values() if key in process})
-        arguments = {name: values[key] for name, key in keys.items() if values.get(key) not in (None, '')}
+        arguments: dict[str, object] = {name: values[key] for name, key in keys.items() if values.get(key) not in (None, '')}
         if 'max_context_tokens' in arguments:
             try:
-                arguments['max_context_tokens'] = int(arguments['max_context_tokens'])
+                arguments['max_context_tokens'] = int(str(arguments['max_context_tokens']))
             except (TypeError, ValueError):
                 raise ValueError('invalid controlled context window') from None
         if 'fallback_models' in arguments:
-            arguments['fallback_models'] = tuple(model.strip() for model in arguments['fallback_models'].split(',') if model.strip())
+            arguments['fallback_models'] = tuple(model.strip() for model in str(arguments['fallback_models']).split(',') if model.strip())
         overrides = overrides or {}
         if set(overrides) - set(keys):
             raise ValueError('unknown explicit controlled model setting')
         arguments.update(overrides)
         arguments['source_names'] = tuple(keys[name] for name in keys if name in arguments)
-        return cls(**arguments)
+        return cls(**cast(_ControlledArguments, arguments))

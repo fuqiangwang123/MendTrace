@@ -1,4 +1,5 @@
 """Explicitly registered native read-only symbol lookup, bound to one task service."""
+
 import json
 from dataclasses import replace
 from typing import ClassVar

@@ -1,4 +1,5 @@
 """A model selects only a fixed registered command ID, never argv or shell text."""
+
 from typing import ClassVar
 
 from ..policy.paths import PolicyDenied

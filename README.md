@@ -54,6 +54,10 @@ Linux/macOS 使用 `.venv/bin/python`。
 
 通用 `chat` 可使用本地 `.env`，勿提交密钥。chat 优先级为 CLI 参数 → `MENDTRACE_*` → 兼容 `CORECODER_*` → 通用提供商变量 → 默认值。受控 `task run` 只读取显式可信配置或进程 `MENDTRACE_*`，不搜索目标仓库 `.env`；模型 API 需要产品显式 `--allow-api`，离线开发验证不调用付费模型。`MENDTRACE_HOME` 须在启动进程前设置，默认 `~/.mendtrace`；详见 [.env.example](.env.example)。
 
+## 日常使用
+
+优先阅读[使用指南](docs/user-guide/USAGE.md)。普通chat进入可信目标项目即可；受控真实仓库需固定输入、可信镜像与冻结验证规则，当前没有一键导入任意仓库的CLI。L01–L12和合成仓库是开发者验收材料，不是日常使用前提。
+
 ## 快速开始
 
 ```powershell
@@ -92,7 +96,7 @@ F010：显式、hash绑定的产品Skills Runtime已验收。F011：Python AST�
 
 ## Acknowledgements / Credits
 
-实际复用了 [CoreCoder](https://github.com/he-yufeng/CoreCoder) 0.23.0 的Agent内核及测试，保留原MIT版权与许可；新仓库从当前代码快照开始，原提交历史仅在本地备份。OpenHarness、mini-swe-agent、Trae Agent和Aider为设计参考，G0没有复制它们的实现。继承代码不声明为完全原创，个人增量与上游能力分列，见 [UPSTREAM](UPSTREAM.md)、[第三方说明](THIRD_PARTY_NOTICES.md)、[LICENSE](LICENSE)。
+实际复用了 [CoreCoder](https://github.com/he-yufeng/CoreCoder) 0.23.0 的Agent内核及测试，保留原MIT版权与许可；新仓库从当前代码快照开始，原提交历史仅在本地备份。OpenHarness、mini-swe-agent、Trae Agent和Aider为设计参考，G0没有复制它们的实现。继承代码不声明为完全原创，项目增量与上游能力分列，见 [UPSTREAM](UPSTREAM.md)、[第三方说明](THIRD_PARTY_NOTICES.md)、[LICENSE](LICENSE)。
 
 ## 中文用户操作与人工验收
 

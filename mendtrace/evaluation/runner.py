@@ -51,6 +51,7 @@ def run_case(case, admission, output, cli, *, additions=(), limits=None, context
                                 cli=cli, approval_plan=((ScopedWriteApproval('write_file', arguments, digest(case.source.encode())),),),
                                 context_additions=additions, repo_map_tokens=map_tokens)
     result = controller.run()
+    assert controller.verifier is not None
     report = ReportBuilder(store, controller.verifier.artifacts).build(spec.task_id, output / 'report', handle=handle)
     exported = json.loads(report.result.read_text(encoding='utf-8'))
     usage = budget.snapshot()

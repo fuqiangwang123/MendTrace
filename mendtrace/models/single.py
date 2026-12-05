@@ -41,7 +41,8 @@ class SingleAttemptModel:
         if tools:
             params['tools'] = tools
         if isinstance(self.provider, LiteLLM):
-            import litellm
+            from importlib import import_module
+            litellm = import_module("litellm")
             params.update(num_retries=0, max_retries=0, timeout=timeout, fallbacks=[],
                           context_window_fallbacks=[], content_policy_fallbacks=[], disable_fallbacks=True,
                           enable_mid_stream_fallback_continuation=False, drop_params=False)
@@ -77,7 +78,7 @@ class SingleAttemptModel:
         timer.start()
         finished = False
         total_bytes = 0
-        identities = {}
+        identities: dict[int, dict[str, str]] = {}
 
         def chunks():
             nonlocal finished, total_bytes

@@ -113,7 +113,7 @@ class Verifier:
         self.store.transition(self.lease.task_id, current['row_version'], 'verifying', lease=self.lease)
         expected_version = self.store.get(self.lease.task_id)['row_version']
         fresh = prepare_frozen_workspace(self.handle, manager,
-                                         profiles=ProfileCatalog([spec.execution_profile_id], [spec.verification_profile_id]))
+                                         profiles=ProfileCatalog(frozenset({spec.execution_profile_id}), frozenset({spec.verification_profile_id})))
         self.last_workspace = fresh
         if patch is not None:
             if digest(patch.path.read_bytes()) != patch.sha256:
@@ -156,7 +156,8 @@ class Verifier:
                                      status=ToolStatus.UNKNOWN, error_code=ToolErrorCode.TOOL_EXCEPTION,
                                      summary='independent_execution_unconfirmed', artifact_refs=backend._artifact_refs(action))
         tool_result = self.store.finish_action(self.lease, action, tool_result)
-        frame, outcomes, complete, protocol_error = {}, (), False, None
+        outcomes: tuple[TestOutcome, ...] = ()
+        frame, complete, protocol_error = {}, False, None
         capture = backend.last_capture
         try:
             if tool_result.status != ToolStatus.OK or capture is None or not capture.evidence_complete:

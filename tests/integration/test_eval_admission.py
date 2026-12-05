@@ -1,7 +1,5 @@
 """Admission is fixed before trials and must retain actual SQLite/artifact proof."""
 import json
-import uuid
-from pathlib import Path
 
 import pytest
 
@@ -75,10 +73,10 @@ def test_task_label_alone_cannot_pass_readonly_evidence_inspection(owned_workspa
 
 
 @pytest.mark.parametrize('corruption', ['live_stderr','exported_patch'])
-def test_real_gold_admission_cannot_survive_missing_or_corrupt_proof(tmp_path, docker_cli, docker_image, corruption):
+def test_real_gold_admission_cannot_survive_missing_or_corrupt_proof(docker_evaluation_root, docker_cli, docker_image, corruption):
     # Keep Windows Docker bind paths short and app-owned; preserve failed runs.
-    local = Path(__file__).resolve().parents[2] / '.local'
-    root = local / ('ea-' + uuid.uuid4().hex[:8])
+    local = docker_evaluation_root.parent
+    root = docker_evaluation_root
     assert root.is_relative_to(local) and not root.exists()
     data = admit_tasks(root,docker_image,docker_cli,case_ids=['SYN-D01'])
     assert data['eligible_case_ids'] == ['SYN-D01']

@@ -12,7 +12,7 @@ from ..repository.editing import TextChange, apply_changes
 from ..repository.git import MAX_OBJECT_BYTES, RepositoryError, bounded_files, git, raw_blob_hash, unlinked_path
 from ..repository.patch import candidate_files, text_bytes
 from ..repository.workspace import verify_handle, write_json
-from ..tasks.spec import canonical_json, digest, intrinsic_protected, relative_path
+from ..tasks.spec import TaskSpec, canonical_json, digest, intrinsic_protected, relative_path
 from .doctor import ExecutionUnavailable
 
 
@@ -48,7 +48,7 @@ class Overlay:
 @dataclass
 class MountPlan:
     handle: object
-    spec: object
+    spec: TaskSpec
     root: Path
     baseline: Path
     overlays: tuple[Overlay, ...]
@@ -73,6 +73,7 @@ class MountPlan:
             path = files.get(name)
             changed = before is None or path is None or raw_blob_hash(path.read_bytes()) != before['blob']
             if not changed and os.name != 'nt':
+                assert path is not None and before is not None
                 changed = bool(path.stat().st_mode & 0o111) != (before['mode'] == '100755')
             if changed and not spec.allows(name):
                 raise ExecutionUnavailable('candidate_changed_outside_frozen_scope')

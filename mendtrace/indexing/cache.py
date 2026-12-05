@@ -46,10 +46,10 @@ def _decode(raw, expected_hash, parser_version):
                 or any(type(number) is not int for number in (item.start_line,item.end_line,item.decorated_start_line))
                 or not 1 <= item.decorated_start_line <= item.start_line <= item.end_line):
             raise ValueError('invalid cached definition')
-    for item in imports:
-        if (item.kind not in {'import','from'} or type(item.level) is not int or item.level < 0
-                or type(item.start_line) is not int or type(item.end_line) is not int or not 1 <= item.start_line <= item.end_line
-                or any(text is not None and not isinstance(text, str) for text in (item.module,item.name,item.alias))):
+    for import_record in imports:
+        if (import_record.kind not in {'import','from'} or type(import_record.level) is not int or import_record.level < 0
+                or type(import_record.start_line) is not int or type(import_record.end_line) is not int or not 1 <= import_record.start_line <= import_record.end_line
+                or any(text is not None and not isinstance(text, str) for text in (import_record.module,import_record.name,import_record.alias))):
             raise ValueError('invalid cached import')
     if (any(not isinstance(name, str) or not name for name in references)
             or references != tuple(sorted(set(references)))
@@ -89,7 +89,7 @@ class IndexCache:
         check_layout([TreeEntry(path,'100644',value,len(files[path])) for path,value in identities.items()])
         keys = {path:(spec.repository_id,spec.base_commit,path,content_hash,self.parser_version)
                 for path,content_hash in identities.items()}
-        cached = {}
+        cached: dict[str, tuple] = {}
         with self.store.database.transaction() as connection:
             self._current(connection,spec)
             for path, key in keys.items():

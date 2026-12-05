@@ -26,3 +26,7 @@ class ModelClient(Protocol):
                   cancelled=None) -> LLMResponse:
         """Close the owned stream on every outcome. Cancellation is checked between chunks."""
         ...
+
+
+class ChatModel(Protocol):
+    def chat(self, messages, tools=None, on_token=None, on_reasoning=None) -> LLMResponse: ...

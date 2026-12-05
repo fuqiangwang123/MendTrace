@@ -15,7 +15,7 @@ F002。把自由文本编码请求规范为有版本、有范围、有归属的�
 
 补充PACK-F05：预期旧内容/hash、多文件全部前置条件预检、CRLF/混合EOL与二进制拒绝、并发用户编辑冲突、完整patch与diff预览。撤销仅限已证明归属且当前hash吻合的文件；不承诺跨文件原子性。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实施与验收状态以唯一任务队列为准。
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实施与验收状态以唯一任务队列为准。
 
 ## 3. 实际工程问题
 
@@ -112,6 +112,6 @@ TaskSpec缺项/路径规范/Commit解析；dirty策略；patch包含新增文件
 
 Git对象、Worktree、diff/patch、新文件、路径归属和可复现输入。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 解释Worktree和沙箱的不同、如何保护dirty改动、为何仓库副本与输入版本必须有明确关系。

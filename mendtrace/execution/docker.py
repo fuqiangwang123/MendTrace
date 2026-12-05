@@ -234,6 +234,7 @@ class DockerBackend:
                 self.store.heartbeat(self.lease, ttl=min(3600, max(30, self.profile.command_timeout + 30)))
                 last_heartbeat = time.monotonic()
             try:
+                assert self.process is not None
                 return self.process.wait(timeout=min(0.1, max(0.001, deadline - time.monotonic())))
             except subprocess.TimeoutExpired:
                 continue
@@ -334,6 +335,7 @@ class DockerBackend:
                 if len(raw) > MAX_PROTOCOL_BYTES:
                     raise ExecutionUnavailable('worker_request_exceeds_limit')
                 input_pipe = self.process.stdin
+                assert input_pipe is not None
                 def send():
                     try:
                         if input_pipe.write(raw) != len(raw):
@@ -370,6 +372,7 @@ class DockerBackend:
                                   summary='container_oom_killed', exit_code=self.last_inspection['exit_code'],
                                   artifact_refs=self._artifact_refs(identity['action_id']))
             if command is None:
+                assert protocol is not None
                 if writer is not None:
                     writer.join(timeout=1)
                 if writer_errors or writer is not None and writer.is_alive() or protocol.overflow or self.last_inspection['exit_code'] != 0:

@@ -51,8 +51,8 @@ def main(argv=None):
             result = store.confirm(args.entry_id,args.revision,args.content_hash,
                                    human_confirmed=args.human_confirmed,repository_scope=args.repository_scope)
         elif args.action == 'search':
-            from .retrieval import search
-            result = search(store,args.repository_id,args.commit,args.query)
+            from .retrieval import search as search_memory
+            result = search_memory(store,args.repository_id,args.commit,args.query)
         elif args.action == 'update':
             with args.content_file.open('rb') as stream:
                 content = stream.read(16385).decode('utf-8')

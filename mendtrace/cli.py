@@ -175,14 +175,14 @@ def main(argv=None):
         from .demo import run_demo
         raise SystemExit(run_demo())
 
-    saved = _require_saved_session(args.resume) if args.resume is not None else None
+    resumed_session = _require_saved_session(args.resume) if args.resume is not None else None
     config = Config.from_env()
 
     # CLI args override the saved model and environment defaults.
     if args.model:
         config.model = args.model
-    elif saved is not None:
-        config.model = saved.model
+    elif resumed_session is not None:
+        config.model = resumed_session.model
     if args.base_url:
         config.base_url = args.base_url
     if args.api_key:
@@ -230,9 +230,9 @@ def main(argv=None):
         hooks=load_hooks(),
     )
 
-    if saved is not None:
-        agent.messages = saved.messages
-        console.print(f"Resumed session: {saved.session_id} (model: {config.model})", style="green", markup=False)
+    if resumed_session is not None:
+        agent.messages = resumed_session.messages
+        console.print(f"Resumed session: {resumed_session.session_id} (model: {config.model})", style="green", markup=False)
 
     # one-shot mode
     if args.prompt:
@@ -468,16 +468,16 @@ def _mcp(arg: str):
                 )
         return
     if len(parts) == 2 and parts[0] == "reconnect":
-        client = next((c for c in mcp._live_clients if c.name == parts[1]), None)
-        if client is None:
+        reconnect_client = next((c for c in mcp._live_clients if c.name == parts[1]), None)
+        if reconnect_client is None:
             console.print(f"[red]No MCP server named '{parts[1]}'.[/red]")
             return
         try:
-            client.reconnect()
+            reconnect_client.reconnect()
         except (mcp.MCPError, OSError) as e:
             console.print(f"[red]Reconnect failed:[/red] {e}")
         else:
-            console.print(f"[green]Reconnected:[/green] [cyan]{client.name}[/cyan], {len(client.tools)} tools")
+            console.print(f"[green]Reconnected:[/green] [cyan]{reconnect_client.name}[/cyan], {len(reconnect_client.tools)} tools")
         return
     console.print("[yellow]Usage: /mcp [reconnect <name>][/yellow]")
 

@@ -1,5 +1,7 @@
 # F008 受控修复与独立验证
 
+> 分模块历史实现记录：数值绑定文中原提交；当前集成验证见[工程验证](../audit/TEST_VERIFICATION.md)。历史 main 状态不表示当前远端状态。
+
 ## 实施设计与分阶段实现
 
 沿用同步Agent.chat，TaskController负责准入、失败基线、有限修复反馈和终止；没有第二个推理Loop。SQLite为唯一任务与验证事实源，模型文本不能写verified。前置F007完整远端门禁通过后实施，F003.6依赖本功能的恢复收尾不提前完成。
@@ -12,7 +14,6 @@ Verifier专用执行能力与Agent工具分开；共享同一真实DockerBackend
 
 先用标准补丁与错补丁验证验证器，再接脚本Agent；所有开发测试默认离线，本地Docker不调用付费模型。完整记录各阶段真实失败，不删测试或降低断言。
 
-
 F008.1当前设计/实现：不可变VerificationAsset/Profile/TestOutcome与纯judge_verdict，不接受模型完成文本。固定case IDs/预期基线失败/资产/镜像/runner/config hash共同冻结；所有目标通过且退出0、集合一致且证据完整才返回verified候选判定，真正任务状态仍需后续Verifier事务写入。基线必须精确复现预期失败，其余原通过项不能回归；skip/xfail/xpass/error/集合变化/缺工件/错误身份/空patch/退出码不符均拒绝。取消优先。
 
 验证命令不允许Profile登记自定义argv：后续Verifier通过同一个DockerBackend的verification专用能力运行固定可信模块；冻结Profile JSON以独立只读文件挂载到镜像固定控制槽，不用命令行嵌套Profile JSON、不给Agent改命令或配置的入口。验证backend不能装配进Agent Dispatcher。容器中候选、配置与Profile只读，结果走有限结构化输出和原工件通道。
@@ -21,7 +22,6 @@ TDD首轮因为尚无verification模块而真实collection error；实现后26�
 
 F008.1修正后39项矩阵/Profile测试通过并本地提交7dba2f7。F008.2设计：复用F002导入算法，从已核验缓存Git对象新建基线环境，不依赖原仓库当前状态；SQLite v6新增冻结验证Profile与逐次验证事实，历史DDL不改。为实际基线复现实现可信pytest模块的最小完整链路，同一真实DockerBackend提供专用verifying动作与只读Profile挂载；后续.3/.4/.5扩充资产/patch/JUnit负向验收，不用Fake基线冒充Docker。
 
-
 F008.2当前实现：F002导入流程抽出共享_import_snapshot，新增prepare_frozen_workspace从已核验cache.git克隆，原仓库/canonical候选变化都不进入新基线。SQLite迁移v6只新增verification_profiles与verifications两表；验证意图只允许verifying状态及已冻结Profile，Agent普通动作仍只允许running。DockerBackend保持唯一实现，验证能力只能运行固定runner，Profile单文件只读挂载、非root可读模式只设于新建控制副本；验证backend禁止装进Agent dispatcher。
 
 可信runner先导入pytest，再加入/workspace，固定config/禁自动插件和conftest，固定文件收集；Hook写精确case ID与逐项结果，JUnit核对集合/计数/状态，不信stdout成功话术。日志/JUnit/Frame均有界，实际pytest退出码与容器程序退出分开。每次结果引用完整双流工件与实际容器约束；成功事实必须有succeeded动作、归属资源已removed且实际Running=false、同一冻结输入/Profile。验证记录、状态CAS与事件同事务，取消先赢不verified。
@@ -29,7 +29,6 @@ F008.2当前实现：F002导入流程抽出共享_import_snapshot，新增prepar
 真实首轮基线1 failed/2 passed：容器正确阻塞，没有假称复现；Windows Docker在较深的临时挂载位置对/workspace/src返回EIO，引发目标模块收集失败。没有关闭安全选项或修改Windows配置；把临时验证位置缩短后3 passed（11.51秒），再将位置限定回原task拥有目录的短v/随机子目录并重复真实验证。深路径EIO根因未完全定位，不笼统声称Windows任意长路径均支持；发生挂载错误仍blocked，不宿主回退。原失败SQLite/工件/容器检查证据保留。
 
 本地数据库/事件/JUnit/verdict/克隆及Profile测试64 passed/1 opt-in Docker skipped（9.83秒）；任务状态/资源/原分发器扩大回归117 passed（21.57秒）；Ruff导入格式两项修正后通过。固定基线镜像sha256:ee617478c548dd542e3031eab9bacec72e44bacf4ae2941fb946d1dcd6467a31，实际runner/config hash由容器返回并与控制面冻结值比较。其余F008子任务未完成，未宣称独立修复完整闭环。
-
 
 路径复测补充：原task拥有目录的短v/随机目录仍出现真实EIO（1 failed/2 deselected），没有把首次通过当永久修复。当前改用明确控制DB同级verification/随机目录，并检查不得进入原source仓库，保持输入源码不变；实际挂载文件路径从192/204（字符/UTF8字节）降至188/200后，基线再次1 passed/2 deselected（6.55秒）。这只是实测位置差异，不断言通用MAX_PATH根因；Docker专项后续仍要完整复验。每次验证在资源记录及结果中保存不含绝对个人路径的workspace ID，可由受控状态根恢复。
 
@@ -55,10 +54,9 @@ F008.5当前验证：64项JUnit/Frame/verdict单测通过（0.52秒），涵盖U
 
 F008.6设计：TaskController仅编排原Agent.chat，不重写推理Loop；同SQLite预算/独占lease与匹配固定镜像，基线复现后才进入有限候选反馈，重复patch/空patch/基础设施错误停止。产品写审批保持F004精确作用域：仅显式的可信ScopedWriteApproval计划可预先记录操作批准，模型/Skills不能授予权限。每个平衡对话步骤复用原Session原子保存并在SQLite记录内容hash/归属，异常停止不重放。报告由验证事实/完整工件判定，不从模型话术或task标签直接复制verified。默认离线ScriptedModel，真实API需产品显式allow-api但本开发不调用。
 
-
 F008.6当前实现：TaskController调用原Agent.chat，每个候选独立Verifier；首次真实6项通过（81.96秒），覆盖读取/授权写/独立verified、错误首候选反馈第二候选、假完成话术、未经批准写、请求预算、既有owner不抢占。逐步Session复用原save_session原子保存，只生成本任务随机ID；平衡对话检查、已知秘密脱敏、SQLite checkpoint hash/归属与lease heartbeat防旧owner覆盖。所有模型尝试（含摘要）仍经BudgetedModelClient，ScriptedModel只读JSON数据、不执行脚本、不伪造usage或费用。
 
-task run新增显式入口：必须已有注册DB与可信profiles/verification-profile、选择--script离线或产品--allow-api；控制配置/状态不允许位于目标source/task，输出必须新目录。写审批只来自显式精确approval-plan且绑定写前SHA，不是全局yes；默认未知写仍blocked。产品API功能仅实现接口，本轮所有开发验证均未调用外部付费模型；--allow-api不等于Codex开发获得调用授权。
+task run新增显式入口：必须已有注册DB与可信profiles/verification-profile、选择--script离线或产品--allow-api；控制配置/状态不允许位于目标source/task，输出必须新目录。写审批只来自显式精确approval-plan且绑定写前SHA，不是全局yes；默认未知写仍blocked。产品API功能仅实现接口，本轮所有开发验证均未调用外部付费模型；--allow-api只授权指定产品任务的模型路径。
 
 ReportBuilder新增验证/Profile/资源快照，从真实动作/退出/JUnit/资产/Profile/patch完整工件重新判断；任务标签和模型话术不直接赋予verified。导出的是确实验证的patch工件，当前候选以后变化不能替换它；任意必要工件损坏降为unknown。报告不上传、不重新运行模型/测试。原证据/预算/任务状态扩大回归159 passed（34.87秒），离线Scripted解析7 passed；加入CLI/报告/损坏工件与心跳后真实组合重测中。
 
@@ -70,10 +68,7 @@ F008.7设计：增加只读Session checkpoint完整性检查和TaskController.re
 
 F008.7验证：真实Docker四项通过（64.06秒）：Session保存失败保留已成功patch且停止后续模型；Session篡改不加载不删除；取消后返回的模型工具调用不执行；候选验证审计事务故障回滚verdict/状态且检查不重放。额外真实三项通过（49.81秒）：所有独立测试通过后取消仍先赢、Session文件已写而SQLite receipt失败时文件保留但不恢复、stderr工件损坏阻止verified。纯SQLite/文件checkpoint模型与角色绑定1 passed（2.44秒），未运行模型或Docker；非平衡/system角色和模型标签篡改明确UNVERIFIED，不据会话数据自行切换模型。新增receipt绑定input hash/model/generation，旧receipt缺model时仅标模型未知，不伪造确认。Ruff通过。
 
-TaskController.resume现在只做真实Docker资源/Session/SQLite评估并标execution_started=false；实际接管与已完成动作/验证的有限恢复仍依原F003.6后置联调，不因过期owner或checkpoint文件存在直接重跑写动作。暂停和失败成果均保留，未删除用户修改、未修改定时任务或系统配置。
-
 F008.8集中验收设计：再加入真实基线全绿/零收集/skip/xfail/xpass/错误回归/缺依赖与越权假成功场景，原断言保留；复用现有合成夹具构造器和原Demo入口扩展受控repair示例，正式评测冻结4+4在F009另行执行不提前宣称。Docker CI必须纳入全部验证/Controller/中断负向文件，指定缺Docker应fail。完成后完整回归、打包/wheel、完整审查/安全及学习文档，再Push精确源码并验证16项CI。
-
 
 ## 中文学习：为什么模型完成不等于修复完成
 
@@ -97,7 +92,7 @@ Python知识与取舍：frozen dataclass使Profile不可变，MappingProxyType�
 
 范围与限制：当前固定pytest runner关闭自动插件与conftest，依赖这些功能或镜像未预装依赖的仓库可能在基线阶段blocked；不能宣称支持所有Python仓库。验证固定文件/测试集合，无测试、skip/xfail/异常集合、坏XML/缺工件均不通过。Python目标代码仍可能干扰同进程测试组件，此方案不是对任意恶意实现的绝对oracle。脚本模型/标准patch只证明协议，真实模型仓库修复率未测；4+4冻结评测在F009，不在此伪造收益。
 
-面试问答：
+设计说明：
 
 1. 为什么pytest退出0仍不够？零收集、skip、测试集合变化和伪造输出都可能出现；需原失败基线、固定资产/集合、逐项结果、退出码及完整证据共同成立。
 2. 为什么另建验证环境？从冻结Git对象只加允许patch，避免候选缓存、临时文件、仓库当前配置和修改过的测试污染判定；基线和候选共享固定镜像/Profile。

@@ -171,10 +171,10 @@ def main():
             visit_task(task["id"])
             if task["feature"] not in expected or not task["id"].startswith(task["feature"] + "."):
                 problems.append(f"noncanonical feature/task ID {task['id']}")
-            if task["status"] not in states or task["requested_effort"] not in {"Low", "Medium", "High", "Extra High"}:
-                problems.append(f"invalid task state/effort {task['id']}")
-            if not isinstance(task["execution_authorized"], bool):
-                problems.append(f"invalid execution authorization {task['id']}")
+            if task["status"] not in states:
+                problems.append(f"invalid task state {task['id']}")
+            if not isinstance(task.get("execution_authorized"), bool):
+                problems.append(f"invalid queue eligibility {task['id']}")
             specification = (root / task["spec"]).resolve()
             if not specification.is_relative_to(root / "docs/specs") or not specification.is_file():
                 problems.append(f"invalid task specification {task['id']}")
@@ -182,7 +182,7 @@ def main():
 
     # A filename guard complements local Gitleaks; this is not a content scan.
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split("\0")
-    private_parts = {".local", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache",
+    private_parts = {".agents", ".codex", ".local", ".venv", "venv", "__pycache__", ".pytest_cache", ".ruff_cache",
                      "incoming_specs", ".mendtrace", ".corecoder", "node_modules", ".tmp"}
     for name in filter(None, tracked):
         parts = Path(name).parts

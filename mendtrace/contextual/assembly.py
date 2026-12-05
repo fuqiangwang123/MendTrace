@@ -33,7 +33,8 @@ class ContextAssembly:
 
 
 def paired_blocks(messages):
-    blocks, pending = [], set()
+    blocks: list[list[dict]] = []
+    pending: set[str] = set()
     for message in messages:
         role = message.get('role')
         if role not in {'user', 'assistant', 'tool'}:

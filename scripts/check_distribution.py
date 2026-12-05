@@ -9,7 +9,7 @@ def main():
     archives = sorted((root / "dist").glob("*.tar.gz")) + sorted((root / "dist").glob("*.whl"))
     if not archives:
         raise SystemExit("Build distributions before checking their contents")
-    private_parts = {".local", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".mendtrace", ".corecoder"}
+    private_parts = {".agents", ".codex", "incoming_specs", "profile", "learning", ".local", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".mendtrace", ".corecoder"}
     required = {"scripts/check_engineering.py", "scripts/check_distribution.py", "requirements/dev-windows-py311.txt", "PROGRESS.md",
                 "docker/Dockerfile.executor"}
     for path in archives:

@@ -45,9 +45,9 @@ def build_patch(handle: WorkspaceHandle, allowed_paths=None) -> PatchArtifact:
     baseline = {}
     for item in git(handle.cache, "ls-tree", "-r", "-z", handle.base_commit).split(b"\0"):
         if item:
-            metadata, path = item.split(b"\t", 1)
-            mode, _, blob = metadata.split()
-            baseline[path.decode("utf-8")] = (mode.decode(), blob.decode())
+            metadata, raw_path = item.split(b"\t", 1)
+            raw_mode, _, raw_blob = metadata.split()
+            baseline[raw_path.decode("utf-8")] = (raw_mode.decode(), raw_blob.decode())
     paths = candidate_files(handle)
     payloads, entries, changes = {}, [], []
     for name in sorted(set(paths) | set(baseline)):
@@ -56,6 +56,8 @@ def build_patch(handle: WorkspaceHandle, allowed_paths=None) -> PatchArtifact:
         if path is None:
             if not spec.allows(name):
                 raise RepositoryError("deleted path is outside frozen write scope")
+            if old_blob is None:
+                raise RepositoryError("deleted baseline blob is missing")
             text_bytes(git(handle.cache, "cat-file", "blob", old_blob))
             changes.append(name)
             continue
@@ -108,10 +110,10 @@ def build_patch(handle: WorkspaceHandle, allowed_paths=None) -> PatchArtifact:
         path = artifact_dir / "patch.diff"
         sha = digest(patch)
         atomic_write(path, patch)
-        metadata = {"schema_version": 1, "sha256": sha, "base_commit": handle.base_commit,
+        metadata_record = {"schema_version": 1, "sha256": sha, "base_commit": handle.base_commit,
                     "input_hash": handle.input_hash, "changed_paths": changes, "bytes": len(patch)}
-        write_json(artifact_dir / "patch.json", metadata)
-        record["artifacts"] = {"patch.diff": sha, "patch.json": digest((canonical_json(metadata) + "\n").encode("utf-8"))}
+        write_json(artifact_dir / "patch.json", metadata_record)
+        record["artifacts"] = {"patch.diff": sha, "patch.json": digest((canonical_json(metadata_record) + "\n").encode("utf-8"))}
         record["cache_inventory"] = _cache_inventory(handle.cache)
         write_json(handle.root / "owner.json", record)
         return PatchArtifact(path, sha, handle.base_commit, handle.input_hash, tuple(changes))

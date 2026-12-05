@@ -1,5 +1,7 @@
 # F007 Docker 执行后端与资源生命周期
 
+> 分模块历史实现记录：数值绑定文中原提交；当前集成验证见[工程验证](../audit/TEST_VERIFICATION.md)。历史 main 状态不表示当前远端状态。
+
 ## 实施设计
 
 沿用阶段七：Windows 控制面、SQLite 真源、Docker Linux 执行面。只实现一个真实 DockerBackend；Fake 只测逻辑，缺引擎/镜像/挂载能力返回 blocked，不在宿主回退执行目标代码。
@@ -36,7 +38,6 @@ F007.4：Worker协议固定字段/版本/ID/Scope/长度，拒绝未知操作与
 
 首轮组合4 failed/46 passed，定位为Worker路径异常未转结构化denied和Windows搜索路径分隔符；实现修复后Worker/后端分发16 passed，Ruff通过，原断言保留。新固定镜像sha256:f92aa9adb8ddad5887218c3c60cb8c4a7dfd7fe39b0a9957179b0459166d3d78实际执行读取、编辑、CRLF保持、前后hash、测试写入拒绝、仓库mendtrace.py不shadow可信模块及F002回传，均通过。此时实际DockerBackend流捕获/资源恢复还待.5/.6实现，不能提前视为完整后端。
 
-
 F007.5设计及实现：每个动作先提交SQLite v5资源意图，再create/start；精确标签含task/input/profile/generation/随机owner，清理先检查真实ID与全部标签，不prune。原迁移DDL与checksum不改。Worker控制JSON限1MiB仅在内存解码，正文脱敏后存工件；命令双流共用F005限额并持续排空。容器实际退出与CLI附件退出交叉核验，非零应用退出不是连接故障。超时/取消杀容器覆盖子进程、确认停止再删除；未知/清理失败使分发器阻塞，不继续模型调用。资源状态不可倒退、已绑定CID不可换绑，事件与资源事实同事务。
 
 局部实际验证：32项数据库/事件/资源/分发测试通过；真实Linux Docker首轮5项通过（30.52秒），使用固定Worker镜像f92aa9adb8ddad5887218c3c60cb8c4a7dfd7fe39b0a9957179b0459166d3d78，读写与原仓库隔离、应用退出0/3、带子进程超时、持久取消及所属容器移除。扩展策略回归和资源CAS修正后重测中。专门审查发现并修正CLI非零退出误分类、错误工件DB上下文、CID换绑/状态倒退、标签不匹配时错误标记清理问题；不降低断言。尚不代表F007完整验收，真实OOM/网络/只读/凭据/跨平台及远端CI在.7补齐。
@@ -48,7 +49,6 @@ F007.5修正后扩展策略/资源/后端回归42 passed（72.09秒），真实D
 F007.6实际Docker资源检查3 passed（13.86秒）：只读观测不改DB、live owner拒绝清理、模拟租约到期后按原标签清理真实sleep容器但未重放/完成动作、同task/input外来容器保持原状并阻塞。F007.7限制测试首轮1失败：非root检查/root路径时Python抛PermissionError，测试误以为exists应返回False。修正测试为实际读取必须被拒绝或不存在，保持隔离要求；未放宽容器权限、未删除断言。
 
 F007.7真实限制四项修正后通过（16.13秒）：禁网/非root/不继承模型Key/只读根与工作区、不挂载.git/.env/socket/个人状态；双流22MiB输出捕获总量不超过10MiB且标记不完整/任务blocked；64MiB内存实际OOM、OOMKilled真实为true且不重试；PIDs=8实际EAGAIN、16MiB tmpfs实际ENOSPC。完整CI新增Ubuntu真实Docker必需门禁，原12平台矩阵/lint/package保留；普通矩阵Docker选测跳过不能作为隔离证据。新增Dockerfile进入sdist且分发检查要求存在。
-
 
 ## 中文学习：控制面、执行面与证据
 
@@ -67,8 +67,6 @@ Python知识点：dataclass(frozen=True)用于不可变Profile/Lease；Protocol�
 建议VS Code断点：dispatcher.begin_action之后、docker.invoke中create之前、_validate_limits、_wait、_stop_owned_resource、inspection.observe以及paths.promote。检查operation_hash、candidate_hash、CID、owner token、实际HostConfig、captured完整性；调试不要把真实Key放在watch/日志中。
 
 运行：先执行`mendtrace doctor`只读检查；开发者用`python scripts/build_executor.py --result-file <新文件>`构建可信镜像。真实测试需明确`python -m pytest tests/integration/test_docker_execution.py tests/integration/test_docker_inspection.py tests/integration/test_docker_limits.py --require-docker --docker-image-id sha256:<实际ID> --docker-endpoint <本地端点>`。Windows使用desktop-linux的本地npipe；Linux CI使用本地unix socket。没提供镜像的普通回归明确skip，指定Docker门禁缺配置/引擎则fail。
-
-面试：为什么不用线程超时？线程不能可靠回收目标子进程，容器PID命名空间和kill提供任务级终止，再用实际inspect作证。为什么不直接挂载整个工作区可写？测试、Git元数据和控制状态可能被修改，因此基线只读、允许副本有限覆盖，回传再次检查。为什么退出码0不代表修复成功？这里只证明执行完成；F008还要独立环境、固定测试集合/资产与完整证据。为什么不用标签模糊删除？名字可碰撞，必须核对随机owner、CID与所有冻结标识，并拒绝未登记资源。
 
 局限：每动作一个容器增加启动开销；文件工具当前不自动回传删除；没有远端/宿主回退执行面；网络禁用也意味着业务运行时不能临时装依赖。真实模型效果未测，离线/脚本测试不等于修复率。操作审计内容限额，超过限额停止而不默默丢失必要证据。镜像构建需要可信依赖网络，但业务容器运行禁网，两者不能混写。
 

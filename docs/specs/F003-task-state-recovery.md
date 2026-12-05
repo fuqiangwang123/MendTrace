@@ -15,7 +15,7 @@ F003。持久任务事实、动作意图、执行租约与可审查恢复，不�
 
 补充PACK-F07：恢复前检查workspace/基线/diff/权限，覆盖旧版本、损坏记录、同时接管和取消；动作intent/result中断后保留unknown。文件Session兼容不替代SQLite；.6真实恢复在F007/F008后单独验收。
 
-公共开发、Git、安全和学习交付统一见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；本轮仅导入，不实施。
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实现状态以任务索引和当前代码为准。
 
 ## 3. 实际工程问题
 
@@ -112,6 +112,6 @@ DB置控制面，不挂载执行容器；任务ID校验，不直接当路径SQL�
 
 事务、状态机、乐观锁、租约、幂等、未知结果与外部动作一致性。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 能解释为何SQLite事务不覆盖Shell，为什么“保存会话后重跑”不是可靠恢复，以及如何测试崩溃窗口。

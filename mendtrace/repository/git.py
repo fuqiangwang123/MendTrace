@@ -106,7 +106,7 @@ class RepositorySnapshot:
 
 
 def check_layout(entries):
-    spellings = {}
+    spellings: dict[str, str] = {}
     total = 0
     for entry in entries:
         relative_path(entry.path)
@@ -152,14 +152,14 @@ def source_dirty_facts(source):
     head = {}
     for record in git(source, "ls-tree", "-r", "-z", "HEAD").split(b"\0"):
         if record:
-            metadata, path = record.split(b"\t", 1)
+            metadata, head_path = record.split(b"\t", 1)
             mode, _, blob = metadata.split()
-            head[path.decode("utf-8")] = (mode, blob)
+            head[head_path.decode("utf-8")] = (mode, blob)
     if head != index:
         facts.append(["index", "differs-from-HEAD"])
-    for path in git(source, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0"):
-        if path:
-            facts.append([os.fsdecode(path), "untracked"])
+    for untracked_path in git(source, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0"):
+        if untracked_path:
+            facts.append([os.fsdecode(untracked_path), "untracked"])
     return repr(facts).encode("utf-8") if facts else b""
 
 

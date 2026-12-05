@@ -30,7 +30,7 @@ def prepare_case_task(case, source, commit, root, purpose, *, skill_refs=()):
         raise ValueError('admitted synthetic source changed')
     spec = TaskSpec(case.id + '-' + purpose + '-' + uuid.uuid4().hex[:8], 'local_issue', case.issue, snapshot.repository_id, commit,
                     ('src/app.py',), (), ('tests', 'LICENSE'), 'exec', 'verify', skill_refs=skill_refs)
-    handle = prepare_workspace(snapshot, spec, root / 'tasks', profiles=ProfileCatalog(['exec'], ['verify']))
+    handle = prepare_workspace(snapshot, spec, root / 'tasks', profiles=ProfileCatalog(frozenset({'exec'}), frozenset({'verify'})))
     store = TaskStore(Database(root / 'facts.sqlite'))
     store.create(spec)
     return store, spec, handle

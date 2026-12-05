@@ -20,7 +20,6 @@ flowchart TD
 
 原源码根：`../mendtrace`。Agent.chat 调用 LLM.chat，解析 tool_calls，执行工具，将文本 tool message 放回历史。多调用有线程池。Agent 先 Pre Hook 再权限；Plan 已优先于普通批准。目录、Hook 和子进程不构成强隔离。
 
-
 ## 输入输出、调用与数据流
 
 CLI 参数或 REPL 文本进入 Config → Agent.chat → ContextManager → LLM.chat。模型返回文本或 tool_calls；Agent 根据工具名分发，经过既有 Hook/Plan/Permission 后调用 Tool.execute，将文本工具结果带回消息历史。流式回调负责展示；Session 归档对话，Checkpoint 保存文件字节。多工具调用沿用线程池。

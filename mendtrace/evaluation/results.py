@@ -122,7 +122,7 @@ def decode_csv(text):
     reader = csv.DictReader(io.StringIO(text, newline=''))
     if tuple(reader.fieldnames or ()) != FIELDS:
         raise ValueError('CSV fields differ from the declared projection')
-    rows = []
+    rows: list[dict] = []
     for row in reader:
         if set(row) != set(FIELDS) or any(value is None for value in row.values()) or len(rows) >= 8:
             raise ValueError('invalid CSV row shape or count')

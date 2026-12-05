@@ -191,7 +191,7 @@ Loop 影响列：外部表示可置于装配／控制层；边界表示需改工
 [c-subagent]: https://github.com/he-yufeng/CoreCoder/blob/8844c683af626ceef03ad31e6d34a9c234fc540b/corecoder/tools/agent.py
 [c-bash]: https://github.com/he-yufeng/CoreCoder/blob/8844c683af626ceef03ad31e6d34a9c234fc540b/corecoder/tools/bash.py
 [c-tests]: https://github.com/he-yufeng/CoreCoder/tree/8844c683af626ceef03ad31e6d34a9c234fc540b/tests
-[c-review]: ../../research/agent_project/2026-11-28_01/corecoder_review.md
+[c-review]: verification.md
 [c-license]: https://github.com/he-yufeng/CoreCoder/blob/8844c683af626ceef03ad31e6d34a9c234fc540b/LICENSE
 [oh-loader]: https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/skills/loader.py
 [oh-frontmatter]: https://github.com/HKUDS/OpenHarness/blob/6007fcc371541e3d37fc617965378b532e194698/src/openharness/skills/_frontmatter.py
