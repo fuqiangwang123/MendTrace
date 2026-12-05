@@ -61,9 +61,21 @@ def test_real_large_dual_output_stays_bounded_and_never_verified(owned_workspace
 
 
 def test_real_oom_is_not_success_or_retry(owned_workspace, tmp_path, docker_cli, docker_image):
+    # Force a resident working set, not merely a large zero-filled allocation.
+    # Keep both the probe and the container cap finite; do not accept MemoryError
+    # or an ordinary nonzero exit as evidence that the kernel OOM-killed it.
+    code = """
+blocks=[]
+for _ in range(512):
+    block=bytearray(1024*1024)
+    for offset in range(0,len(block),4096):
+        block[offset]=1
+    blocks.append(block)
+raise AssertionError('resident memory probe exceeded the container limit')
+"""
     backend, result = run_fixed(owned_workspace, tmp_path, docker_cli, docker_image,
-                               "data=bytearray(512*1024*1024);print(len(data))", memory_bytes=64 * 1024 ** 2)
-    assert backend.last_inspection['oom_killed'] is True
+                               code, memory_bytes=64 * 1024 ** 2)
+    assert backend.last_inspection['oom_killed'] is True, (backend.last_inspection, result.status, result.stderr_preview)
     assert result.status == ToolStatus.ERROR and result.summary == 'container_oom_killed'
     assert backend.store.get(backend.lease.task_id)['state'] == 'blocked'
 
