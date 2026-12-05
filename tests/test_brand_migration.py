@@ -67,7 +67,7 @@ def test_state_override_and_default_do_not_use_old_product(monkeypatch, tmp_path
     assert state_home() == (tmp_path / "custom").resolve()
     monkeypatch.delenv("MENDTRACE_HOME")
     from pathlib import Path
-    assert state_home() == Path.home() / ".mendtrace"
+    assert state_home() == Path.home().resolve() / ".mendtrace"
 
 
 def test_all_import_time_stores_respect_override(tmp_path):

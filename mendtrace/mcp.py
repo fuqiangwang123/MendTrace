@@ -38,6 +38,10 @@ _RESOURCE_RESULT_LIMIT = 32_768  # characters returned to the agent per resource
 class MCPError(RuntimeError):
     """Transport or protocol failure talking to one server."""
 
+    def __init__(self, message, *, code=None):
+        super().__init__(message)
+        self.code = code
+
 
 class MCPClient:
     """One stdio server process: handshake, list, call, shut down.
@@ -47,12 +51,13 @@ class MCPClient:
     lock keeps two threads' requests from interleaving on stdin.
     """
 
-    def __init__(self, name: str, command: str, args: list = (), env: dict | None = None):
+    def __init__(self, name: str, command: str, args: list | tuple = (), env: dict | None = None, *, inherit_env=True):
         self.name = name
-        self.call_timeout = CALL_TIMEOUT
+        self.call_timeout: float = CALL_TIMEOUT
         self._command = command
         self._args = args
         self._env = env
+        self._inherit_env = inherit_env
         self._next_id = 0
         self._dead: MCPError | None = None
         self._responses: dict[int, dict] = {}
@@ -67,12 +72,15 @@ class MCPClient:
             [self._command, *self._args],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            env={**os.environ, **(self._env or {})},  # servers inherit the user env, config overrides
+            env={**(os.environ if self._inherit_env else {}), **(self._env or {})},
             encoding="utf-8",
             errors="replace",
             bufsize=1,  # line buffered: the transport is newline-delimited JSON
         )
-        threading.Thread(target=self._read_loop, args=(self._proc,), daemon=True).start()
+        self._stdin_pipe = self._proc.stdin
+        self._stdout_pipe = self._proc.stdout
+        self._reader_thread = threading.Thread(target=self._read_loop, args=(self._proc,), daemon=True)
+        self._reader_thread.start()
         with self._cond:
             self._dead = None  # a fresh process starts clean
             self._responses.clear()
@@ -105,7 +113,7 @@ class MCPClient:
         self._notify("notifications/initialized")
         # Keep legacy tools-only servers working, without requiring tools on a resource server.
         listed = self._request("tools/list", {}, INIT_TIMEOUT) if "tools" in capabilities or not (resources or prompts) else {}
-        self.tools = [MCPTool(self, t) for t in listed.get("tools", [])]
+        self.tools: list[Tool] = [MCPTool(self, t) for t in listed.get("tools", [])]
         if resources:
             self.tools.append(MCPResourceTool(self, {tool.name for tool in self.tools}))
         if prompts:
@@ -139,9 +147,11 @@ class MCPClient:
     def close(self):
         """Shut the server down. Safe to call twice."""
         if self._proc.poll() is not None:
+            self._close_output()
             return
         try:
-            self._proc.stdin.close()
+            if self._stdin_pipe is not None:
+                self._stdin_pipe.close()
         except OSError:
             pass
         self._proc.terminate()
@@ -149,6 +159,22 @@ class MCPClient:
             self._proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             self._proc.kill()
+            self._proc.wait(timeout=5)
+        self._close_output()
+
+    def _close_output(self):
+        try:
+            if self._stdin_pipe is not None:
+                self._stdin_pipe.close()
+        except OSError:
+            pass
+        reader = getattr(self, '_reader_thread', None)
+        if reader is not None and reader is not threading.current_thread():
+            reader.join(timeout=1)
+            if not reader.is_alive():
+                close = getattr(self._stdout_pipe, 'close', None)
+                if close is not None:
+                    close()
 
     def _notify(self, method: str, params: dict | None = None, proc: subprocess.Popen | None = None):
         try:
@@ -190,12 +216,16 @@ class MCPClient:
                 log.debug("MCP request %s on %r cancelled: %s", req_id, self.name, reason)
                 self._notify("notifications/cancelled", {"requestId": req_id, "reason": reason}, proc=proc)
             raise MCPError(f"MCP server {self.name!r} gave no answer to {method} in {timeout:g}s")
+        if msg is None:
+            raise MCPError("MCP response was not confirmed")
         if "error" in msg:
             raise MCPError(f"MCP server {self.name!r} rejected {method}: {msg['error'].get('message', msg['error'])}")
         return msg.get("result", {})
 
     def _write(self, msg: dict, proc: subprocess.Popen | None = None):
         target = self._proc if proc is None else proc
+        if target is None or target.stdin is None:
+            raise MCPError("MCP process input is unavailable")
         try:
             with self._write_lock:
                 target.stdin.write(json.dumps(msg) + "\n")
@@ -204,6 +234,7 @@ class MCPClient:
             raise MCPError(f"MCP server {self.name!r} is not writable: {e}") from e
 
     def _read_loop(self, proc: subprocess.Popen):
+        assert proc.stdout is not None
         try:
             for line in proc.stdout:
                 try:
@@ -224,7 +255,7 @@ class MCPClient:
             # stdout closing means the server is gone for good; a reader left
             # over from before a reconnect must not mark the new process dead
             if proc is self._proc and self._dead is None:
-                self._dead = MCPError(f"MCP server {self.name!r} exited")
+                self._dead = MCPError(f"MCP server {self.name!r} exited", code="server_exited")
             self._cond.notify_all()
 
 
@@ -273,7 +304,7 @@ class MCPResourceTool(Tool):
         methods = {"list": "resources/list", "templates": "resources/templates/list", "read": "resources/read"}
         if not isinstance(action, str) or action not in methods:
             raise MCPError("resource action must be list, templates or read")
-        params = {}
+        params: dict = {}
         if action == "read":
             if not isinstance(uri, str) or not uri:
                 raise MCPError("resource uri must be a non-empty string")
@@ -338,7 +369,7 @@ class MCPPromptTool(Tool):
     ) -> str:
         if not isinstance(action, str) or action not in {"list", "get"}:
             raise MCPError("prompt action must be list or get")
-        params = {}
+        params: dict = {}
         if action == "get":
             if not isinstance(name, str) or not name:
                 raise MCPError("prompt name must be a non-empty string")
@@ -392,6 +423,7 @@ def load_mcp_tools(path: Path = CONFIG_FILE) -> list[Tool]:
         log.warning("ignoring %s: %s", path, e)
         return []
     tools: list[Tool] = []
+    client: MCPClient
     for name, spec in (data.get("mcpServers") or {}).items():
         try:
             if "url" in spec:

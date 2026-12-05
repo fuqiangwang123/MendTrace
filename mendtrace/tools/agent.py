@@ -11,7 +11,10 @@ message history or checklist state between its workers.
 
 import concurrent.futures
 import copy
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
+
+if TYPE_CHECKING:
+    from ..agent import Agent
 
 from .base import Tool
 
@@ -65,7 +68,7 @@ class AgentTool(Tool):
     }
 
     # set by Agent.__init__ after construction
-    _parent_agent = None
+    _parent_agent: "Agent | None" = None
 
     def _new_subagent(self):
         # import here to avoid circular dep
@@ -73,6 +76,7 @@ class AgentTool(Tool):
         from .todo import TodoWriteTool
 
         parent = self._parent_agent
+        assert parent is not None
         tools = []
         for original in parent.tools:
             if original.name == "agent":
@@ -112,7 +116,7 @@ class AgentTool(Tool):
                     raise ValueError(f"worker {item['name']!r} depends on unknown worker {dependency!r}")
 
         pending = work[:]
-        completed = set()
+        completed: set[str] = set()
         waves = []
         while pending:
             ready = [item for item in pending if all(name in completed for name in item["depends_on"])]
@@ -189,7 +193,7 @@ class AgentTool(Tool):
         except ValueError as e:
             return f"Error: {e}"
 
-        results = {}
+        results: dict[str, str] = {}
         for wave in waves:
             ready = []
             for item in wave:

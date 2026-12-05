@@ -68,7 +68,7 @@ class HTTPMCPClient(MCPClient):
                     self._protocol_version = version
         return result
 
-    def _notify(self, method: str, params: dict | None = None, timeout: float = INIT_TIMEOUT):
+    def _notify(self, method: str, params: dict | None = None, proc=None, *, timeout: float = INIT_TIMEOUT):
         with self._cond:
             generation = self._generation
         self._post({"jsonrpc": "2.0", "method": method, "params": params or {}}, timeout, generation)
@@ -86,7 +86,10 @@ class HTTPMCPClient(MCPClient):
         path = self._url.path or "/"
         if self._url.query:
             path += "?" + self._url.query
-        conn = connection(self._url.hostname, self._url.port, timeout=timeout)
+        hostname = self._url.hostname
+        if hostname is None:
+            raise MCPError("HTTP MCP host is missing")
+        conn = connection(hostname, self._url.port, timeout=timeout)
         conn.response_class = _Response
         return conn, path
 
@@ -218,7 +221,7 @@ def _messages(response, deadline):
     if content_type == "application/json":
         yield json.loads(b"".join(chunks))
     elif content_type == "text/event-stream":
-        data = []
+        data: list[bytes] = []
         for line in _lines(chunks):
             if not line and data:
                 yield json.loads(b"\n".join(data))

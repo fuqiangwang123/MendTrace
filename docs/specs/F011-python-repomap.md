@@ -1,6 +1,6 @@
 # F011 Python AST、符号检索与RepoMap
 
-状态：阶段七已确认设计，未实现。优先级：P1。旧编号：F11。前置依赖：F002、F004、F005、F006。
+状态：已完成实现与集中验收；2026-12-03源码aa300db对应远端CI成功16/16，正式证据以唯一任务队列和F011学习记录为准。优先级：P1。旧编号：F11。前置依赖：F002、F004、F005、F006。
 
 ## 1. 功能编号及名称
 
@@ -9,6 +9,13 @@ F011。Python定义/import派生索引、符号定位和预算内仓库地图。
 ## 2. 功能需求
 
 定位函数/类/方法和行号，增量更新变更文件；RepoMap有token限额；语法解析失败可退回grep，不声称精确动态调用图。
+
+
+### 已批准的增量要求（2026-11-30）
+
+补充PACK-F10：ignore与敏感排除、文件大小/数量/top-k、取消、真实行号片段/命中依据；解析失败回退文本，引用只是静态提示非完整LSP/调用图。新增/编辑/重命名/删除正确失效，读取前重新核对版本与授权；不默认embedding或向量服务。
+
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实现状态以任务索引和当前代码为准。
 
 ## 3. 实际工程问题
 
@@ -92,7 +99,7 @@ F011.1解析夹具；.2定义/import模型；.3hash缓存和删除；.4符号查
 
 ## 23. 手动体验
 
-实现后 `mendtrace index build <task-id>`、`mendtrace index symbols <task-id> --query <符号>`、`mendtrace index map <task-id> --query <问题>`；改夹具再构建核对行号。当前未实现。
+实现后 `mendtrace index build <task-id>`、`mendtrace index symbols <task-id> --query <符号>`、`mendtrace index map <task-id> --query <问题>`；改夹具再构建核对行号。当前已实现，命令需提供已有task-id、--database和--managed-root，验收状态见唯一队列。
 
 ## 24. 可执行验收标准
 
@@ -105,6 +112,6 @@ F011.1解析夹具；.2定义/import模型；.3hash缓存和删除；.4符号查
 
 AST、符号、限定名、缓存失效、派生数据、检索排序和Token裁剪。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 能比较grep、AST、tree-sitter和向量检索，解释为何先做单语言轻量索引及其动态分析局限。

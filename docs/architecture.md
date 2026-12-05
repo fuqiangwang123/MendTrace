@@ -1,6 +1,6 @@
 # MendTrace 当前实际架构
 
-状态：G0 命名迁移，核心执行行为继承固定 CoreCoder 基线。
+状态更新：2026-12-03。F001—F012模块已实现；验收以唯一任务队列和 docs/audit 本轮独立证据为准。下图及前三节描述继承内核的 chat 路径。
 
 ## 1. 当前项目架构图（已有）
 
@@ -20,7 +20,6 @@ flowchart TD
 
 原源码根：`../mendtrace`。Agent.chat 调用 LLM.chat，解析 tool_calls，执行工具，将文本 tool message 放回历史。多调用有线程池。Agent 先 Pre Hook 再权限；Plan 已优先于普通批准。目录、Hook 和子进程不构成强隔离。
 
-
 ## 输入输出、调用与数据流
 
 CLI 参数或 REPL 文本进入 Config → Agent.chat → ContextManager → LLM.chat。模型返回文本或 tool_calls；Agent 根据工具名分发，经过既有 Hook/Plan/Permission 后调用 Tool.execute，将文本工具结果带回消息历史。流式回调负责展示；Session 归档对话，Checkpoint 保存文件字节。多工具调用沿用线程池。
@@ -33,6 +32,10 @@ CLI 参数或 REPL 文本进入 Config → Agent.chat → ContextManager → LLM
 
 MCP 协议和工具 Schema 保留，仅客户端身份与配置文件路径改名。现有 MCP、Hooks 是用户显式配置的宿主扩展，不是目标任务隔离机制。
 
-## 还没有的边界
+## 受控任务的当前边界
 
-尚无 TaskController、ToolResult 结构化结果、统一任务 Dispatcher、SQLite 任务真源、Docker 后端、独立 Verifier、产品 Skills/RepoMap/Memory。源码包中不建立这些空模块。目标见 target_architecture.md，规格见 specs/。
+`task run` 进入 `tasks/run_cli.py`，装配 `TaskController`、`BudgetedModelClient` 和可信 Profile，复用原 Agent Loop。工具经 `runtime/dispatcher.py` 的参数校验、策略和操作审批后进入 DockerBackend；动作、预算、事件和任务状态写入 SQLite，输出文件作为哈希工件保存。
+
+Verifier 先复现固定基线，再在新工作区应用允许补丁，以冻结测试资产及独立容器判定结果。模型文本不能直接写 verified。Skills、AST RepoMap 和人工确认 Memory 只提供预算内的不可信上下文，不能授予工具权限。恢复只处理明确可核验的只读状态，不盲目重放未知副作用。
+
+例如合成加法修复：TaskSpec 固定 commit 与 `src/app.py` 写范围 → 基线复现失败 → Agent 提议补丁 → 精确操作审批 → Docker 写入 → Verifier 重建并运行固定测试 → SQLite 保存判定 → ReportBuilder 导出证据。脚本提供标准答案的演示仅验证工程链路。`eval run` 当前仅支持 scripted；真实模型效果仍未评测。设计图及契约见 target_architecture.md，规格见 specs/。

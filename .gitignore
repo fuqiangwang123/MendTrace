@@ -24,3 +24,8 @@ htmlcov/
 *.log
 .DS_Store
 .tmp/
+
+# Assistant delegation material is local-only; product Skills live elsewhere.
+/.agents/
+
+/.codex/

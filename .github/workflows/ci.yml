@@ -2,15 +2,77 @@ name: CI
 
 on:
   push:
-    branches: [main, chore/bootstrap]
+    branches: [main, develop, chore/bootstrap]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      runtime: ${{ steps.changes.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Validate engineering records and tracked public boundaries
+        run: python scripts/check_engineering.py
+      - name: Select applicable checks
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: python
+        run: |
+          import os
+          import json
+          import re
+          import subprocess
+          from pathlib import Path
+          base = os.environ.get("BASE_SHA", "")
+          if base and set(base) != {"0"}:
+              command = ["git", "diff", "--name-only", "-z", "--no-renames", base, "HEAD"]
+          else:
+              command = ["git", "ls-files", "-z"]
+          paths = [path for path in subprocess.check_output(command, encoding="utf-8").split("\0") if path]
+          prefixes = ("mendtrace/", "tests/", "scripts/", "examples/", "requirements/", "docker/", ".github/", ".agents/", ".codex/")
+          rules = {"AGENTS.md", "PLANS.md", "CONTRIBUTING.md", "pyproject.toml", ".gitignore",
+                   "docs/development/workflow.md", "docs/development/code_metrics.md",
+                   "docs/development/feature_dependencies.md"}
+          runtime = any(path.startswith(prefixes) or path in rules for path in paths)
+          queue_path = "docs/development/task_index.md"
+          if not runtime and queue_path in paths:
+              # Receipt-only updates still pass the engineering gate, but do
+              # not repeat the full matrix for the same accepted source code.
+              mutable = {"status", "actual_effort", "evidence", "checkpoint", "commit_sha",
+                         "backup_status", "ci_status", "stop_reason", "docker_verification"}
+              def contract(text):
+                  data = json.loads(re.search(r"<!-- development-queue -->\s*```json\s*(.*?)```", text, re.S).group(1))
+                  data["tasks"] = [{k: v for k, v in task.items() if k not in mutable} for task in data["tasks"]]
+                  # Acceptance receipts are checked by check_engineering, not a second source change.
+                  data.pop("feature_acceptance", None)
+                  return data
+              try:
+                  previous = subprocess.check_output(["git", "show", f"{base}:{queue_path}"], encoding="utf-8")
+                  runtime = contract(previous) != contract(Path(queue_path).read_text(encoding="utf-8"))
+              except (subprocess.CalledProcessError, ValueError, AttributeError, KeyError):
+                  runtime = True
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"runtime={str(runtime).lower()}\n")
+          print(f"Changed paths: {len(paths)}; full regression required: {runtime}")
+
   test:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -31,12 +93,12 @@ jobs:
           python -m pip install -e ".[dev]"
 
       - name: Run tests
+        # Includes pip check, unit/integration/regression tests, Ruff and compileall.
         run: python scripts/verify.py
 
-      - name: Compile
-        run: python -m compileall -q mendtrace tests
-
   package:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -57,7 +119,49 @@ jobs:
           python -m pip install dist/*.whl pytest
           python -I tests/check_installed_wheel.py dist/*.whl
 
+  docker:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install build and test dependencies
+        run: python -m pip install -e ".[dev]" build
+      - name: Build trusted immutable executor
+        run: python scripts/build_executor.py --result-file .local/docker-ci.json
+      - name: Read actual image ID
+        id: image
+        shell: python
+        run: |
+          import json, os
+          from pathlib import Path
+          image = json.loads(Path('.local/docker-ci.json').read_text())['image_id']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'image_id={image}\n')
+      - name: Real Linux isolation and resource verification (missing Docker fails)
+        run: >-
+          python -m pytest tests/integration/test_docker_execution.py
+          tests/integration/test_docker_inspection.py tests/integration/test_docker_limits.py
+          tests/integration/test_verification_baseline.py tests/integration/test_verification_integrity.py
+          tests/integration/test_verification_patch.py tests/integration/test_repair_workflow.py
+          tests/integration/test_controlled_run_cli.py tests/integration/test_repair_interruptions.py
+          tests/integration/test_verification_negative.py tests/integration/test_repair_demo.py
+          tests/integration/test_docker_promotion_fencing.py
+          tests/integration/test_task_backend_recovery.py
+          tests/integration/test_memory_docker.py
+          tests/integration/test_eval_admission.py tests/integration/test_eval_docker_smoke.py
+          tests/integration/test_parallel_repairs.py
+          -q --require-docker --docker-endpoint unix:///var/run/docker.sock
+          --docker-image-id ${{ steps.image.outputs.image_id }}
+
   lint:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -71,3 +175,15 @@ jobs:
 
       - name: Ruff check
         run: ruff check mendtrace tests examples scripts
+
+  typing:
+    needs: scope
+    if: needs.scope.outputs.runtime == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[typing]"
+      - run: python -m mypy --check-untyped-defs mendtrace

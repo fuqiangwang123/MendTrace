@@ -17,11 +17,26 @@ from dataclasses import dataclass, field
 from openai import APIConnectionError, APIError, APITimeoutError, BadRequestError, OpenAI, RateLimitError
 
 
+def _json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate argument key")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(_):
+    raise ValueError("nonfinite JSON number")
+
+
 @dataclass
 class ToolCall:
     id: str
     name: str
     arguments: dict
+    parse_error: str | None = None
+    raw_arguments: str | None = None
 
 
 @dataclass
@@ -31,6 +46,7 @@ class LLMResponse:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     reasoning_content: str | None = None
+    usage_known: bool = False
 
     @property
     def message(self) -> dict:
@@ -43,7 +59,7 @@ class LLMResponse:
                     "type": "function",
                     "function": {
                         "name": tc.name,
-                        "arguments": json.dumps(tc.arguments),
+                        "arguments": tc.raw_arguments if tc.raw_arguments is not None else json.dumps(tc.arguments),
                     },
                 }
                 for tc in self.tool_calls
@@ -241,7 +257,9 @@ class LLM:
                 if attempt < 2:
                     time.sleep(2**attempt)
                     stream = self._create_stream(params)
+            assert last_err is not None
             raise last_err
+        assert last_err is not None
         raise last_err
 
     def _drain(self, stream, on_token, on_reasoning, model: str | None = None) -> LLMResponse:
@@ -251,12 +269,15 @@ class LLM:
         tc_map: dict[int, dict] = {}  # index -> {id, name, arguments_str}
         prompt_tok = 0
         completion_tok = 0
+        usage_known = False
 
         for chunk in stream:
             # usage info comes in the final chunk; getattr-style reads stay safe
             # across OpenAI SDK objects and litellm's provider-varying shapes
             usage = getattr(chunk, "usage", None)
             if usage:
+                usage_known = all(type(getattr(usage, field, None)) is int and getattr(usage, field) >= 0
+                                  for field in ('prompt_tokens', 'completion_tokens'))
                 # some providers send usage with null fields; coerce to 0 so the
                 # running totals below don't blow up on int + None
                 prompt_tok = getattr(usage, "prompt_tokens", 0) or 0
@@ -303,11 +324,17 @@ class LLM:
         parsed: list[ToolCall] = []
         for idx in sorted(tc_map):
             raw = tc_map[idx]
+            parse_error = None
             try:
-                args = json.loads(raw["args"])
-            except (json.JSONDecodeError, KeyError):
+                args = json.loads(raw["args"], object_pairs_hook=_json_object, parse_constant=_reject_json_constant)
+                if not isinstance(args, dict):
+                    args = {}
+                    parse_error = "arguments_not_object"
+            except (ValueError, KeyError, TypeError):
                 args = {}
-            parsed.append(ToolCall(id=raw["id"], name=raw["name"], arguments=args))
+                parse_error = "invalid_json"
+            parsed.append(ToolCall(id=raw["id"], name=raw["name"], arguments=args,
+                                   parse_error=parse_error, raw_arguments=raw["args"]))
 
         with self._usage_lock:
             self.total_prompt_tokens += prompt_tok
@@ -322,6 +349,7 @@ class LLM:
             tool_calls=parsed,
             prompt_tokens=prompt_tok,
             completion_tokens=completion_tok,
+            usage_known=usage_known,
             reasoning_content=(
                 "".join(reasoning_parts) if reasoning_parts is not None else None
             ),
@@ -390,7 +418,8 @@ class LiteLLM(LLM):
 
     def _call_with_retry(self, params: dict, max_retries: int = 3):
         """Retry on transient errors with exponential backoff via litellm."""
-        import litellm
+        from importlib import import_module
+        litellm = import_module("litellm")
 
         params["drop_params"] = True
         if self.api_key:

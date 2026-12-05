@@ -38,6 +38,39 @@ def main():
         for key in ("OPENAI_API_KEY", "DEEPSEEK_API_KEY", "MENDTRACE_API_KEY", "PYTHONPATH"):
             env.pop(key, None)
         env.update(HOME=work, USERPROFILE=work)
+        task_help = subprocess.run([cli, "task", "--help"], cwd=work, env=env,
+                                   capture_output=True, text=True, check=True, timeout=20)
+        assert "create" in task_help.stdout and "validate" in task_help.stdout
+        skill_root = Path(work) / "registered-skills"
+        skill = skill_root / "diagnose" / "SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("---\nname: diagnose\ndescription: inspect errors\n---\nOFFLINE_WHEEL_GUIDANCE", encoding="utf-8")
+        listing = subprocess.run([cli, "skills", "--user-root", str(skill_root), "list"],
+                                 cwd=work, env=env, capture_output=True, text=True, check=True, timeout=20)
+        metadata_result = json.loads(listing.stdout)
+        selected = metadata_result["skills"][0]
+        assert metadata_result["body_loaded"] is False and "OFFLINE_WHEEL_GUIDANCE" not in listing.stdout
+        assert selected["reference_id"].startswith("skill-")
+        show = subprocess.run([cli, "skills", "--user-root", str(skill_root), "show", "user:diagnose",
+                               "--expected-hash", selected["content_hash"]],
+                              cwd=work, env=env, capture_output=True, text=True, check=True, timeout=20)
+        assert json.loads(show.stdout)["body"] == "OFFLINE_WHEEL_GUIDANCE"
+        stale = subprocess.run([cli, "skills", "--user-root", str(skill_root), "show", "user:diagnose",
+                                "--expected-hash", "0" * 64],
+                               cwd=work, env=env, capture_output=True, text=True, check=False, timeout=20)
+        assert stale.returncode == 2 and json.loads(stale.stdout)["execution_started"] is False
+        task_spec = Path(work) / "task.json"
+        task_spec.write_text(json.dumps({
+            "task_id": "wheel-task", "source_type": "local_issue", "issue_snapshot": "offline wheel validation",
+            "repository_id": "fixture-repo", "base_commit": "a" * 40, "allowed_write_files": ["src/app.py"],
+            "allowed_write_dirs": [], "protected_paths": ["tests"], "execution_profile_id": "fixture-exec",
+            "verification_profile_id": "fixture-verify",
+        }), encoding="utf-8")
+        task_validation = subprocess.run([cli, "task", "validate", "--spec", str(task_spec)], cwd=work, env=env,
+                                         capture_output=True, text=True, check=True, timeout=20)
+        admitted = json.loads(task_validation.stdout)
+        assert admitted["task_id"] == "wheel-task" and admitted["profiles_resolved"] is False
+        assert len(admitted["input_hash"]) == 64 and not task_validation.stderr
         sessions = Path(work) / ".mendtrace" / "sessions"
         sessions.mkdir(parents=True)
         original = sessions / "wheel-session.json"

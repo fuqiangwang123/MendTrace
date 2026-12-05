@@ -1,3 +1,3 @@
 from mendtrace.cli import main
 
-main()
+raise SystemExit(main())

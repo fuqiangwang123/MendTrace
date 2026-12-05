@@ -3,10 +3,11 @@
 from pathlib import Path
 from typing import ClassVar
 
-from .base import Tool
+from ..runtime.contracts import ToolErrorCode
+from .base import OperationOutcome, StructuredTool
 
 
-class ReadFileTool(Tool):
+class ReadFileTool(StructuredTool):
     name = "read_file"
     description = (
         "Read a file's contents with line numbers. "
@@ -21,23 +22,25 @@ class ReadFileTool(Tool):
             },
             "offset": {
                 "type": "integer",
+                "minimum": 1,
                 "description": "Start line (1-based). Default 1.",
             },
             "limit": {
                 "type": "integer",
+                "minimum": 1,
                 "description": "Max lines to read. Default 2000.",
             },
         },
         "required": ["file_path"],
     }
 
-    def execute(self, file_path: str, offset: int = 1, limit: int = 2000) -> str:
+    def _operate(self, file_path: str, offset: int = 1, limit: int = 2000) -> OperationOutcome:
         try:
             p = Path(file_path).expanduser().resolve()
             if not p.exists():
-                return f"Error: {file_path} not found"
+                return OperationOutcome.failed(f"Error: {file_path} not found")
             if not p.is_file():
-                return f"Error: {file_path} is a directory, not a file"
+                return OperationOutcome.failed(f"Error: {file_path} is a directory, not a file")
 
             text = p.read_text(encoding="utf-8", errors="replace")
             lines = text.splitlines()
@@ -50,7 +53,7 @@ class ReadFileTool(Tool):
 
             if total > start + limit:
                 result += f"\n... ({total} lines total, showing {start+1}-{start+len(chunk)})"
-            return result or "(empty file)"
-        except Exception as e:  # noqa: BLE001
+            return OperationOutcome(result or "(empty file)")
+        except Exception:  # noqa: BLE001
             # boundary: the agent gets an error string, not a traceback
-            return f"Error: {e}"
+            return OperationOutcome.failed("Error: tool operation failed", ToolErrorCode.TOOL_EXCEPTION)

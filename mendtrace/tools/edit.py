@@ -13,13 +13,14 @@ from typing import ClassVar
 
 from ..checkpoints import record as _record_checkpoint
 from ..checkpoints import wrote as _record_write
-from .base import Tool
+from ..runtime.contracts import ToolErrorCode
+from .base import OperationOutcome, StructuredTool
 
 # track files changed this session for /diff
 _changed_files: set[str] = set()
 
 
-class EditFileTool(Tool):
+class EditFileTool(StructuredTool):
     name = "edit_file"
     description = (
         "Edit a file by replacing an exact string match. "
@@ -45,26 +46,26 @@ class EditFileTool(Tool):
         "required": ["file_path", "old_string", "new_string"],
     }
 
-    def execute(self, file_path: str, old_string: str, new_string: str) -> str:
+    def _operate(self, file_path: str, old_string: str, new_string: str) -> OperationOutcome:
         from .base import FILE_MUTATION_LOCK
 
         try:
             with FILE_MUTATION_LOCK:
                 p = Path(file_path).expanduser().resolve()
                 if not p.exists():
-                    return f"Error: {file_path} not found"
+                    return OperationOutcome.failed(f"Error: {file_path} not found")
 
                 try:
                     # newline="" reads the file's own line endings, untranslated
                     with p.open(encoding="utf-8", newline="") as f:
                         raw = f.read()
                 except UnicodeDecodeError:
-                    return f"Error: {file_path} is not a UTF-8 text file (edit_file only edits text files)"
+                    return OperationOutcome.failed(f"Error: {file_path} is not a UTF-8 text file (edit_file only edits text files)")
                 # match on LF text, as read_file shows it, then write back the
                 # file's most common line ending instead of the platform's
                 crlf = raw.count("\r\n")
                 counts = {"\n": raw.count("\n") - crlf, "\r\n": crlf, "\r": raw.count("\r") - crlf}
-                eol = max(counts, key=counts.get) if any(counts.values()) else os.linesep
+                eol = max(counts, key=lambda newline: counts[newline]) if any(counts.values()) else os.linesep
                 content = raw.replace("\r\n", "\n").replace("\r", "\n")
                 old_string = old_string.replace("\r\n", "\n")
                 new_string = new_string.replace("\r\n", "\n")
@@ -73,13 +74,13 @@ class EditFileTool(Tool):
                 if occurrences == 0:
                     preview = content[:500] + ("..." if len(content) > 500 else "")
                     return (
-                        f"Error: old_string not found in {file_path}.\n"
-                        f"File starts with:\n{preview}"
+                        OperationOutcome.failed(f"Error: old_string not found in {file_path}.\n"
+                        f"File starts with:\n{preview}")
                     )
                 if occurrences > 1:
                     return (
-                        f"Error: old_string appears {occurrences} times in {file_path}. "
-                        f"Include more surrounding lines to make it unique."
+                        OperationOutcome.failed(f"Error: old_string appears {occurrences} times in {file_path}. "
+                        f"Include more surrounding lines to make it unique.")
                     )
 
                 new_content = content.replace(old_string, new_string, 1)
@@ -95,10 +96,10 @@ class EditFileTool(Tool):
 
             # generate a unified diff so the user/LLM can see exactly what changed
             diff = _unified_diff(content, new_content, str(p))
-            return f"Edited {file_path}\n{diff}"
-        except Exception as e:  # noqa: BLE001
+            return OperationOutcome(f"Edited {file_path}\n{diff}")
+        except Exception:  # noqa: BLE001
             # boundary: the agent gets an error string, not a traceback
-            return f"Error: {e}"
+            return OperationOutcome.failed("Error: tool operation failed", ToolErrorCode.TOOL_EXCEPTION)
 
 
 def _unified_diff(old: str, new: str, filename: str, context: int = 3) -> str:

@@ -14,12 +14,12 @@ without duplicating the tool implementation.
 
 from typing import ClassVar
 
-from .base import Tool
+from .base import OperationOutcome, StructuredTool
 
 _VALID_STATUS = ("pending", "in_progress", "done")
 
 
-class TodoWriteTool(Tool):
+class TodoWriteTool(StructuredTool):
     name = "todo_write"
     description = (
         "Manage the session task checklist. Pass the complete list every time; it fully "
@@ -56,23 +56,23 @@ class TodoWriteTool(Tool):
     def __init__(self):
         self._tasks: list[dict] = []
 
-    def execute(self, tasks: list) -> str:
+    def _operate(self, tasks: list) -> OperationOutcome:
         if not isinstance(tasks, list):
-            return "Error: tasks must be a list of {content, status} objects"
+            return OperationOutcome.failed("Error: tasks must be a list of {content, status} objects")
         checked = []
         for i, t in enumerate(tasks, 1):
             content = t.get("content") if isinstance(t, dict) else None
             if not isinstance(content, str) or not content.strip():
-                return f"Error: task {i} needs a non-empty 'content' string"
+                return OperationOutcome.failed(f"Error: task {i} needs a non-empty 'content' string")
             status = t.get("status")
             if status not in _VALID_STATUS:
-                return f"Error: task {i} has invalid status {status!r} (use pending, in_progress, or done)"
+                return OperationOutcome.failed(f"Error: task {i} has invalid status {status!r} (use pending, in_progress, or done)")
             checked.append({"content": content.strip(), "status": status})
         # validate everything before replacing, so a bad call leaves the old list intact
         self._tasks = checked
         if not checked:
-            return "Task list cleared."
-        return "Task list updated:\n" + self.render()
+            return OperationOutcome("Task list cleared.")
+        return OperationOutcome("Task list updated:\n" + self.render())
 
     def render(self) -> str:
         """The checklist as text; Agent injects this into the system context."""

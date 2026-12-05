@@ -3,6 +3,7 @@
 import atexit
 import os
 import tempfile
+import uuid
 
 import pytest
 
@@ -18,6 +19,40 @@ os.environ.update(HOME=_test_home.name, USERPROFILE=_test_home.name, COLUMNS="20
 from mendtrace import Config, checkpoints, cli
 from mendtrace import llm as llm_module
 from mendtrace.tools import ALL_TOOLS
+
+
+def pytest_addoption(parser):
+    parser.addoption('--docker-image-id', default=None)
+    parser.addoption('--docker-endpoint', default=None)
+    parser.addoption('--docker-executable', default=None)
+    parser.addoption('--require-docker', action='store_true', default=False)
+
+
+@pytest.fixture
+def docker_image(request):
+    image = request.config.getoption('--docker-image-id')
+    if not image:
+        if request.config.getoption('--require-docker'):
+            pytest.fail('designated Docker acceptance requires an explicit immutable image ID')
+        pytest.skip('opt-in Docker acceptance; not evidence of isolation')
+    return image
+
+
+@pytest.fixture
+def docker_cli(request, docker_image):
+    from mendtrace.execution.doctor import DockerCLI
+    return DockerCLI(executable=request.config.getoption('--docker-executable'),
+                     endpoint=request.config.getoption('--docker-endpoint'))
+
+
+@pytest.fixture
+def docker_evaluation_root(tmp_path_factory):
+    """Use the selected temp root, not checkout depth, for Desktop bind mounts.
+
+    A short --basetemp remains necessary on Windows. Preserve files for failure
+    inspection; never shorten a test by dropping any evidence assertion.
+    """
+    return tmp_path_factory.getbasetemp() / ('eval-' + uuid.uuid4().hex[:8])
 
 
 @pytest.fixture(autouse=True)

@@ -1,6 +1,6 @@
 # F001 结构化工具结果与参数校验
 
-状态：阶段七已确认设计，未实现。优先级：P0。旧编号：F02。前置依赖：工程初始化 G0。
+状态：F001.1—F001.5及完整功能门禁均COMPLETED；本地集中验收和远端CI已通过，证据见唯一任务队列。优先级：P0。旧编号：F02。前置依赖：工程初始化 G0。
 
 ## 1. 功能编号及名称
 
@@ -9,6 +9,13 @@ F001；第一个业务功能。规范工具输入、结果和错误，不新增 
 ## 2. 功能需求
 
 每次调用有稳定 ID、状态、错误码、预览、工件引用与耗时。参数在执行前校验，禁止字符串猜成功。保留原 Tool.execute 文本接口。
+
+
+### 已批准的增量要求（2026-11-30）
+
+补充PACK-F03/F04/F08：保留流式坏JSON/EOF解析错误；注册重名和Schema错误须可解释；MCP适配不得绕参数校验。校验失败实际执行为0，未知usage不属于本功能伪造字段。
+
+公共开发、Git和安全要求见 [workflow](../development/workflow.md)；逐条来源见 [需求映射](../development/requirement_mapping.md)。原第20–24节与上述补充均是验收要求；实施状态以唯一任务队列为准。
 
 ## 3. 实际工程问题
 
@@ -40,7 +47,7 @@ dataclass+Enum+jsonschema Draft202012Validator；替代为全面 Pydantic 模型
 
 ## 10. 新增文件
 
-未来 `../../mendtrace/runtime/contracts.py`、`validation.py`、`rendering.py`；对应 tests/unit/test_tool_results.py、test_tool_validation.py 归正式项目测试根。本阶段仅此规格文件。
+未来 `../../mendtrace/runtime/contracts.py`、`validation.py`、`rendering.py`；对应 tests/unit/test_tool_results.py、test_tool_validation.py 归正式项目测试根。实现及学习说明见../development/F001-tool-results.md。
 
 ## 11. 修改原有文件
 
@@ -92,7 +99,7 @@ Agent 保留 messages 和 tool_call_id 对应；LLM 仍返回原 LLMResponse；T
 
 ## 23. 手动体验
 
-实现后从正式根激活环境，运行 `python -m pytest tests/unit/test_tool_results.py tests/unit/test_tool_validation.py -q`；脚本演示依次调用合法读取、坏类型与未命中编辑。无真实API；当前测试文件尚不存在。
+实现后从正式根激活环境，运行 `python -m pytest tests/unit/test_tool_results.py tests/unit/test_tool_validation.py -q`；脚本演示依次调用合法读取、坏类型与未命中编辑。无真实API；test_tool_results.py及test_tool_validation.py均已存在并通过；统一Agent接入已实现，覆盖坏参数、单/多调用及旧接口回归。
 
 ## 24. 可执行验收标准
 
@@ -105,6 +112,6 @@ Agent 保留 messages 和 tool_call_id 对应；LLM 仍返回原 LLMResponse；T
 
 JSON Schema、协议版本、异常分类、dataclass序列化、兼容接口与分发责任。
 
-## 26. 技术面试价值
+## 26. 设计取舍与解释
 
 可解释为什么文本工具接口不足以支持恢复；如何在不重写Loop的情况下引入可验证结果，以及迁移为什么不能依赖Error前缀。

@@ -29,7 +29,7 @@ err_console = Console(stderr=True)
 def _parse_args(argv=None):
     p = argparse.ArgumentParser(
         prog="mendtrace",
-        description="MendTrace coding agent. Use optional chat followed by the existing options.",
+        description="MendTrace coding agent. Use chat for general tools; task --help and task run --help for controlled repairs.",
     )
     p.add_argument("-m", "--model", help="Model name (default: $MENDTRACE_MODEL or gpt-5.5)")
     p.add_argument("--base-url", help="API base URL (default: $OPENAI_BASE_URL)")
@@ -97,6 +97,27 @@ def _require_saved_session(session_id: str) -> SavedSession:
 
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:2] == ['demo', 'repair']:
+        from .repair_demo import main as repair_demo_main
+        return repair_demo_main(arguments[2:])
+    if arguments and arguments[0] == 'doctor':
+        from .execution.doctor import main as doctor_main
+        return doctor_main(arguments[1:])
+    if arguments and arguments[0] == 'memory':
+        from .memory.cli import main as memory_main
+        return memory_main(arguments[1:])
+    if arguments and arguments[0] == 'index':
+        from .indexing.cli import main as index_main
+        return index_main(arguments[1:])
+    if arguments and arguments[0] == 'skills':
+        from .skills.cli import main as skills_main
+        return skills_main(arguments[1:])
+    if arguments and arguments[0] == 'eval':
+        from .evaluation.cli import main as evaluation_main
+        return evaluation_main(arguments[1:])
+    if arguments and arguments[0] == "task":
+        from .repair_cli import main as task_main
+        return task_main(arguments[1:])
     if arguments and arguments[0] == "chat":
         arguments = arguments[1:]
     args = _parse_args(arguments)
@@ -154,14 +175,14 @@ def main(argv=None):
         from .demo import run_demo
         raise SystemExit(run_demo())
 
-    saved = _require_saved_session(args.resume) if args.resume is not None else None
+    resumed_session = _require_saved_session(args.resume) if args.resume is not None else None
     config = Config.from_env()
 
     # CLI args override the saved model and environment defaults.
     if args.model:
         config.model = args.model
-    elif saved is not None:
-        config.model = saved.model
+    elif resumed_session is not None:
+        config.model = resumed_session.model
     if args.base_url:
         config.base_url = args.base_url
     if args.api_key:
@@ -192,6 +213,7 @@ def main(argv=None):
         max_tokens=config.max_tokens,
         fallback_models=config.fallback_models,
         on_fallback=lambda model: err_console.print(f"[dim]Using fallback model: {model}[/dim]"),
+        **({'extra_body': {'thinking': {'type': 'disabled'}}} if config.thinking_mode == 'disabled' else {}),
     )
     # consent layer: ask in the REPL, refuse in one-shot mode, --yes skips it
     if args.yes:
@@ -208,9 +230,9 @@ def main(argv=None):
         hooks=load_hooks(),
     )
 
-    if saved is not None:
-        agent.messages = saved.messages
-        console.print(f"Resumed session: {saved.session_id} (model: {config.model})", style="green", markup=False)
+    if resumed_session is not None:
+        agent.messages = resumed_session.messages
+        console.print(f"Resumed session: {resumed_session.session_id} (model: {config.model})", style="green", markup=False)
 
     # one-shot mode
     if args.prompt:
@@ -446,16 +468,16 @@ def _mcp(arg: str):
                 )
         return
     if len(parts) == 2 and parts[0] == "reconnect":
-        client = next((c for c in mcp._live_clients if c.name == parts[1]), None)
-        if client is None:
+        reconnect_client = next((c for c in mcp._live_clients if c.name == parts[1]), None)
+        if reconnect_client is None:
             console.print(f"[red]No MCP server named '{parts[1]}'.[/red]")
             return
         try:
-            client.reconnect()
+            reconnect_client.reconnect()
         except (mcp.MCPError, OSError) as e:
             console.print(f"[red]Reconnect failed:[/red] {e}")
         else:
-            console.print(f"[green]Reconnected:[/green] [cyan]{client.name}[/cyan], {len(client.tools)} tools")
+            console.print(f"[green]Reconnected:[/green] [cyan]{reconnect_client.name}[/cyan], {len(reconnect_client.tools)} tools")
         return
     console.print("[yellow]Usage: /mcp [reconnect <name>][/yellow]")
 

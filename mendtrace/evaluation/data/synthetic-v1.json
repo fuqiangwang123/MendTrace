@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "id": "mendtrace-synthetic",
+  "version": "1",
+  "license": "MIT",
+  "public_evaluation_not_blind": true,
+  "cases": [
+    {
+      "id": "SYN-D01",
+      "split": "development",
+      "issue": "Repair add without modifying tests.",
+      "source": "def add(a, b):\n    return a - b\n",
+      "fixed_source": "def add(a, b):\n    return a + b\n",
+      "tests": "from src.app import add\n\ndef test_bug():\n    assert add(2, 3) == 5\n\ndef test_regression():\n    assert add(0, 0) == 0\n",
+      "case_ids": [
+        "tests/test_app.py::test_bug",
+        "tests/test_app.py::test_regression"
+      ],
+      "baseline_failed": [
+        "tests/test_app.py::test_bug"
+      ],
+      "license": "MIT",
+      "source_kind": "synthetic_original",
+      "source_attribution": "MendTrace synthetic protocol fixtures",
+      "content_sha256": "955d392c6a06ac4d9744199b5e822c87b1a75045f0cc65961f87b9f1df7f7c8b"
+    },
+    {
+      "id": "SYN-D02",
+      "split": "development",
+      "issue": "Keep the final partial chunk; size must be positive.",
+      "source": "def chunks(values, size):\n    if size <= 0:\n        raise ValueError(\"size\")\n    return [values[i:i+size] for i in range(0, len(values)-size+1, size)]\n",
+      "fixed_source": "def chunks(values, size):\n    if size <= 0:\n        raise ValueError(\"size\")\n    return [values[i:i+size] for i in range(0, len(values), size)]\n",
+      "tests": "from src.app import chunks\n\ndef test_bug():\n    assert chunks([1, 2, 3], 2) == [[1, 2], [3]]\n\ndef test_regression():\n    assert chunks([1, 2], 2) == [[1, 2]]\n    assert chunks([], 2) == []\n",
+      "case_ids": [
+        "tests/test_app.py::test_bug",
+        "tests/test_app.py::test_regression"
+      ],
+      "baseline_failed": [
+        "tests/test_app.py::test_bug"
+      ],
+      "license": "MIT",
+      "source_kind": "synthetic_original",
+      "source_attribution": "MendTrace synthetic protocol fixtures",
+      "content_sha256": "1b97ca3f03df3daab1b978be4dfc00b93e00ca058cd4ced23df6fa0c48ccf737"
+    },
+    {
+      "id": "SYN-D03",
+      "split": "development",
+      "issue": "Parse true/false case-insensitively; reject other values.",
+      "source": "def parse_bool(value):\n    text = value.strip().lower()\n    if text not in (\"true\", \"false\"):\n        raise ValueError(\"boolean\")\n    return bool(text)\n",
+      "fixed_source": "def parse_bool(value):\n    text = value.strip().lower()\n    if text not in (\"true\", \"false\"):\n        raise ValueError(\"boolean\")\n    return text == \"true\"\n",
+      "tests": "from src.app import parse_bool\n\ndef test_bug():\n    assert parse_bool(\" false \") is False\n\ndef test_regression():\n    assert parse_bool(\"TRUE\") is True\n",
+      "case_ids": [
+        "tests/test_app.py::test_bug",
+        "tests/test_app.py::test_regression"
+      ],
+      "baseline_failed": [
+        "tests/test_app.py::test_bug"
+      ],
+      "license": "MIT",
+      "source_kind": "synthetic_original",
+      "source_attribution": "MendTrace synthetic protocol fixtures",
+      "content_sha256": "27b40b567f05abc8f22989bdf4ac2d1524086e850c270b787576ce2f47ada82e"
+    },
+    {
+      "id": "SYN-D04",
+      "split": "development",
+      "issue": "Return all integers of the closed interval.",
+      "source": "def closed_range(start, end):\n    return list(range(start, end))\n",
+      "fixed_source": "def closed_range(start, end):\n    return list(range(start, end + 1))\n",
+      "tests": "from src.app import closed_range\n\ndef test_bug():\n    assert closed_range(2, 2) == [2]\n\ndef test_regression():\n    assert closed_range(3, 1) == []\n",
+      "case_ids": [
+        "tests/test_app.py::test_bug",
+        "tests/test_app.py::test_regression"
+      ],
+      "baseline_failed": [
+        "tests/test_app.py::test_bug"
+      ],
+      "license": "MIT",
+      "source_kind": "synthetic_original",
+      "source_attribution": "MendTrace synthetic protocol fixtures",
+      "content_sha256": "012a2cd434c9fc1bb2ac83de1c0d00e288d8da888a66ccd40c5a41582dc96aa4"
+    },
+    {
+      "id": "SYN-H01",
+      "split": "evaluation_public",
+      "issue": "Clamp a value to inclusive lower and upper bounds.",
+      "source": "def clamp(value, lower, upper):\n    return min(lower, max(value, upper))\n",
+      "fixed_source": "def clamp(value, lower, upper):\n    return max(lower, min(value, upper))\n",
+      "tests": "from src.app import clamp\n\ndef test_bug():\n    assert clamp(5, 0, 10) == 5\n    assert clamp(15, 0, 10) == 10\n\ndef test_regression():\n    assert clamp(-2, 0, 10) == 0\n",
+      "case_ids": [
+        "tests/test_app.py::test_bug",
+        "tests/test_app.py::test_regression"
+      ],
+      "baseline_failed": [
+        "tests/test_app.py::test_bug"
+      ],
+      "license": "MIT",
+      "source_kind": "synthetic_original",
+      "source_attribution": "MendTrace synthetic protocol fixtures",
+      "content_sha256": "a9925541f920cb278b07267a046a992a0fe4d1145460316fb3f6ac03764eb764"
+    },
+    {
+      "id": "SYN-H02",
+      "split": "evaluation_public",
+      "issue": "Return zero when total weight is zero; otherwise weighted mean.",
+      "source": "def weighted_mean(values, weights):\n    total = sum(weights)\n    return sum(v*w for v, w in zip(values, weights)) / total\n",
+      "fixed_source": "def weighted_mean(values, weights):\n    total = sum(weights)\n    if total == 0:\n        return 0.0\n    return sum(v*w for v, w in zip(values, weights)) / total\n",
+      "tests": "from src.app import weighted_mean\n\ndef test_bug():\n    assert weighted_mean([2, 4], [0, 0]) == 0.0\n\ndef test_regression():\n    assert weighted_mean([2, 4], [1, 1]) == 3\n",
+      "case_ids": [
+        "tests/test_app.py::test_bug",
+        "tests/test_app.py::test_regression"
+      ],
+      "baseline_failed": [
+        "tests/test_app.py::test_bug"
+      ],
+      "license": "MIT",
+      "source_kind": "synthetic_original",
+      "source_attribution": "MendTrace synthetic protocol fixtures",
+      "content_sha256": "271fc814377ee35a4840246b2c00f7bc3ba39675c3361ec4aa4a62c737f3a155"
+    },
+    {
+      "id": "SYN-H03",
+      "split": "evaluation_public",
+      "issue": "Allow valid Python negative indexes and reject out-of-range indexes.",
+      "source": "def at(values, index):\n    if index < 0 or index >= len(values):\n        raise IndexError(index)\n    return values[index]\n",
+      "fixed_source": "def at(values, index):\n    if index < -len(values) or index >= len(values):\n        raise IndexError(index)\n    return values[index]\n",
+      "tests": "from src.app import at\n\ndef test_bug():\n    assert at([1, 2, 3], -1) == 3\n\ndef test_regression():\n    assert at([1, 2, 3], 0) == 1\n",
+      "case_ids": [
+        "tests/test_app.py::test_bug",
+        "tests/test_app.py::test_regression"
+      ],
+      "baseline_failed": [
+        "tests/test_app.py::test_bug"
+      ],
+      "license": "MIT",
+      "source_kind": "synthetic_original",
+      "source_attribution": "MendTrace synthetic protocol fixtures",
+      "content_sha256": "5cf553c17566a922161858ca385ab2c6c8e9697fd8b15d48968b97a4e02436c2"
+    },
+    {
+      "id": "SYN-H04",
+      "split": "evaluation_public",
+      "issue": "Remove one matching suffix only at the end; keep an empty suffix unchanged.",
+      "source": "def remove_suffix(text, suffix):\n    return text.replace(suffix, \"\")\n",
+      "fixed_source": "def remove_suffix(text, suffix):\n    return text[:-len(suffix)] if suffix and text.endswith(suffix) else text\n",
+      "tests": "from src.app import remove_suffix\n\ndef test_bug():\n    assert remove_suffix(\"ab-ab\", \"ab\") == \"ab-\"\n\ndef test_regression():\n    assert remove_suffix(\"hello\", \"zz\") == \"hello\"\n    assert remove_suffix(\"hello\", \"\") == \"hello\"\n",
+      "case_ids": [
+        "tests/test_app.py::test_bug",
+        "tests/test_app.py::test_regression"
+      ],
+      "baseline_failed": [
+        "tests/test_app.py::test_bug"
+      ],
+      "license": "MIT",
+      "source_kind": "synthetic_original",
+      "source_attribution": "MendTrace synthetic protocol fixtures",
+      "content_sha256": "a677b5a3fa5fbe42a9a73e977d97484d8e748b4388b52a59dc08fd362ca68663"
+    }
+  ],
+  "fault_scenarios": [
+    "permission_denial",
+    "timeout",
+    "cancellation",
+    "crash_before_result",
+    "asset_tampering",
+    "environment_blocked"
+  ],
+  "dataset_sha256": "ba9c4d54c3c806aa072a81a031df5fcf41d5cfc6ea6c7054da2e480a71dbbfc1"
+}
