@@ -22,6 +22,10 @@ def test_public_boundary_rejects_private_records_and_runtime_state(tmp_path):
     (package / 'kept.py').write_bytes(b'unstaged change')
     (package / 'personal.txt').write_bytes(b'untracked local content')
     assert product_sources(tmp_path) == {'mendtrace/kept.py': b'approved product'}
+    subprocess.run(['git', 'config', 'core.autocrlf', 'true'], cwd=tmp_path, check=True)
+    (package / 'kept.py').write_bytes(b'line one\nline two\n')
+    subprocess.run(['git', 'add', 'mendtrace/kept.py'], cwd=tmp_path, check=True)
+    assert product_sources(tmp_path)['mendtrace/kept.py'] == b'line one\r\nline two\r\n'
 
 
 def test_links_resolve_against_public_snapshot_including_examples():

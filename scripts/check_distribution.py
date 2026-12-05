@@ -13,7 +13,7 @@ def product_sources(root):
     """Bind release checks to the staged product, including in a dirty workspace."""
     if (root / '.git').exists():
         names = subprocess.check_output(['git', 'ls-files', '-z', '--', 'mendtrace'], cwd=root).decode().split('\0')
-        return {name: subprocess.check_output(['git', 'show', ':' + name], cwd=root) for name in names if name}
+        return {name: subprocess.check_output(['git', 'cat-file', '--filters', ':' + name], cwd=root) for name in names if name}
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in (root / 'mendtrace').rglob('*')
             if p.is_file() and '__pycache__' not in p.parts and not p.name.endswith('.pyc')}
 
