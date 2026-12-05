@@ -39,3 +39,5 @@ python -m pytest tests/test_mcp_http.py -q
 ```
 
 The tests run loopback HTTP servers and exercise the real config loader, JSON/SSE parsing, concurrent calls, session headers and reconnect. They do not contact the placeholder endpoint above or claim a live model or external-service check.
+
+The paths above use the default state directory. If `MENDTRACE_HOME` is set before launch, use `<MENDTRACE_HOME>/mcp.json` instead.

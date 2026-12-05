@@ -39,4 +39,6 @@ with the usual consent prompt, since MCP tools never join the read-only set.
 
 ## Remove it
 
-Delete the `"fs"` entry from `~/.mendtrace/mcp.json` and restart. 
+Delete the `"fs"` entry from `~/.mendtrace/mcp.json` and restart.
+
+The paths above use the default state directory. If `MENDTRACE_HOME` is set before launch, use `<MENDTRACE_HOME>/mcp.json` instead.
