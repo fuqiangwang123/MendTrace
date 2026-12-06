@@ -1,41 +1,29 @@
-# 评测与结果解释
+# 合成评测参考
 
-内置冻结数据在 [evaluation/data](../mendtrace/evaluation/data/)，共四个 development 与四个 evaluation 合成 Python 算术任务，另有故障夹具。数据带版本、内容哈希和[许可](../mendtrace/evaluation/data/LICENSE.txt)；包含标准补丁，不能当秘密盲测。软件单元测试、scripted 合成工程链和真实模型评测分别解释。
+MendTrace 的评测由两步组成。先用标准补丁为合成题建立准入证据，再在固定的题目集合上运行并汇总候选修复。CLI 当前使用已知答案的 `scripted` 模式，适合验证流程与证据。想直接动手请看[单题操作和 Skills 对照](usage.md#8-离线评测)。
 
-## 准入和运行
+## 数据与准入
 
-先构建可信执行镜像，使用实际不可变 image_id。标准补丁准入在新合成仓库复现冻结基线失败，再验证标准补丁和导出证据；不调用模型。该步骤是 Python API，当前没有 eval admit CLI：
+内置数据有四个开发题和四个评估题，每题包括输入源码、问题、固定测试和标准修复。数据和许可随软件分发。[内置数据集](../mendtrace/evaluation/data/) · [数据许可](../mendtrace/evaluation/data/LICENSE.txt)
 
-```python
-from pathlib import Path
-from mendtrace.evaluation.admission import admit_tasks
-from mendtrace.execution.doctor import DockerCLI
-admit_tasks(Path(".local/admission-new"), "sha256:<实际镜像ID>", DockerCLI())
-```
+Python 接口 `admit_tasks(output, image_id, cli, case_ids=...)` 需要全新输出目录和实际不可变镜像 ID。对每个题目，先用固定测试复现基线失败，再应用标准补丁并用独立环境重验。生成目录内的 `admission.json` 包含冻结的镜像、题目 ID、来源提交、准入判断和相关证据。命令的 `--admission` 参数填写这个 JSON **文件**。失败题可查看准入记录和单题报告。
 
-输出目录必须全新。随后使用准入目录运行：
+## 运行与比较
 
-```powershell
-mendtrace eval run --admission .local/admission-new --output .local/eval-new --model scripted
-mendtrace eval summary .local/eval-new
-mendtrace eval compare <baseline目录> <enhanced目录>
-```
+| 操作 | 输入与输出 |
+| --- | --- |
+| `mendtrace eval run --admission FILE --output DIR --model scripted` | 使用准入 JSON 和新运行目录。可重复传 `--case` 选择子集。 |
+| `mendtrace eval summary DIR` | 读取一个已有运行目录，核对原始结果和报告证据，重算指标。 |
+| `mendtrace eval compare BASELINE ENHANCED` | 读取两个已有目录。基线无增强，对照可用 `--skill qualified-name@hash --skill-user-root ROOT` 只改变 Skills。版本、镜像、输入题目及顺序必须一致。 |
 
-run 当前仅提供 scripted 模型，使用已知答案验证修复、策略与证据协议；没有真实模型 eval CLI 模式。`task run --allow-api` 是另一条明确授权的产品入口，不能把其存在描述为已经完成真实模型评测。真实模型评测需固定服务/模型/价格/预算/数据准入并单独授权费用。
+评测记录逐题的结果和证据。CLI 的 `run` 或 `summary` 在全部选中题目均验证成功时返回 0，存在未验证题目时返回 1，输入或证据不可用时返回 2。`compare` 重新核对两次运行的输入和证据后打印差异。
 
-运行绑定 admission、dataset、镜像、case 子集及上下文增强。Skills 对照可显式 --skill qualified-name@hash 并登记根；compare 要求冻结输入一致，只改变单一增强。目录中保留逐 case 结果、报告及汇总；缺失/变造证据会拒绝汇总。
+## 读懂指标
 
-## 指标
+- `denominator` 是运行开始时选定的题目数，`verified` 是满足验收的数量。`verified_rate` 为两者之比。
+- `states` 区分验证失败、停止、取消、不可确认及未运行等结果。缺少结果也保留在分母中。
+- `failure_categories` 给出按失败原因归类的计数。遇到失败先检查该题的报告和事件。
+- 请求数、动作数、用量、耗时和可用的费用字段都来自记录。未知值可保留为 `null`。
+- `real_model_effect_measured: false` 表示本次没有测量真实模型修复效果。公开题包含标准答案，适合验证协议与报告一致性。
 
-[metrics.py](../mendtrace/evaluation/metrics.py) 从原始记录重算固定 denominator；缺失任务计 not_run。verified_rate = verified / 冻结任务数；failed、blocked、stopped、cancelled、unknown 不事后剔除。失败分类包括权限、预算、资产完整性、证据/协议、环境与修复失败。另记录 requests、actions、tool_failures、Token、cost_usd、elapsed_seconds；存在未知值的聚合保持 null。
-
-测试通过不证明真实服务有效率、真实仓库适用性或生产可靠性。标准答案 scripted 通过率仅是协议验证，不能报告为模型成绩。真实原始运行数据及凭据不随源码或发行包发布。
-
-## 开发者复现
-
-```powershell
-python -m pytest tests/unit -q
-python -m pytest tests/integration/test_eval_admission.py tests/integration/test_eval_docker_smoke.py -q --require-docker --docker-endpoint <endpoint> --docker-image-id <实际image_id>
-```
-
-Docker 不可用的执行结果应明确标为阻塞，不能写成通过。离线指标与拒绝用例不需要付费模型。[贡献检查](../CONTRIBUTING.md)。
+需要验证 Docker 执行和评测的实现时，使用[贡献指南](../CONTRIBUTING.md)中的开发验证入口。
