@@ -1,123 +1,78 @@
-# 模型配置、安全与成本
+# 模型与状态配置参考
 
-先按[使用路线](usage.md)选择普通 chat 或受控 task。配置读取成功只说明字段有效，不代表网络连接、多轮工具调用或真实修复已验收。本次未调用真实模型。
+先选操作方式。普通对话从可信项目目录启动，使用模型服务和宿主工具。受控修复读取显式控制面配置，并在独立 Docker 环境中执行和验证候选。脚本练习可跳过模型配置。[逐步操作](usage.md)
 
-## 首次准备：手动编辑文件
+## 普通对话配置
 
-### 普通 chat
-
-在你要操作的**可信目标项目根目录**手动创建 `.env`。例如目标目录为 `my-project`，文件就是 `my-project/.env`；MendTrace 的安装目录与目标目录可以不同。已有文件先备份并合并，不覆盖其他配置。
+在目标项目中准备一个被 Git 忽略的 `.env`，填入实际服务的 Key 和模型 ID。原生适配器使用 OpenAI SDK 与兼容的 Chat Completions 接口。下面以 OpenAI 地址为例。
 
 ```dotenv
 MENDTRACE_API_KEY=replace-with-your-api-key
-MENDTRACE_PROVIDER=openai
-MENDTRACE_BASE_URL=https://api.deepseek.com
 MENDTRACE_MODEL=replace-with-an-available-model
-MENDTRACE_THINKING_MODE=disabled
+MENDTRACE_BASE_URL=https://api.openai.com/v1
+MENDTRACE_PROVIDER=openai
 MENDTRACE_MAX_TOKENS=1024
 ```
 
-Key 和模型名是占位内容，只在本机编辑器里替换。不能把真实 Key 发到聊天、写进命令参数或贴进截图。Base URL 示例采用 OpenAI 兼容协议；换服务时用自己的有效地址和模型，去掉不支持的 THINKING_MODE 扩展。项目只实现 disabled 扩展，不宣称支持需要持久化私有推理的工具协议。
+对话先加载当前或父目录的 `.env`，已设置的同名进程变量优先。按字段查 `MENDTRACE_*`、旧版兼容 `CORECODER_*`，再查支持的供应商变量。CLI 的模型、URL 和 Key 参数可覆盖配置。用 `--resume` 恢复时也会优先沿用会话模型，显式 `--model` 可覆盖。建议将真实 Key 保存在本机文件或环境，避免进入命令历史。
 
-| 字段 | 用途 |
-|---|---|
-| API_KEY | 服务认证，程序不会代购或充值 |
-| PROVIDER | openai 为原生 SDK；litellm 需另装可选依赖 |
-| BASE_URL | 服务入口，受控配置拒绝地址中的账户、密码、查询和片段 |
-| MODEL | 供应商账户实际可用的模型名，没有自动认证承诺 |
-| THINKING_MODE | 可选 disabled；不支持该扩展的服务应删除此行 |
-| MAX_TOKENS | 普通 chat 单次输出上限，不是费用保证 |
+切换到兼容服务时换用实际 URL 和模型 ID。例如使用 DeepSeek 兼容地址的非思考模式时，可显式设置 `MENDTRACE_THINKING_MODE=disabled`。换用不支持该字段的服务时去掉它。当前配置只支持显式 `disabled`。模型须支持所用的 API 与工具调用形态。
 
-**提交前，在目标项目根目录**检查忽略规则：
+若选择 `MENDTRACE_PROVIDER=litellm`，先在已激活的虚拟环境、MendTrace 源码根目录执行 `python -m pip install -e ".[dev,litellm]"`。`litellm` 是可选依赖，实际模型 ID 与连接参数以服务方和适配器为准。
 
-```powershell
-git check-ignore -v .env
+## 受控修复配置
+
+脚本模式用 `task run --script 路径`，使用预先保存的模型响应。真实服务模式用 `task run --allow-api`。模型须由 `--model` 或进程环境中的 `MENDTRACE_MODEL` 显式选择。配置可经进程环境传入，或用 `--env-file` 加载可信的 `model.env`，该文件应在目标仓库和任务工作区之外。
+
+```dotenv
+MENDTRACE_API_KEY=replace-with-your-api-key
+MENDTRACE_MODEL=replace-with-an-available-model
+MENDTRACE_BASE_URL=https://api.openai.com/v1
+MENDTRACE_PROVIDER=openai
+MENDTRACE_MAX_CONTEXT=32000
+MENDTRACE_OUTPUT_PARAMETER=max_tokens
 ```
 
-预期显示规则来源。无输出时，在该项目的本地 `.git/info/exclude` 手动添加 `/.env`，或者按项目规则更新 `.gitignore`，然后重查。MendTrace 的规则不会保护别的仓库。
+模型选择门槛会在读取环境文件前检查。仅在 `model.env` 中设置 `MENDTRACE_MODEL` 时，启动命令仍需显式指定 `--model`，或者在当前进程设置该变量。受控配置按 CLI 覆盖、进程 `MENDTRACE_*`、显式文件、默认值的顺序取值。模型配置不从目标仓库搜索。启动时只使用一种模型模式。`--script` 与 `--model`、`--env-file` 不能同时传入。
 
-再检查是否已经被跟踪：
-
-```powershell
-git ls-files -- .env
-```
-
-预期无输出。若已跟踪，忽略规则无效；停止提交和推送，先处理跟踪状态。已公开的真实 Key 需要撤销，删除文件不能替代撤销。
-
-chat 从当前目录向父目录搜索 .env，进程变量优先于文件；同字段先 MENDTRACE_*，再 CORECODER_*，最后支持的提供商变量。不要在不可信目录启动。
-
-### 受控 task
-
-在 **MendTrace 源码根目录**的 `.local` 保存控制面配置。它必须位于本次目标源仓库和托管任务目录之外。如果目标恰好是 MendTrace 自身，改用另一个私有控制面目录。
-
-先创建存放目录，不涉及 API：
+在**已激活环境**中可离线检查文件能否解析，并仅查看 Key 是否已配置：
 
 ```powershell
-New-Item -ItemType Directory -Force .local
+$modelFile = '替换为可信 model.env 的绝对路径'
+python -c "from pathlib import Path; import sys; from mendtrace.config import ControlledConfig; c = ControlledConfig.from_env(env_file=Path(sys.argv[1]).resolve(), environ={}); print({'key_present': bool(c.api_key), 'sources': c.source_names, 'provider': c.provider, 'model': c.model})" $modelFile
 ```
 
-预期目录存在；权限失败时检查当前目录和访问权限，不改系统设置。用编辑器创建准确文件 `.local/model.env`，填写上面的字段；受控模式忽略 MAX_TOKENS，输出预算取 TaskSpec。
+`environ={}` 让这次检查只看指定文件和默认值。`key_present: True` 表示已读取到非空值，字段解析和账号可用性分别检查。真实任务入口和前置输入见[受控任务手册](usage.md#6-准备和管理受控任务)。
 
-可按需补充：MENDTRACE_MAX_CONTEXT=32000（窗口）、MENDTRACE_OUTPUT_PARAMETER=max_tokens（或 max_completion_tokens）、MENDTRACE_FALLBACK_MODELS=（空值无后备模型，非空逗号分隔，最多四个）。值应符合所用模型限制，不把估计 Token 当账单。
+## 环境变量
 
-在 **MendTrace 源码根目录**确认私有目录规则：
+下列字段统一以 `MENDTRACE_` 为前缀。
 
-```powershell
-git check-ignore -v .local/model.env
-```
+| 后缀 | 默认值或要求 | 作用 |
+| --- | --- | --- |
+| `MODEL` | `gpt-5.5` | 指定模型。使用账号实际支持的 ID。真实受控任务仍须显式指定。 |
+| `API_KEY` | 空 | 模型服务凭据。普通对话还支持 `OPENAI_API_KEY`、`DEEPSEEK_API_KEY`。 |
+| `BASE_URL` | 由适配器选择 | 模型入口，普通对话可从 `OPENAI_BASE_URL` 回退。受控地址不能带账号密码、查询参数或片段。 |
+| `PROVIDER` | `openai` | 适配器，也可用可选的 `litellm`。 |
+| `MAX_TOKENS` | `4096` | 普通对话的单次输出上限。受控输出限额来自 `TaskSpec.budget_limits`。 |
+| `TEMPERATURE` | `0` | 普通对话的采样温度。 |
+| `MAX_CONTEXT` | `128000` | 上下文窗口估值。受控配置要求正整数，最大 `10000000`。 |
+| `FALLBACK_MODELS` | 空 | 逗号分隔的候选模型，受控任务最多四个。 |
+| `THINKING_MODE` | 未设置 | 仅支持显式 `disabled`。 |
+| `OUTPUT_PARAMETER` | `max_tokens` | 受控输出字段名，可改为 `max_completion_tokens`。 |
+| `HOME` | `~/.mendtrace` | 在程序启动前设置 `MENDTRACE_HOME` 可指定产品状态目录。 |
 
-预期显示 .local/ 规则。再用 `git ls-files -- .local/model.env` 确认无输出；否则停止提交并处理。本仓库忽略 .env 和 .local/，其他仓库必须各自核实。
+状态目录用于会话、检查点和运行配置。MCP 读取其中的 `mcp.json`，Hooks 读取 `hooks.json`。若改变状态目录，恢复会话时也要使用相同的值。
 
-用已安装依赖的项目 Python 离线确认文件读取，不发请求：
+## 预算与诊断
 
-```powershell
-.venv\Scripts\python.exe -c "from pathlib import Path; from mendtrace.config import ControlledConfig; c=ControlledConfig.from_env(env_file=Path('.local/model.env').resolve(),environ={}); print({'key_present':bool(c.api_key),'sources':c.source_names,'provider':c.provider,'model':c.model})"
-```
+受控任务预算来自 `TaskSpec.budget_limits`，可以降低控制面设定的上限。默认上限为 20 请求、20 轮、100000 总 Token、4096 单次输出、30 秒请求和 300 秒任务。重试、摘要及备用模型共享预算。未知 Token 或成本可在报告中显示为 `null`。供应商实际计费以服务记录为准。
 
-这条检查忽略进程变量以确认指定文件。预期 key_present 为 True、sources 含字段名；不会创建客户端。False 时检查内容、文件名和目录，异常时按脱敏错误检查字段。不要打印 c、c.api_key 或变量全集。实际任务仍须明确 --env-file 的绝对路径和 --model，前者不会自动满足 CLI 的显式模型门槛。
-
-受控配置优先级：CLI 覆盖 > 进程 MENDTRACE_* > 显式文件 > 默认。不搜索目标 .env，不使用 CORECODER_* 或 OPENAI_API_KEY 兼容回退。准确字段见 [config.py](../mendtrace/config.py)，入口见 [run_cli.py](../mendtrace/tasks/run_cli.py)。
-
-## 每次启动与每个任务
-
-chat 进入可信目标项目后运行 mendtrace chat，会产生模型请求，可能收费。受控模式在冻结任务准备完成后用 task run --allow-api；它不是交互聊天，需求来自冻结的 TaskSpec。离线 --script 不发真实请求，不能与 env-file/model 混用。
-
-每个任务记录 task-id、database、managed-root、profiles、verification-profile、approval-plan、报告目录和配置文件绝对路径，不记录 Key。重开终端从记录恢复，不依赖旧变量。终态或 unknown 写入不能盲目重放，参见[使用路线](usage.md)。
-
-## 停用或清除
-
-停止进程后，用编辑器清空 model.env 的 API_KEY，或保留非敏感字段并移走文件；chat 同样处理目标 .env。这不会撤销服务商凭据，也不会自动删除导出和备份。进程变量优先级更高时，关闭设置过变量的终端后重启。
-
-环境变量仅作可选方式，不必用命令输入 Key。如先前设置过，可执行 `Remove-Item Env:MENDTRACE_API_KEY -ErrorAction SilentlyContinue` 清除当前进程变量；预期后续不再使用它，文件配置须单独停用。不修改系统环境。
-
-## 预算与失败解释
-
-受控可信默认上限：20 请求、20 轮、100000 总 Token、4096 单次输出、30 秒请求、300 秒任务；TaskSpec 只能降低。重试、摘要和 fallback 共享预算。CLI 无可信价格注入，不据 max_cost 声称金额保障。chat 默认 50 轮不等于受控预算和隔离。
-
-401/403 查权限，404 查地址/模型，429 区分速率与额度，超时查网络。保存脱敏错误，不无限重试、不自动充值。缺失 usage 保留未知/估计语义，stopped 不是修复成功。
-
-OpenAI SDK Chat Completions 和可选 LiteLLM 不等于所有供应商都已认证。外部连接、多轮工具表现和真实修复质量仍未完成用户体验。
-
-[快速开始](quickstart.md) · [操作手册](usage.md)
-
-## 完整配置参考
-
-以下名称均带 `MENDTRACE_` 前缀，具体校验以 [config.py](../mendtrace/config.py) 为准。
-
-| 后缀 | 默认值及范围 | 使用范围 |
-|---|---|---|
-| MODEL | gpt-5.5；实际服务可用名称 | chat / task |
-| API_KEY | 空；仅本机配置 | chat / task |
-| BASE_URL | 未指定；由适配器选择 | chat / task |
-| PROVIDER | openai；或另装 litellm | chat / task |
-| MAX_TOKENS | 4096 | 仅 chat 输出上限 |
-| TEMPERATURE | 0 | 仅 chat |
-| MAX_CONTEXT | 128000；受控为正整数且不超过 10^7 | chat / task |
-| FALLBACK_MODELS | 空；逗号分隔，受控最多四个 | chat / task |
-| THINKING_MODE | 未设置；仅支持显式 disabled | chat / task |
-| OUTPUT_PARAMETER | max_tokens 或 max_completion_tokens | 仅受控 |
-| HOME | 默认 ~/.mendtrace；启动进程前设置 | 产品状态 |
-
-普通 chat 的提供商回退包含 OPENAI_API_KEY、DEEPSEEK_API_KEY 和 OPENAI_BASE_URL；受控配置不使用这些回退。MENDTRACE_HOME 不从 .env 初始化，不读取旧 CoreCoder 状态目录。MCP 位于状态目录的 mcp.json；Hooks 位于 hooks.json，来自显式可信宿主配置。
-
-chat 适配器具有重试与 fallback；受控 SingleAttemptModel 关闭 SDK 隐式重试，预算客户端管理可追踪尝试。请求/任务超时、轮数、请求数、总 Token 和输出限额由 TaskSpec.budget_limits 给出，且只能降低控制面可信上限。CLI 没有可承诺精确金额保障的可信价格注入入口。未知计费值保持 null。
+| 现象 | 先核对 |
+| --- | --- |
+| `No API key found` | 运行目录、文件名和字段名，或者当前进程是否有对应环境变量。 |
+| HTTP 401/403 | 凭据、模型权限、项目与服务地址是否匹配。 |
+| HTTP 404 | 服务路径和模型 ID。 |
+| HTTP 429 | 速率上限和账号额度。 |
+| 受控模式提示缺少显式模型 | 启动命令给出 `--model`，或在进程设置 `MENDTRACE_MODEL`。 |
+| 受控模式拒绝配置路径 | 文件放到模型控制目录，并确认它在目标和候选工作区之外。 |
