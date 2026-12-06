@@ -71,7 +71,7 @@ mendtrace chat
 1. 确定干净的源Git仓库、完整40位commit、缺陷描述；dirty处理必须明确，不覆盖已有修改。
 2. 准备TaskSpec，列允许写入的业务文件/目录及保护测试，指定有限预算；固定输入后不直接改JSON。
 3. 在源仓库/任务目录之外准备可信执行Profile，绑定实际不可变镜像ID，登记验证Profile ID。
-4. 使用task create建立独立工作区，再task register登记数据库。用verification.integrity.freeze_profile现有Python接口冻结固定测试、基线失败、runner/config/保护资产hash；当前没有对应的一键产品CLI，参照[技术规格](../specs/F008-repair-independent-verification.md)和[既有合成演示](../../mendtrace/repair_demo.py)理解这一步。
+4. 使用task create建立独立工作区，再task register登记数据库。用verification.integrity.freeze_profile现有Python接口冻结固定测试、基线失败、runner/config/保护资产hash；当前没有对应的一键产品CLI，参照[架构与接口](architecture.md)和[既有合成演示](../mendtrace/repair_demo.py)理解这一步。
 5. 逐项审阅精确approval-plan；批准工具名、路径、参数与前置hash，不是一次允许所有写入。模型采用等价但不匹配的写法仍会被拒。
 6. 用task run显式指定任务、状态库、执行/验证规则、新报告目录与模型授权；报告、diff和独立测试联合判断。
 
@@ -86,7 +86,7 @@ mendtrace task run --help
 
 **文件配置：**建议手动编辑控制面私有目录中的`model.env`；准确路径由你保存在任务准备记录中，必须在源仓库和托管任务目录之外。字段与上文一致。run必须传`--env-file`的实际绝对路径，并同时给`--model`；它在读文件前检查模型参数，只传env-file不够。优先级是CLI模型覆盖 > 进程MENDTRACE_* > 显式文件 > 默认。受控run不搜索目标.env，MAX_TOKENS不控制受控输出，后者来自TaskSpec预算。
 
-启动必须显式--allow-api才走真实模型，可能收费；--script则走离线脚本，不能同时传env-file/model。执行时先复现基线，再生成允许补丁并独立验证。状态检查、批准查看、导出和取消入口见[操作参考](04-HANDS-ON-LABS.md)，但其中实验变量不是日常使用的隐藏全局状态。
+启动必须显式--allow-api才走真实模型，可能收费；--script则走离线脚本，不能同时传env-file/model。执行时先复现基线，再生成允许补丁并独立验证。状态检查、批准查看、导出和取消入口见[操作参考](usage.md)，但其中实验变量不是日常使用的隐藏全局状态。
 
 **可靠恢复：**每个任务保存一份本地记录，列task-id、managed-root、database、profiles、verification-profile、approval-plan、env-file、报告目录和启动命令（不含Key）。重开终端后按记录传完整路径，不依赖旧PowerShell变量。终态任务不自动重开；unknown动作不能盲目重放，resume --inspect只检查。已运行输出目录不覆盖。
 
@@ -104,8 +104,46 @@ mendtrace task run --help
 
 报告里的 verified 表示固定独立验证与证据要求满足；stopped 表示预算、取消或明确停止，不能当修复成功；unknown 表示执行或证据无法确认。patch 是候选差异，测试结果只覆盖冻结的测试集。保留报告、脱敏错误和实际 diff 供排障，不把模型口头回复当完成标准。
 
-## 路线C：开发者演示与验收
 
-[L01–L12](04-HANDS-ON-LABS.md)、[合成小仓库](../../examples/hands-on/README.md)、拒绝对照、SQLite/证据检查是开发者验收材料。**模拟仓库不是日常chat或真实仓库使用的必备步骤。**本版本未提供真实模型人工验收结论，脚本结果不能描述为真实模型成绩。
+## Session、Plan、Hooks 与多 Agent
 
-维护者验证：scripts/verify.py、完整mypy、指定Docker和scripts/check_stability.py。有限稳定性负载和实际结果见[工程验收](../audit/TEST_VERIFICATION.md)，原始日志/数据库/个人学习材料仅本地保存。
+`mendtrace --list-sessions [关键词] [--json]` 离线列会话；`--inspect-session ID` 看元数据，`--export-session ID` 导出可见对话，`--fork-session ID --before-turn N` 派生会话，`--compare-sessions LEFT RIGHT` 比较历史。`--resume ID` 继续对话会调用模型。导出可能包含用户内容，文件 Undo 不是 Git 回滚。
+
+REPL 使用 `/help` 查看实际交互命令，`/plan` 切换计划模式，`/undo` 恢复文件检查点。Hooks、子 Agent 和 MCP 在普通 chat 中可能启动宿主进程，只装配可信配置。离线示例：
+
+```powershell
+python examples/plan_hooks_demo.py
+python examples/multi_agent_demo.py
+```
+
+[MCP 文件系统](../examples/mcp_filesystem.md) · [MCP HTTP](../examples/mcp_http.md)。MCP 需实际服务，示例占位 URL 不可直接连接；本地协议测试不调用模型。
+
+## 原生 Skills
+
+```powershell
+mendtrace skills --user-root <显式登记目录> list
+mendtrace skills --user-root <显式登记目录> show user:diagnose --expected-hash <列表中的content_hash>
+```
+
+来源根中每个 Skill 使用 `name/SKILL.md`，头部仅含字符串 name、description，正文是不可信指导。加载不执行同目录脚本。受控任务须将 reference_id 冻结进 TaskSpec.skill_refs，再以 `task run --skill user:diagnose@<hash> --skill-user-root <根>` 显式绑定版本。陈旧哈希、链接和越界资源拒绝；Skill 不授予权限。
+
+## Memory
+
+```powershell
+mendtrace memory --database <私有SQLite路径> propose --repository-id <仓库ID> --commit <40位提交> --content-file <文本文件>
+mendtrace memory --database <私有SQLite路径> show <entry_id>
+mendtrace memory --database <私有SQLite路径> confirm <entry_id> --revision <当前修订> --content-hash <当前hash> --human-confirmed
+mendtrace memory --database <私有SQLite路径> search --repository-id <仓库ID> --commit <提交> --query <关键词>
+```
+
+先提案、人工审阅再确认；默认按版本过滤，可在确认时明确 repository-scope。revise、disable、delete 需要当前 revision，cleanup 清理过期项。检索受仓库、版本、TTL 及状态约束，没有向量检索或自动永久写入。受控任务需冻结 memory_refs，再 `--memory <固定引用>` 显式召回；内容不授予权限。
+
+## AST、RepoMap、预算与证据
+
+`task run --index-tools` 显式启用 Python 符号只读工具，`--repo-map-tokens <正整数>` 分配可选地图预算，默认零。索引是派生缓存，随当前源哈希失效，不是精确动态调用图。Skills、Memory 与 RepoMap 共同受上下文预算约束。
+
+结构化结果提供 status/data/error 等字段，模型可见文本由渲染器生成；错误字符串不能充当成功判据。SQLite 保存任务、动作、审批、事件和模型尝试；报告包含候选补丁及哈希工件。大输出有截断与额度边界，缺关键证据不能判 verified。请求、重试、fallback 与摘要共享有限预算，未知价格或 usage 不作为精确费用保证。
+
+## 离线受控示例
+
+[合成任务准备工具](../examples/hands-on/README.md) 可离线建立 TaskSpec、执行/验证 Profile、审批和脚本；真实运行仍需 Docker。评测入口及固定分母见[评测](evaluation.md)。

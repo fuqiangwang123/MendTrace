@@ -1,11 +1,31 @@
 # Contributing
 
-Start with [the architecture](docs/architecture.md), [the plan](PLANS.md) and the relevant [feature specification](docs/development/task_index.md). Preserve upstream MIT notices and distinguish inherited behavior from new work.
+Use Python >=3.10, Git and an isolated virtual environment. Windows Shell tests require Git Bash. Install from the repository root:
 
-Work on develop or a focused branch, preserve existing local changes, and use a repository-local execution lock when concurrent maintenance is possible. Do not include private credentials, sessions, raw logs, personal learning/job records or assistant delegation settings in commits or distributions. Product prompts, native Skills, meaningful tests and fixtures remain public project resources.
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -e ".[dev,typing]" build twine
+```
 
-For runtime changes run targeted tests, full offline regression, Ruff, dependency checks and the complete mypy check. Changes touching isolation or verification also require the designated Docker suite with an immutable freshly built image. Check both sdist/wheel contents and an independent wheel installation. [The maintainer workflow](docs/development/workflow.md) gives commands and result interpretation.
+On Linux/macOS use `.venv/bin/python`. Work on a feature branch based on develop; submit reviewable changes, preserving unrelated edits and upstream attribution. main is the stable integration branch; required review and CI rules apply.
 
-Submit a PR that explains behavior, compatibility, actual validation and remaining limitations. Wait for checks on the exact final commit and satisfy repository review/branch rules before merging. Never force push, rewrite remote history, weaken assertions to obtain a pass, or change visibility/protections as a shortcut.
+The synchronous `agent.py`, model adapters, context and tools form the chat kernel. `tasks/`, `runtime/`, `policy/`, `repository/` and `storage/` implement controlled orchestration. `execution/` hosts the Docker protocol; `verification/` independently judges candidates; `evidence/` exports results. Skills, indexing and Memory provide bounded contextual input. See [architecture](docs/architecture.md).
 
-Use normal engineering language. Record reproducible test summaries publicly, retain raw evidence privately, and keep real-model acceptance separate from scripted tests. Do not claim a user completed a manual exercise or understands an implementation without evidence.
+Use explicit names, type annotations and bounded operations. Follow Ruff and existing interfaces. Product changes need meaningful positive/negative tests; offline tests must use fixtures and deterministic models. Never weaken assertions to hide environment failures.
+
+```powershell
+python scripts/verify.py --demo --short-temp
+python -m mypy --follow-untyped-imports mendtrace
+python -m build
+python -m twine check dist/*
+python scripts/check_distribution.py
+python scripts/check_engineering.py
+```
+
+verify runs pytest, Ruff, compileall, pip check and public boundary/link checks, with private HOME/TEMP and model environment isolation. Default pytest excludes opt-in live API tests. Use actual results from the current commit; scripted tests do not establish live-model quality.
+
+For Docker/executor/verification changes, build with `python scripts/build_executor.py --result-file .local/executor.json`, then run designated integration tests with `--require-docker --docker-endpoint <endpoint> --docker-image-id <actual immutable ID>`. Missing Docker is a blocker for these checks, not a pass. Do not enable host fallback. CI contains the authoritative integration test list.
+
+Before committing: inspect `git status`, exact unstaged/staged diffs and `git diff --check`; run relevant checks and inspect both distributions. Do not commit credentials, private runtime data, machine settings or generated reports. Boundary checks inspect the tracked index, including staged additions; .gitignore alone does not untrack files. Never change author identity or rewrite remote history as routine cleanup.
+
+Report defects through repository Issues with version, platform, minimal reproduction, expected/actual behavior and sanitized errors. Do not attach credentials, private source or raw sessions. Preserve MIT and third-party notices; copying additional code requires license review. [Security boundaries](docs/security.md).

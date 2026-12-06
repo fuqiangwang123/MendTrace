@@ -1,105 +1,88 @@
 # MendTrace
 
-A coding agent harness for controlled repository repair with independent verification and traceable evidence.
+MendTrace 是面向 Python Git 仓库的命令行代码助手，提供普通 Agent 对话，以及固定版本输入、授权补丁、Docker 执行和独立验证组成的受控修复流程。
 
-MendTrace 仓库修复助手面向固定版本 Python 仓库的诊断、补丁生成与独立验证。当前 0.1.0 持续开发版本已验收任务契约、结构化结果、SQLite 基础状态、权限、工件、上下文预算和 Docker 后端；受控修复与独立验证已完成验收；真实容器有限恢复也已完成验收，冻结合成评测与显式Skills已完成验收；Python索引/RepoMap已完成本地与远端集中验收，人工确认式Memory已实现。实时状态与证据以[唯一任务队列](docs/development/task_index.md)和[进度](PROGRESS.md)为准。
+## 能力与边界
 
-## 当前能力
+- 同步 Agent Loop、Function Calling、流式输出、OpenAI-compatible API 和可选 LiteLLM。
+- 文件读搜改、Shell、Plan、Hooks、MCP、多 Agent、Session 与文件 Checkpoint/Undo。
+- 结构化工具结果与参数校验、精确路径权限和操作审批。
+- 固定 Git 基线与独立任务工作区、SQLite 状态和有限恢复、事件及哈希工件报告。
+- 共享请求/Token/上下文预算、容器资源限制、冻结测试和独立 Verifier。
+- 合成评测、显式原生 Skills、Python AST/RepoMap、人工确认的长期 Memory。
 
-- 同步 Agent Loop、OpenAI-compatible 模型接入、流式输出及工具调用。
-- 文件读写编辑、glob/grep、Shell、Todo、Plan 与工具审批。
-- Session 保存/恢复/检索/比较/导出，文件检查点与 Undo。
-- 上下文压缩、重试/fallback、usage 与已知价格估算。
-- Hooks、MCP 工具/资源/提示词，以及上游子 Agent 机制。
+普通 chat 在宿主上使用工具，只适用于可信目录。受控 task 必须具备可信 Docker Linux 镜像与验证规则，不回退宿主。脚本模型演示验证工程链路，不能代表真实模型修复率；当前没有通用真实仓库一键注册或生产可靠性承诺。
 
-以上列表为继承内核能力。通用 `chat` 的宿主工具模式保留，只应操作可信目录；`task run` 经统一分发器与 Docker Linux 后端，缺环境或授权时阻塞，不回退宿主执行。新增能力与真实模型效果分开记录，不把软件测试或脚本演示当作真实模型修复率。
-
-## 架构
+## 架构与技术栈
 
 ```mermaid
 flowchart LR
-    CLI[CLI / chat] --> Agent[同步 Agent Loop]
-    Agent --> Context[Context]
-    Agent --> Model[LLM / 可选 LiteLLM]
-    Agent --> Permission[Plan / Hooks / Permission]
-    Permission --> Tools[Tools / MCP]
-    Tools --> Host[宿主文件与进程]
-    CLI --> Session[Session / Checkpoint]
+    CLI --> Chat[chat / Agent Loop]
+    Chat --> Host[宿主工具 / MCP / Hooks]
     CLI --> Task[TaskController]
-    Task --> Agent
-    Task --> Verifier[固定基线与独立 Verifier]
-    Task --> SQLite[(SQLite 任务/预算/审计)]
-    Agent --> Dispatcher[受控 ToolDispatcher]
-    Dispatcher --> Docker[无网络 Docker Linux]
-    Verifier --> Docker
+    Task --> Agent[复用 Agent Loop]
+    Agent --> Dispatch[校验 / 策略 / 审批]
+    Dispatch --> Docker[Docker worker]
+    Task --> Verify[独立 Verifier]
+    Verify --> Docker
+    Task --> DB[(SQLite / 事件 / 预算)]
+    Verify --> Report[哈希工件 / 报告]
 ```
 
-当前架构见 [architecture](docs/architecture.md)，计划架构见 [target architecture](docs/target_architecture.md)。
+Python >=3.10、Git、SQLite、OpenAI SDK、Rich、jsonschema、PyYAML；Hatchling 构建。受控执行另需 Docker Linux；Windows Shell 工具需要 Git Bash。
 
-## 安装与配置
-
-正式源码仓库为 [fuqiangwang123/MendTrace](https://github.com/fuqiangwang123/MendTrace)。
-
-要求 Python >=3.10、Git；Windows Shell 工具使用 Git Bash。默认使用 pip、pytest、Ruff、Hatchling。
+## 安装和第一次运行
 
 ```powershell
-git clone https://github.com/fuqiangwang123/MendTrace.git MendTrace
+git clone https://github.com/fuqiangwang123/MendTrace.git
 cd MendTrace
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
-Copy-Item .env.example .env
+.venv\Scripts\python.exe -m mendtrace --help
+.venv\Scripts\python.exe -m mendtrace --demo
 ```
 
-Linux/macOS 使用 `.venv/bin/python`。
+Linux/macOS 用 `.venv/bin/python` 替换解释器路径。离线 demo 使用已知答案脚本，不需要 API。激活环境后可直接使用 `mendtrace`。
 
-通用 `chat` 可使用本地 `.env`，勿提交密钥。chat 优先级为 CLI 参数 → `MENDTRACE_*` → 兼容 `CORECODER_*` → 通用提供商变量 → 默认值。受控 `task run` 只读取显式可信配置或进程 `MENDTRACE_*`，不搜索目标仓库 `.env`；模型 API 需要产品显式 `--allow-api`，离线开发验证不调用付费模型。`MENDTRACE_HOME` 须在启动进程前设置，默认 `~/.mendtrace`；详见 [.env.example](.env.example)。
+真实 chat：在可信目标项目中配置被 Git 忽略的 `.env`，填入 `.env.example` 的 API Key、服务地址和实际可用模型，然后运行 `mendtrace chat` 或 `mendtrace -p "读取 README，解释入口"`。这会调用所配置服务并可能收费。按次审阅写入与命令审批；不要将密钥放进命令历史。[配置与优先级](docs/configuration.md)。
 
-## 日常使用
-
-优先阅读[使用指南](docs/user-guide/USAGE.md)。普通chat进入可信目标项目即可；受控真实仓库需固定输入、可信镜像与冻结验证规则，当前没有一键导入任意仓库的CLI。L01–L12和合成仓库是开发者验收材料，不是日常使用前提。
-
-## 快速开始
+## 受控修复
 
 ```powershell
-.venv\Scripts\mendtrace.exe --help
-.venv\Scripts\mendtrace.exe --version
-.venv\Scripts\mendtrace.exe --demo
-.venv\Scripts\python.exe -m mendtrace chat
+python scripts/build_executor.py --result-file .local/executor.json
+mendtrace doctor
+mendtrace task run --help
+mendtrace demo repair --case SYN-D01 --scripted --image-id sha256:<实际镜像ID> --output <全新目录>
 ```
 
-`--demo` 使用脚本模型，保留临时演示文件；它不证明真实模型修复效果。真实 chat 会消耗所配置模型额度，应从可信任务目录运行。也可使用 `mendtrace -p "读取 README.md，说明项目当前能力"`；默认对修改操作保留审批。使用 `mendtrace --help` 查看 Session 等参数，REPL 输入 `/help` 查看交互命令。
+使用构建结果中的不可变镜像 ID。演示创建新的合成仓库；真实仓库需准备 TaskSpec、可信执行 Profile、冻结验证 Profile 与精确审批，见[操作手册](docs/usage.md)。执行器镜像不自动满足任意项目依赖。
 
-受控任务入口为 `mendtrace task --help`、`mendtrace task run --help` 和 `mendtrace doctor`。已有固定执行镜像时，可运行离线合成闭环：
+## 命令与文档
+
+| 入口 | 用途 |
+|---|---|
+| `mendtrace chat` / `--demo` | 真实对话 / 离线演示 |
+| `mendtrace --list-sessions` / `--resume ID` | 会话列表 / 继续对话 |
+| `mendtrace task --help` | validate、inspect、create、register、run、show、approvals、approve、cancel、resume、export、cleanup |
+| `mendtrace doctor` | 执行环境诊断 |
+| `mendtrace skills --help` | 显式来源的发现与加载 |
+| `mendtrace memory --help` | 提案、人工确认、检索及治理 |
+| `mendtrace eval --help` | scripted 评测、汇总与对照 |
+
+[快速开始](docs/quickstart.md) · [操作手册](docs/usage.md) · [配置](docs/configuration.md) · [架构与接口](docs/architecture.md) · [安全边界](docs/security.md) · [评测](docs/evaluation.md) · [故障排查](docs/troubleshooting.md)
+
+## 仓库与验证
+
+`mendtrace/` 是产品实现，`tests/` 是产品测试，`examples/` 提供可运行示例，`docker/` 是执行器，`scripts/` 提供工程验证，`requirements/` 是环境约束，`evals/` 介绍内置评测数据。
 
 ```powershell
-mendtrace demo repair --case SYN-D01 --scripted --image-id sha256:<实际镜像ID> --output <新目录>
+python scripts/verify.py --demo --short-temp
+python -m build
+python scripts/check_distribution.py
 ```
 
-先用 `python scripts/build_executor.py --result-file <新文件>`构建可信镜像，取实际不可变 ID；不使用可变标签作为验证依据。演示只创建新的合成仓库，用已知标准补丁验证工程协议，不操作用户目标仓库 Git 历史或测量真实模型效果。需要实际 Docker Linux；构建、配置和当前范围见[F007 学习文档](docs/development/F007-docker.md)、[F008 学习文档](docs/development/F008-verification.md)。
+默认 pytest 排除付费 live 测试；Docker 测试需指定实际镜像。完整命令见 [CONTRIBUTING](CONTRIBUTING.md)。
 
-## 测试与开发
+## 许可与来源
 
-```powershell
-.venv\Scripts\python.exe scripts/verify.py
-.venv\Scripts\python.exe -m pytest tests -q -ra
-.venv\Scripts\python.exe -m ruff check mendtrace tests examples scripts
-```
-
-默认测试不依赖真实付费模型。完整构建/调试/聊天指令见 [开发流程](docs/development/workflow.md)，精确平台依赖记录见 [依赖说明](docs/development/dependencies.md)。
-
-## 正式功能范围
-
-F001—F009：结构化工具结果、Git 任务基线、SQLite 状态恢复、统一策略审批、证据报告、预算、Docker 执行、受控修复与独立验证、冻结评测。
-F010：显式、hash绑定的产品Skills Runtime已验收。F011：Python AST、SQLite派生缓存、当前源码符号查询与预算内RepoMap已实现并通过完整验收，证据见唯一队列。F012：提案/人工确认、仓库及版本/TTL过滤、关键词检索、修订/禁用/清理/删除、来源核验和预算内显式召回，见[Memory说明](docs/development/F012-memory.md)。项目开发Skills与产品Skills Runtime分别管理。
-
-范围、依赖与验收见 [PLANS](PLANS.md)、[规格索引](docs/development/task_index.md)、[贡献约定](CONTRIBUTING.md)。
-
-## Acknowledgements / Credits
-
-实际复用了 [CoreCoder](https://github.com/he-yufeng/CoreCoder) 0.23.0 的Agent内核及测试，保留原MIT版权与许可；新仓库从当前代码快照开始，原提交历史仅在本地备份。OpenHarness、mini-swe-agent、Trae Agent和Aider为设计参考，G0没有复制它们的实现。继承代码不声明为完全原创，项目增量与上游能力分列，见 [UPSTREAM](UPSTREAM.md)、[第三方说明](THIRD_PARTY_NOTICES.md)、[LICENSE](LICENSE)。
-
-## 中文用户操作与人工验收
-
-从[用户指南唯一入口](docs/user-guide/00-START-HERE.md)开始：安装、模型配置、12个体验案例、74子任务覆盖表与学习路线。真实模型操作仅由使用者亲自执行，所有人工验收状态初始均待验。
-
-当前DeepSeek多轮工具体验请按[模型配置指南](docs/user-guide/02-MODEL-CONFIGURATION.md)显式设置 `MENDTRACE_THINKING_MODE=disabled`；受控模式不回传私有推理，不能仅改Base URL就保证默认思考协议可用。真实服务尚待使用者亲自验证。
+MIT，保留 CoreCoder 0.23.0 的版权与继承内核来源；MendTrace 增量和设计参考见 [UPSTREAM](UPSTREAM.md)、[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) 和 [LICENSE](LICENSE)。

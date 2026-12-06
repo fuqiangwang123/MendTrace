@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: Validate engineering records and tracked public boundaries
+      - name: Validate public links and tracked release boundaries
         run: python scripts/check_engineering.py
       - name: Select applicable checks
         id: changes
@@ -34,38 +34,16 @@ jobs:
         shell: python
         run: |
           import os
-          import json
-          import re
           import subprocess
-          from pathlib import Path
           base = os.environ.get("BASE_SHA", "")
           if base and set(base) != {"0"}:
               command = ["git", "diff", "--name-only", "-z", "--no-renames", base, "HEAD"]
           else:
               command = ["git", "ls-files", "-z"]
           paths = [path for path in subprocess.check_output(command, encoding="utf-8").split("\0") if path]
-          prefixes = ("mendtrace/", "tests/", "scripts/", "examples/", "requirements/", "docker/", ".github/", ".agents/", ".codex/")
-          rules = {"AGENTS.md", "PLANS.md", "CONTRIBUTING.md", "pyproject.toml", ".gitignore",
-                   "docs/development/workflow.md", "docs/development/code_metrics.md",
-                   "docs/development/feature_dependencies.md"}
+          prefixes = ("mendtrace/", "tests/", "scripts/", "examples/", "requirements/", "docker/", ".github/")
+          rules = {"CONTRIBUTING.md", "pyproject.toml", ".gitignore"}
           runtime = any(path.startswith(prefixes) or path in rules for path in paths)
-          queue_path = "docs/development/task_index.md"
-          if not runtime and queue_path in paths:
-              # Receipt-only updates still pass the engineering gate, but do
-              # not repeat the full matrix for the same accepted source code.
-              mutable = {"status", "actual_effort", "evidence", "checkpoint", "commit_sha",
-                         "backup_status", "ci_status", "stop_reason", "docker_verification"}
-              def contract(text):
-                  data = json.loads(re.search(r"<!-- development-queue -->\s*```json\s*(.*?)```", text, re.S).group(1))
-                  data["tasks"] = [{k: v for k, v in task.items() if k not in mutable} for task in data["tasks"]]
-                  # Acceptance receipts are checked by check_engineering, not a second source change.
-                  data.pop("feature_acceptance", None)
-                  return data
-              try:
-                  previous = subprocess.check_output(["git", "show", f"{base}:{queue_path}"], encoding="utf-8")
-                  runtime = contract(previous) != contract(Path(queue_path).read_text(encoding="utf-8"))
-              except (subprocess.CalledProcessError, ValueError, AttributeError, KeyError):
-                  runtime = True
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"runtime={str(runtime).lower()}\n")
           print(f"Changed paths: {len(paths)}; full regression required: {runtime}")

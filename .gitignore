@@ -29,3 +29,22 @@ htmlcov/
 /.agents/
 
 /.codex/
+
+/AGENTS.md
+/PLANS.md
+/PROGRESS.md
+/README_CN.md
+/.vscode/
+/docs/development/
+/docs/specs/
+/docs/audit/
+/docs/decisions/
+/docs/user-guide/
+/docs/target_architecture.md
+/scripts/development_guard.py
+/scripts/update_code_metrics.py
+/tests/test_development_guard.py
+/tests/test_engineering_queue.py
+/profile/
+/learning/
+/backups/

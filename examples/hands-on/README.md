@@ -1,7 +1,21 @@
-# 人工体验资源
+# Offline controlled-task fixture
 
-从 [中文用户指南](../../docs/user-guide/00-START-HERE.md) 开始。`lab.py` 仅离线创建合成Git仓库、冻结TaskSpec/Profile、SQLite和精确写入审批；不调用模型、不读模型配置、不删除旧文件。代码复用项目已有SYN-D01夹具，不新增评测平台。
+`lab.py` creates a new synthetic Git repository, TaskSpec, execution/verification Profiles, SQLite state, exact approval plan and known-answer script. It does not load model credentials or call a model. Generated state belongs in a private new directory.
 
-在项目根使用 `.venv/Scripts/python.exe examples/hands-on/lab.py --help`；init必须指定新output与真实不可变image-id，--multi生成两个业务缺陷；task创建全新任务（可显式--skill或--memory-ref），inspect只读状态计数。完整可复制命令与预期结果见01/04。恢复始终换新目录init，旧证据保留。不要把生成的数据库、源Git、模型配置或原始日志提交。
+Install MendTrace first, then from the repository root:
 
-单文件基线1 failed/1 passed，多文件2 failed/1 passed；正确补丁后分别2/3 passed。Script只证明协议链，不是模型能力。源码中的标准答案仅用于离线脚本与控制面精确审批，不注入真实模型任务正文；公开小题不声称秘密盲测。
+```powershell
+python examples/hands-on/lab.py --help
+python examples/hands-on/lab.py init --output <全新绝对目录> --image-id sha256:<实际镜像ID>
+```
+
+`init --multi` creates two business defects. The returned JSON and per-task selection.json contain task_id, control and checkout paths. Use those exact paths:
+
+```powershell
+mendtrace task run --task-id <task_id> --managed-root <root>/tasks --database <root>/facts.sqlite --profiles <root>/profiles.json --verification-profile <control>/verification.json --approval-plan <control>/approval.json --script <control>/script.json --output <全新报告目录>
+python examples/hands-on/lab.py inspect --root <root> --task-id <task_id>
+```
+
+Preparation needs Git and an immutable image ID; execution requires the matching trusted Docker Linux image. Use `task --root <root> [--skill] [--memory-ref <固定引用>]` to create another task with explicit context selection; terminal tasks are not reopened. Keep old output and create a fresh directory for a new fixture.
+
+The single-file baseline has one failing and one passing test; its standard patch should pass both. Multi-file baseline has two failing and one passing test; the standard patch should pass all three. Always inspect actual verifier evidence. These are known-answer synthetic protocol examples, not a real-model repair score. See [usage](../../docs/usage.md) and [evaluation](../../docs/evaluation.md).

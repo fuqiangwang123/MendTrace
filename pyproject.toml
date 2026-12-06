@@ -41,14 +41,22 @@ dependencies = [
 [tool.hatch.build.targets.wheel]
 packages = ["mendtrace"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"UPSTREAM.md" = "mendtrace/_notices/UPSTREAM.md"
+"THIRD_PARTY_NOTICES.md" = "mendtrace/_notices/THIRD_PARTY_NOTICES.md"
+
 [tool.hatch.build.targets.sdist]
 include = [
     "/mendtrace/**", "/tests/**", "/examples/**", "/scripts/**",
     "/docs/**", "/evals/**", "/requirements/**", "/docker/**",
-    "/.github/**", "/.vscode/**", "/*.md", "/pyproject.toml",
+    "/.github/**", "/README.md", "/CHANGELOG.md", "/CONTRIBUTING.md",
+    "/UPSTREAM.md", "/THIRD_PARTY_NOTICES.md", "/pyproject.toml",
     "/LICENSE", "/.env.example", "/.gitignore",
 ]
-exclude = ["/.agents/**", "/.codex/**", "/.local/**", "/.venv/**", "/dist/**", "/build/**", "**/__pycache__/**", "*.pyc"]
+exclude = ["/AGENTS.md", "/PLANS.md", "/PROGRESS.md", "/README_CN.md", "/.vscode/**",
+           "/docs/development/**", "/docs/specs/**", "/docs/audit/**", "/docs/decisions/**", "/docs/user-guide/**",
+           "/scripts/development_guard.py", "/scripts/update_code_metrics.py",
+           "/tests/test_development_guard.py", "/tests/test_engineering_queue.py", "/.agents/**", "/.codex/**", "/.local/**", "/.venv/**", "/dist/**", "/build/**", "**/__pycache__/**", "*.pyc"]
 
 [project.optional-dependencies]
 litellm = ["litellm>=1.60.0,<2.0.0"]
